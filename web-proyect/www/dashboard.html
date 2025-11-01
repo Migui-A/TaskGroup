@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskGroup - Mis Proyectos</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <header class="app-header">
+        <div class="header-group left-group">
+            <div class="app-logo-section">
+                <span class="logo-icon" aria-hidden="true"></span>
+                <span class="app-name">TaskGroup</span>
+            </div>
+            <span class="separator"></span>
+            <nav aria-label="Navegación principal">
+                <a href="#" class="nav-item active">Mis Proyectos</a>
+            </nav>
+        </div>
+
+        <div class="header-group right-group">
+            <!-- Perfil de usuario -->
+            <div class="user-profile js-open-profile-modal">
+                <div class="user-avatar-lg avatar-de">DE</div>
+                <div class="user-details">
+                    <span class="user-name">demo</span>
+                    <span class="user-email">demo@example.com</span>
+                </div>
+            </div>
+
+            <!-- Botón de logout separado -->
+            <button class="logout-btn" aria-label="Cerrar sesión">&rarr;</button>
+        </div>
+    </header>
+
+
+    <main class="main-content">
+        <section class="projects-container">
+            <div class="section-heading">
+                <div class="text-group">
+                    <h1>Tus Proyectos</h1>
+                    <p>Gestiona y colabora en proyectos con tu equipo</p>
+                </div>
+                <button id="open-modal-btn" class="new-project-button">
+                    <span aria-hidden="true">+</span> Nuevo Proyecto
+                </button>
+            </div>
+
+            <div class="projects-grid">
+
+                <article class="project-card">
+                    <div class="card-title-row">
+                        <h2 class="project-title">Proyecto de TSW</h2>
+                        <span class="task-summary">5/8 tareas</span>
+                    </div>
+                    <p class="project-description">Desarrollo de aplicación web para la asignatura</p>
+
+                    <div class="progress-section">
+                        <div class="progress-info">
+                            <span class="progress-label">Progreso</span>
+                            <span class="progress-percentage">63%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar" style="width: 63%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="card-footer">
+                        <span class="member-count">3 miembros</span>
+                        <div class="member-avatars-group">
+                            <div class="user-avatar-sm avatar-de">DE</div>
+                            <div class="user-avatar-sm avatar-ma">MA</div>
+                            <div class="user-avatar-sm avatar-ju">JU</div>
+                        </div>
+                    </div>
+
+                    <div class="card-creation-date">
+                        Creado hace 3 días
+                    </div>
+                </article>
+
+                <article class="project-card" id="proyecto-ui">
+                    <div class="card-title-row">
+                        <h2 class="project-title">Diseño UI/UX</h2>
+                        <span class="task-summary">3/12 tareas</span>
+                    </div>
+                    <p class="project-description">Rediseño de la interfaz de usuario principal</p>
+
+                    <div class="progress-section">
+                        <div class="progress-info">
+                            <span class="progress-label">Progreso</span>
+                            <span class="progress-percentage">25%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar" style="width: 25%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="card-footer">
+                        <span class="member-count">2 miembros</span>
+                        <div class="member-avatars-group">
+                            <div class="user-avatar-sm avatar-de">DE</div>
+                            <div class="user-avatar-sm avatar-an">AN</div>
+                        </div>
+                    </div>
+
+                    <div class="card-creation-date">
+                        Creado hace 1 semana
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="modal-content">
+            <button id="close-modal-btn" class="close-button">&times;</button>
+
+            <h2>Crear Nuevo Proyecto</h2>
+            <p>Crea un proyecto para colaborar con tu equipo</p>
+
+            <form action="crear_proyecto.php" method="POST">
+                <label for="project-name">Nombre del Proyecto</label>
+                <input type="text" id="project-name" name="project_name" placeholder="Ej: Proyecto de TSW" required>
+
+                <label for="project-description">Descripción</label>
+                <textarea id="project-description" name="project_description"
+                    placeholder="Describe el objetivo del proyecto..." rows="10"></textarea>
+
+                <div class="modal-actions">
+                    <button type="button" id="cancel-btn" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Crear Proyecto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="profile-modal" class="modal-overlay hidden profile-modal-overlay">
+        <div class="modal-content profile-content">
+            <button id="close-profile-modal-btn" class="close-button" aria-label="Cerrar">&times;</button>
+
+            <h2 class="profile-title">Mi Perfil</h2>
+            <p class="profile-subtitle">Gestiona tu información personal y preferencias</p>
+
+            <div class="user-info-card">
+                <div class="user-avatar-lg avatar-de">DE</div>
+                <div class="user-details-large">
+                    <span class="user-name-large">demo</span>
+                    <span class="user-email-large">demo@example.com</span>
+                    <span class="member-since">Miembro desde 2024</span>
+                </div>
+            </div>
+
+            <form id="profile-form">
+
+                <label for="alias-input" class="form-label">Alias (sin espacios)</label>
+                <input type="text" id="alias-input" name="alias" value="demo" required class="profile-input">
+
+                <label for="email-input" class="form-label">Email</label>
+                <input type="email" id="email-input" name="email" value="demo@example.com" required
+                    class="profile-input">
+
+                <h3 class="password-change-title">Cambiar Contraseña (opcional)</h3>
+
+                <label for="current-password" class="form-label">Contraseña Actual</label>
+                <input type="password" id="current-password" name="current_password" placeholder="Tu contraseña actual"
+                    class="profile-input">
+
+                <label for="new-password" class="form-label">Nueva Contraseña</label>
+                <input type="password" id="new-password" name="new_password" placeholder="Mínimo 6 caracteres"
+                    class="profile-input">
+
+                <div class="modal-actions" style="justify-content: flex-start; margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <script src="js/dashboard.js"></script>
+
+</body>
+
+</html>

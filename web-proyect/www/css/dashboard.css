@@ -1,0 +1,716 @@
+/* Variables de color para un mantenimiento más fácil */
+:root {
+    --color-primary-green: #38a169;
+    --color-text-dark: #1a202c;
+    --color-text-medium: #4a5568;
+    --color-text-light: #718096;
+    --color-bg-light: #f7fafc;
+    --color-border: #edf2f7;
+    --color-card-bg: #ffffff;
+}
+
+/* Estilos Generales y Reset */
+body {
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: var(--color-bg-light);
+    color: var(--color-text-dark);
+}
+
+h1, h2, p {
+    margin: 0;
+    padding: 0;
+}
+
+/* --- Cabecera (Header) --- */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 30px;
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-card-bg);
+}
+
+.header-group {
+    display: flex;
+    align-items: center;
+    margin: 0 auto;
+}
+
+.logo-icon {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    background-color: var(--color-primary-green);
+    border-radius: 4px;
+    margin-right: 8px;
+    position: relative;
+}
+.logo-icon::after {
+    content: '✓';
+    color: white;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.app-logo-section {
+    display: flex;
+    align-items: center;
+    margin-right: 20px;
+}
+
+.app-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text-dark);
+}
+
+.separator {
+    display: inline-block;
+    width: 1px;
+    height: 20px;
+    background-color: var(--color-border);
+    margin-right: 20px;
+}
+
+.nav-item {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-text-medium);
+    text-decoration: none;
+    padding: 4px 0;
+    border-bottom: 2px solid transparent;
+}
+
+.nav-item.active {
+    color: var(--color-text-dark);
+    font-weight: 600;
+}
+
+/* Sección de Usuario */
+.user-profile {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    gap: 8px;
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: 13px;
+    margin-right: 15px;
+}
+
+.user-name {
+    font-weight: 500;
+    color: var(--color-text-dark);
+}
+
+.user-email {
+    color: var(--color-text-light);
+    font-size: 11px;
+}
+
+.logout-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: var(--color-text-light);
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+}
+
+/* --- Contenido Principal (Main) --- */
+.main-content {
+    padding: 40px 100px;
+}
+
+.projects-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Encabezado de la Sección */
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 30px;
+    position: relative;
+}
+
+.text-group h1 {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.text-group p {
+    font-size: 15px;
+    color: var(--color-text-medium);
+}
+
+.new-project-button {
+    background-color: var(--color-primary-green);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: background-color 0.2s;
+}
+
+.new-project-button:hover {
+    background-color: #2f855a;
+}
+
+/* --- Grid de Proyectos --- */
+.projects-grid {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap; 
+}
+
+/* --- Tarjeta de Proyecto (Card) --- */
+.project-card {
+    background-color: var(--color-card-bg);
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    padding: 24px;
+    width: 380px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    transition: box-shadow 0.2s;
+}
+
+.project-card:hover {
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.card-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.project-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text-dark);
+}
+
+.task-summary {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-medium);
+    background-color: #f0fff4;
+    border: 1px solid #c6f6d5;
+    padding: 2px 8px;
+    border-radius: 12px;
+    white-space: nowrap;
+}
+
+.project-description {
+    font-size: 14px;
+    color: var(--color-text-medium);
+    margin: 0 0 20px 0;
+    line-height: 1.4;
+    min-height: 42px;
+}
+
+/* --- Sección de Progreso --- */
+.progress-section {
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.progress-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-medium);
+}
+
+.progress-percentage {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-dark);
+}
+
+.progress-bar-bg {
+    height: 8px;
+    background-color: #e6fffa;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background-color: var(--color-primary-green);
+    border-radius: 4px;
+    transition: width 0.4s;
+}
+
+/* --- Pie de Tarjeta (Footer) --- */
+.card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+}
+
+.member-count {
+    font-size: 13px;
+    color: var(--color-text-medium);
+}
+
+.member-avatars-group {
+    display: flex;
+    gap: 4px;
+}
+
+.card-creation-date {
+    font-size: 12px;
+    color: var(--color-text-light);
+    margin-top: 15px;
+}
+
+/* --- Avatares de Usuario --- */
+.user-avatar-sm, .user-avatar-lg {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 600;
+    color: white;
+    border-radius: 50%;
+}
+
+.user-avatar-sm {
+    width: 24px;
+    height: 24px;
+    font-size: 10px;
+}
+
+.user-avatar-lg {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+}
+
+/* Colores simulados para los avatares */
+.avatar-de { background-color: var(--color-primary-green); }
+.avatar-ma { background-color: #3182ce; }
+.avatar-ju { background-color: #dd6b20; }
+.avatar-an { background-color: #9f7aea; }
+
+
+/* ==================================================== */
+/* =========== ESTILOS PARA EL MODAL ================== */
+/* ==================================================== */
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.modal-overlay.active {
+    visibility: visible;
+    opacity: 1;
+}
+
+.modal-content {
+    background-color: var(--color-card-bg);
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    max-width: 500px;
+    position: relative;
+    /* Animación de entrada */
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+}
+
+.modal-overlay.active .modal-content {
+    transform: scale(1);
+}
+
+.modal-content h2 {
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.modal-content p {
+    color: var(--color-text-medium);
+    margin-bottom: 24px;
+}
+
+.modal-content label {
+    display: block;
+    font-weight: 500;
+    color: var(--color-text-dark);
+    margin-bottom: 8px;
+}
+
+.modal-content input,
+.modal-content textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    box-sizing: border-box; /* Importante para que el padding no desborde el ancho */
+    resize: none;
+}
+
+.modal-content input:focus,
+.modal-content textarea:focus {
+    outline: none;
+    border-color: var(--color-primary-green);
+    box-shadow: 0 0 0 2px rgba(56, 161, 105, 0.2);
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-primary {
+    background-color: var(--color-text-dark);
+    color: white;
+}
+.btn-primary:hover {
+    background-color: #333;
+}
+
+.btn-secondary {
+    background-color: var(--color-border);
+    color: var(--color-text-medium);
+}
+.btn-secondary:hover {
+    background-color: #e2e8f0;
+}
+
+.close-button {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--color-text-light);
+}
+
+/* ========================================================= */
+/* =========== ESTILOS MODAL DE PERFIL (NUEVO) ============= */
+/* ========================================================= */
+
+/* Sobreescribe el ancho para la modal de perfil */
+.profile-modal-overlay .profile-content {
+    max-width: 580px; /* Ancho específico según la imagen */
+    padding: 30px 40px;
+    height: 90vh; /* Permite scroll si el contenido es largo */
+    overflow-y: auto; /* Permite el scroll vertical */
+}
+
+/* Estilos de la cabecera interna */
+.profile-title {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.profile-subtitle {
+    font-size: 14px;
+    color: var(--color-text-medium); /* Asumiendo que tienes una variable de color */
+    margin-bottom: 25px;
+}
+
+/* Tarjeta de Información del Usuario (la sección verde) */
+.user-info-card {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    background-color: #e6fffa; /* Un color verde muy claro (similar al de la imagen) */
+    border: 1px solid #b2f5ea;
+    border-radius: 8px;
+    margin-bottom: 30px;
+}
+
+.user-details-large {
+    margin-left: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+.user-name-large {
+    font-weight: 600;
+    color: var(--color-text-dark);
+}
+
+.user-email-large {
+    font-size: 14px;
+    color: var(--color-primary-green);
+    margin-top: 2px;
+}
+
+.member-since {
+    font-size: 12px;
+    color: var(--color-text-medium);
+    margin-top: 5px;
+}
+
+/* Estilos del formulario */
+#profile-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-dark);
+    margin-top: 15px;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.profile-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    background-color: var(--color-bg-light); /* Fondo gris claro para los inputs */
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Estilo para los inputs inactivos (como el email/alias que no se editan directamente) */
+/* Si deseas que los campos sean editables, puedes omitir el fondo gris claro */
+/* Si quieres que se vea como en la imagen, donde el campo es de solo lectura (o parece serlo): */
+.profile-input[value="demo"],
+.profile-input[value="demo@example.com"] {
+    background-color: #f7fafc; 
+}
+
+
+.password-change-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-top: 40px;
+    margin-bottom: 5px;
+    color: var(--color-text-dark);
+}
+
+/* Asegura que el botón de cerrar modal esté en la posición correcta */
+.profile-content .close-button {
+    top: 18px;
+    right: 18px;
+}
+
+/* Asegúrate de que tu .user-profile en la cabecera sea clickeable */
+.user-profile {
+    cursor: pointer;
+    padding: 8px; /* Pequeño padding para hacer más fácil el clic */
+    border-radius: 6px;
+    transition: background-color 0.2s;
+}
+
+.user-profile:hover {
+    background-color: #f0f4f7; /* Un hover sutil en el fondo */
+}
+
+/* ========================================================= */
+/* =========== ESTILOS PARA EL MODAL DE PERFIL (FONDO BLANCO) ============= */
+/* ========================================================= */
+
+/* El overlay o fondo oscuro semitransparente que cubre la página */
+#profile-modal {
+    display: flex; /* Para centrar el contenido */
+    background-color: rgba(0, 0, 0, 0.5); /* Fondo oscuro semitransparente */
+    z-index: 1000;
+    position: fixed; /* Asegura que cubra toda la pantalla */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* Ocultamos el modal por defecto usando la clase 'hidden' que controla el JS */
+#profile-modal.hidden {
+    display: none;
+}
+
+/* Contenido principal del modal de perfil */
+#profile-modal .profile-content {
+    background-color: #ffffff; /* Fondo del modal: BLANCO */
+    color: #1a202c; /* Color de texto general oscuro */
+    max-width: 580px; /* Ancho que se ve en la imagen */
+    padding: 24px 32px; /* Padding interior */
+    border-radius: 8px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    position: relative; /* Necesario para posicionar la 'X' */
+    margin: auto; /* Truco para centrar vertical y horizontalmente con flexbox */
+}
+
+/* Títulos y subtítulos dentro del modal */
+#profile-modal .profile-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1a202c; /* Título en oscuro */
+    margin-bottom: 4px;
+}
+#profile-modal .profile-subtitle {
+    font-size: 14px;
+    color: #718096; /* Subtítulo en gris medio */
+    margin-top: 0;
+    margin-bottom: 24px;
+}
+
+/* Tarjeta de información de usuario (la sección verde) */
+#profile-modal .user-info-card {
+    display: flex;
+    align-items: center;
+    background-color: #e6fffa; /* Verde muy claro */
+    border: 1px solid #b2f5ea; /* Borde verde claro */
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 24px;
+}
+    
+/* Avatar dentro de la tarjeta */
+#profile-modal .user-info-card .user-avatar-lg {
+    background-color: #1abc9c; /* Verde del avatar */
+    color: white;
+    margin-right: 16px;
+    width: 48px; /* Un poco más grande como en la foto */
+    height: 48px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* Detalles del usuario en la tarjeta verde */
+#profile-modal .user-info-card .user-name-large {
+    font-weight: 600;
+    color: #2d3748;
+    font-size: 16px;
+}
+#profile-modal .user-info-card .user-email-large {
+    font-size: 14px;
+    color: #38a169; /* Verde medio para el email */
+    margin-top: 2px;
+}
+#profile-modal .user-info-card .member-since {
+    font-size: 13px;
+    color: #718096; /* Gris medio */
+    margin-top: 5px;
+}
+
+/* Estilos del formulario */
+#profile-modal .form-label {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Espacio entre el icono y el texto */
+    font-size: 14px;
+    font-weight: 500;
+    color: #4a5568; /* Gris oscuro para las etiquetas */
+    margin-top: 20px;
+    margin-bottom: 8px;
+}
+
+/* El primer label ("Alias") no necesita tanto margen superior */
+#profile-modal #profile-form > .form-label:first-of-type {
+    margin-top: 0;
+}
+
+#profile-modal .profile-input {
+    width: 100%;
+    padding: 12px 16px; /* Padding más generoso */
+    border: 1px solid #e2e8f0; /* Borde gris claro */
+    background-color: #f7fafc; /* Fondo gris muy claro para el input */
+    color: #2d3748;
+    border-radius: 6px;
+    font-size: 14px;
+    box-sizing: border-box; 
+}
+#profile-modal .profile-input:focus {
+    outline: none;
+    border-color: #38a169; /* Borde verde al enfocar */
+    box-shadow: 0 0 0 1px #38a169;
+}
+
+#profile-modal .password-change-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: #4a5568;
+    margin-top: 32px;
+    margin-bottom: 8px;
+}
+    
+/* Botón de cerrar modal (la 'X') */
+#profile-modal .close-button {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    color: #a0aec0; /* Gris claro */
+}
+#profile-modal .close-button:hover {
+    color: #4a5568;
+}
+
+/* Ocultamos el botón "Guardar Cambios" ya que no aparece en la imagen */
+#profile-modal .modal-actions {
+    display: none;
+}
+

@@ -1,0 +1,154 @@
+/* VARIABLES (inspiradas en tu CSS original con OKLCH) */
+:root {
+  --background: #f1fffa;
+  --card: #ffffff;
+  --primary: #030213;
+  --primary-foreground: #ffffff;
+  --muted: #ececf0;
+  --muted-foreground: #717182;
+  --accent: #e9ebef;
+  --accent-foreground: #030213;
+  --border: rgba(0, 0, 0, 0.1);
+  --radius: 0.625rem;
+}
+
+/* RESET */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Inter", sans-serif;
+}
+
+body {
+  background: linear-gradient(to bottom right, #f1fff8, #dbfbff);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--accent-foreground);
+}
+
+/* Contenedor general */
+.container {
+  text-align: center;
+}
+
+/* Logo y descripción */
+.logo {
+  margin-bottom: 2rem;
+}
+
+.logo .icon {
+  font-size: 3rem;
+  background-color: #00bfa6;
+  color: white;
+  border-radius: 1rem;
+  width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 0.7rem;
+}
+
+.logo h1 {
+  font-size: 1.3rem;
+}
+
+.logo p {
+  color: var(--muted-foreground);
+  font-size: 0.95rem;
+}
+
+/* Tarjeta principal */
+.card {
+  background-color: var(--card);
+  border-radius: 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  padding: 2rem;
+  width: 360px;
+  margin: 0 auto;
+}
+
+.card h2 {
+  font-size: 1.4rem;
+  margin-bottom: 0.2rem;
+}
+
+.card p {
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+  margin-bottom: 1.2rem;
+}
+
+/* Pestañas */
+.tabs {
+  display: flex;
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 1rem;
+  background-color: red;
+}
+
+.tab {
+  flex: 1;
+  padding: 0.6rem;
+  background-color:none;
+  color: var(--accent-foreground);
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.tab.active {
+  background-color: #fff;
+  box-shadow: inset 0 -2px 0 #00bfa6;
+}
+
+/* Formularios */
+.form {
+  display: none;
+  text-align: left;
+}
+
+.form.active {
+  display: block;
+}
+
+label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+input {
+  width: 100%;
+  margin: 0.4rem 0 1rem;
+  padding: 0.7rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background-color: #f5f5f7;
+  outline: none;
+}
+
+input:focus {
+  border-color: #00bfa6;
+}
+
+/* Botón */
+.btn {
+  width: 100%;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  padding: 0.8rem;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.btn:hover {
+  background-color: #15142a;
+}
