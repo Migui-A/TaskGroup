@@ -1,47 +1,87 @@
-// --- Modal de "Nuevo Proyecto" ---
-const openModalBtn = document.getElementById('open-modal-btn');
+// ====================================================================
+// CONTROL DE MODALES Y EVENTOS
+// ====================================================================
+
+// --- Modal de "Nuevo Proyecto" (ID: modal-overlay) ---
+
+// CORREGIDO: Usamos el ID del botón que tienes en el HTML principal
+const openModalBtn = document.getElementById('open-new-project-modal'); 
+
+// CORRECTO: Usamos el ID 'modal-overlay' que acabas de proporcionar
 const modalOverlay = document.getElementById('modal-overlay');
-const closeModalBtn = document.getElementById('close-modal-btn');
+
+// CORRECTO: Usamos los IDs que están DENTRO del modal
+const closeModalBtn = document.getElementById('close-modal-btn'); 
 const cancelBtn = document.getElementById('cancel-btn');
 
+
 function openModal() {
-    modalOverlay.classList.add('active');
+    // Si el modal está definido, lo activamos
+    if (modalOverlay) {
+        modalOverlay.classList.remove('hidden'); // Necesario si le pones 'hidden' por defecto
+        modalOverlay.classList.add('active');
+    }
 }
 
 function closeModal() {
-    modalOverlay.classList.remove('active');
+    if (modalOverlay) {
+        modalOverlay.classList.remove('active');
+        modalOverlay.classList.add('hidden'); // Ocultar el modal al cerrar
+    }
 }
 
-openModalBtn.addEventListener('click', openModal);
-closeModalBtn.addEventListener('click', closeModal);
-cancelBtn.addEventListener('click', closeModal);
+// Añadiendo verificación robusta
+if (openModalBtn) openModalBtn.addEventListener('click', openModal);
+if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
 
-modalOverlay.addEventListener('click', (event) => {
-    if (event.target === modalOverlay) closeModal();
-});
+// Cerrar al hacer clic fuera del modal (en el overlay)
+if (modalOverlay) {
+    modalOverlay.addEventListener('click', (event) => {
+        // Asegura que solo cierra si el clic es en el propio fondo (overlay)
+        if (event.target === modalOverlay) closeModal();
+    });
+}
 
-// --- Modal de "Perfil" ---
-const profileModal = document.getElementById('profile-modal');
+
+// --- Modal de "Perfil" (ID: profile-modal) ---
+
+// CORRECTO: Usamos el ID 'profile-modal' que acabas de proporcionar
+const profileModal = document.getElementById('profile-modal'); 
+
+// CORRECTO: Usamos el selector de la cabecera (header)
 const openProfileModalBtn = document.querySelector('.js-open-profile-modal');
+
+// CORRECTO: Usamos el ID del botón de cierre DENTRO del modal
 const closeProfileModalBtn = document.getElementById('close-profile-modal-btn');
 
+
 const openProfileModal = () => {
-    profileModal.classList.remove('hidden');
-    profileModal.classList.add('active');
+    if (profileModal) {
+        profileModal.classList.remove('hidden');
+        profileModal.classList.add('active');
+    }
 };
 
 const closeProfileModal = () => {
-    profileModal.classList.add('hidden');
-    profileModal.classList.remove('active');
+    if (profileModal) {
+        profileModal.classList.add('hidden');
+        profileModal.classList.remove('active');
+    }
 };
 
+// ✅ Verificaciones robustas
 if (openProfileModalBtn) openProfileModalBtn.addEventListener('click', openProfileModal);
 if (closeProfileModalBtn) closeProfileModalBtn.addEventListener('click', closeProfileModal);
 
-profileModal.addEventListener('click', (event) => {
-    if (event.target === profileModal) closeProfileModal();
-});
+// Cerrar al hacer clic fuera del modal (en el overlay)
+if (profileModal) {
+    profileModal.addEventListener('click', (event) => {
+        if (event.target === profileModal) closeProfileModal();
+    });
+}
 
+// --- Control del Formulario de Perfil ---
 const profileForm = document.getElementById('profile-form');
 if (profileForm) {
     profileForm.addEventListener('submit', (event) => {
@@ -51,13 +91,18 @@ if (profileForm) {
     });
 }
 
-const proyectoTSW = document.getElementById('proyecto-ui');
-proyectoTSW.addEventListener('click', () => {
-    window.location.href = 'task.html';
-});
+// --- Evento de Click en Tarjeta de Proyecto 'Diseño UI/UX' ---
+const proyectoUI = document.getElementById('proyecto-ui'); 
+if (proyectoUI) { 
+    proyectoUI.addEventListener('click', () => {
+        window.location.href = 'task.html';
+    });
+}
 
+// --- Botón de Cerrar Sesión ---
 const logoutBtn = document.querySelector('.logout-btn');
-logoutBtn.addEventListener('click', () => {
-    // Para prototipo: redirigir a la página de losgin
-    window.location.href = 'index.html';
-});
+if (logoutBtn) { 
+    logoutBtn.addEventListener('click', () => {
+        window.location.href = 'index.html';
+    });
+}

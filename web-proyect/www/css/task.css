@@ -132,3 +132,182 @@ h1, h2, p, ul, li { margin: 0; padding: 0; list-style: none; }
 }
 .edit-icon:hover { color: var(--color-primary-green); }
 .trash-icon:hover { color: var(--color-delete-red); }
+
+/* ========================================================= */
+/* =========== Media Queries para Responsividad Mejorada === */
+/* ========================================================= */
+
+/* --- Pantallas Grandes (Escritorio mediano) - Max width 1200px --- */
+@media (max-width: 1200px) {
+    .project-detail-header { 
+        padding: 20px 40px; 
+    }
+    .main-layout { 
+        padding: 40px 40px; 
+    }
+}
+
+/* --- Pantallas Medianas (Tablets) - Max width 992px --- */
+@media (max-width: 992px) {
+    
+    /* Layout y Padding General */
+    .project-detail-header { 
+        padding: 15px 25px; 
+    }
+    .main-layout { 
+        /* Cambiamos el layout principal de columnas a apilado */
+        flex-direction: column; 
+        padding: 30px 25px; 
+        gap: 25px;
+    }
+    
+    /* Reordenar las columnas en tabletas (Info del proyecto antes de la lista) */
+    .main-left-column { 
+        order: 1; /* La lista de tareas va después */
+    }
+    .main-right-column { 
+        order: 0; /* La información lateral (miembros, etc.) va primero */
+        min-width: 100%;
+    }
+
+    /* Acciones del Proyecto: Permitir que los botones se envuelvan si es necesario */
+    .project-actions {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 10px;
+    }
+
+    /* Las estadísticas de resumen se envuelven en dos filas */
+    .summary-stats {
+        flex-wrap: wrap; 
+        justify-content: space-between;
+        gap: 15px 0;
+    }
+    .stat-item {
+        flex-basis: 48%; /* Dos por fila */
+        min-width: 100px;
+    }
+    
+    /* Filtros de Tarea */
+    .task-filters {
+        max-width: 100%; 
+        justify-content: space-between;
+    }
+}
+
+/* --- Pantallas Pequeñas (Móviles) - Max width 600px --- */
+@media (max-width: 600px) {
+    
+    /* --- 1. CABECERA (Header) --- */
+    .project-detail-header { 
+        padding: 12px 15px; 
+    }
+    
+    .header-content {
+        flex-direction: column; 
+        align-items: flex-start;
+    }
+    
+    .back-link {
+        order: 0; 
+        margin-bottom: 8px;
+    }
+    
+    .project-info {
+        order: 1;
+        margin-bottom: 15px;
+    }
+    
+    /* Títulos más pequeños */
+    .project-name { 
+        font-size: 16px; 
+    }
+    .project-subtitle { 
+        font-size: 13px; 
+    }
+
+    /* Acciones del Proyecto: Ocupar todo el ancho y simplificar botones */
+    .project-actions {
+        order: 2; 
+        width: 100%; 
+        justify-content: space-between;
+        gap: 8px;
+    }
+    
+    .action-btn {
+        padding: 10px;
+        flex: 1 1 0; /* Distribución uniforme */
+        font-size: 13px;
+        min-width: 50px;
+        justify-content: center; /* Centrar contenido */
+    }
+    
+    /* **Mejora:** Ocultar texto de todos los botones de acción excepto 'Nueva Tarea' */
+    .action-btn:not(.new-task-btn) span {
+        display: none;
+    }
+    
+    .new-task-btn {
+        flex: 1.5 1 0; /* Darle más espacio al botón principal */
+    }
+
+    /* Ajustar el margen del icono cuando no hay texto */
+    .action-btn .material-symbols-outlined {
+        margin-right: 0; 
+    }
+
+    /* --- 2. LAYOUT PRINCIPAL Y CONTENIDO --- */
+    .main-layout { 
+        padding: 20px 15px; 
+    }
+    
+    /* Estadísticas: Apilar verticalmente o reducir el tamaño de fuente si es necesario */
+    .summary-stats {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+    }
+    .stat-item {
+        flex-basis: 100%; /* Una estadística por fila */
+        text-align: left;
+    }
+    
+    /* Lista de Tareas: Optimizar el espacio */
+    .task-item {
+        flex-direction: column; /* Apilar elementos de tarea */
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .task-actions {
+        /* Mover las acciones (editar/borrar) a la derecha */
+        width: 100%; 
+        justify-content: flex-end; 
+        margin-top: 5px; /* Pequeño espacio para separarlo del título */
+    }
+    
+    /* Filtros de Tarea: Apilar si es necesario */
+    .task-filters {
+        flex-wrap: wrap; 
+        gap: 5px; 
+    }
+    .filter-btn {
+        /* Hacer que los botones de filtro ocupen ancho parcial para envolver */
+        flex-basis: 48%; 
+        font-size: 12px;
+        padding: 8px 5px;
+    }
+    
+    /* Modales: Máximo ancho y botones apilados */
+    .modal-content {
+        max-width: 95%; 
+        padding: 20px;
+    }
+    
+    .modal-actions {
+        flex-direction: column; 
+        gap: 8px;
+    }
+    .modal-btn {
+        width: 100%;
+    }
+}
