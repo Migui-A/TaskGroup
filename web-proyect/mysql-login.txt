@@ -1,6 +1,0 @@
-You can now connect to this MySQL Server with FBMUdmaL4h76
-
-    mysql -uadmin -pFBMUdmaL4h76 -h<host> -P<port>
-
-Please remember to change the above password as soon as possible!
-MySQL user 'root' has no password but only allows local connections
