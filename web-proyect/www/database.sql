@@ -59,7 +59,7 @@ DROP TABLE IF EXISTS task;
    id               INTEGER NOT NULL AUTO_INCREMENT,
    username         VARCHAR(50) NOT NULL,
    email            VARCHAR(100) NOT NULL,
-   passwd         VARCHAR(255) NOT NULL,
+   passwd           VARCHAR(254) NOT NULL,
 
    PRIMARY KEY (id),
    UNIQUE KEY email_unique (email)
