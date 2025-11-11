@@ -45,12 +45,12 @@ class User {
 
     /**
      * Constructor del usuario que recibira los 4 parametros
-     * @param mixed $id ID autoincremental del usuario
-     * @param mixed $username Alias del usuario
-     * @param mixed $email Email del usuario
-     * @param mixed $password Contraseña del usuario
+     * @param integer $id ID autoincremental del usuario
+     * @param string $username Alias del usuario
+     * @param string $email Email del usuario
+     * @param string $password Contraseña del usuario
      */
-    public function __construct($username, $email = NULL, $password = NULL, $id = NULL) {
+    public function __construct($username = NULL, $email = NULL, $password = NULL, $id = NULL) {
         $this->id = $id;
         $this->username = $username;
         $this->email = $email;
@@ -119,15 +119,13 @@ class User {
 
     /**
      * Comprueba los atributos
-     * @param mixed $username
-     * @param mixed $email
-     * @param mixed $password
-     * @throws \ValidationException
+     * @throws \ValidationException Lanza excepcion en caso de que alguna validación falle
      * @return void
      */
     public function checkAttributes() {
         $errors = array();
-        $username = trim($this->username);
+
+        $username = trim($this->username);  
         if (strlen($username) <= 0 || strlen($username) > 50) {
             $errors["username"] = "username length not valid";
         } else if (strpos($username, ' ')!== false) {

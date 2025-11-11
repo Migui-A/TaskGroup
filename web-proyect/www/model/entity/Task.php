@@ -1,0 +1,128 @@
+<?php
+
+require_once(__DIR__."/../../core/ValidationException.php");
+
+
+/**
+ * Task.php
+ * 
+ * Entidad que representa las tareas que hay dentro de un proyecto.
+ * 
+ * Contará con un id referencia al proyecto asociado, junto al usuario del proyeto que debe realizar la tarea
+ * 
+ * Authors: Miguel Ángel Seara Losada & David Simón Novoa
+ */
+
+class Task {
+
+    /**
+     * Identificador único de la tarea
+     * @var integer
+     */
+    private $id;
+
+    /**
+     * Identificador asociado al proyecto al que pertenece
+     * @var integer
+     */
+    private $id_project;
+
+    /**
+     * Identificador único asociado al usuario que perteneciente al proyecto que realiza la tarea
+     * @var integer
+     */
+    private $id_user;
+
+    /**
+     * Nombre de la tarea
+     * @var string
+     */
+    private $name;
+
+    /**
+     * Estado de la tarea (finalizado o en proceso)
+     * @var bool
+     */
+    private $state;
+
+    /**
+     * Constructor de Task
+     * @param integer $id Identificador de la tarea
+     * @param integer $id_project Identificador del proyecto
+     * @param integer $id_user Identificador del usuario
+     * @param string $name Nombre de la tarea
+     */
+    public function __construct($id, $id_project, $id_user, $name) {
+        $this->id = $id;
+        $this->id_project = $id_project;
+        $this->id_user = $id_user;
+        $this->name = $name;
+        $this->state = false;
+    }
+
+    /**
+     * Muestra el ID de la tarea
+     * @return int ID de la tarea
+     */
+    public function getId() {
+        return $this->id;
+    }
+
+    /**
+     * Muestra el ID del proyecto asociado
+     * @return int ID del proyecto al que está asociado
+     */
+    public function getId_project() {
+        return $this->id_project;
+    }
+
+    /**
+     * Muestra el ID del usuario
+     * @return int ID del usuario que está asociado a la tarea
+     */
+    public function getId_user() {
+        return $this->id_user;
+    }
+
+    /**
+     * Modifica el usuario asignado de la tarea
+     * @return void
+     */
+    public function setId_user($id_user) {
+        $this->id_user = $id_user;
+    }
+
+    /**
+     * Muestra el nombre de la tarea
+     * @return string Nombre de la tarea
+     */    
+    public function getName() {
+        return $this->name;
+    }
+
+    /**
+     * Modifica el nombre de la tarea
+     * @return void
+     */
+    public function setName($name) {
+        $this->name = $name;
+    }
+
+    /**
+     * Muestra el estado de la tarea
+     * @return int estado de la tarea
+     */
+    public function getState() {
+        return $this->state;
+    }
+
+    /**
+     * Modifica el estado de la tarea
+     * @return void
+     */
+    public function setState ($state) {
+        $this->state = $state;
+    }
+}
+
+?>
