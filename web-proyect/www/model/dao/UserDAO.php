@@ -1,7 +1,6 @@
 <?php
 
 require_once(__DIR__."../../core/DBConnection.php");
-require_once(__DIR__."../entity/User.php");
 
 /**
  * UserDAO.php
@@ -70,14 +69,12 @@ class UserDAO {
     /**
      * Obtiene un usuario de la DB
      * @param mixed $id ID del usuario a buscar
-     * @return bool|object El usuario encontrado o false si no encontró el usuario
+     * @return mixed El array asociado al User buscado o falso si no encontró
      */
     public function get($id) {
-        $toRet = null;
         $prepared_statement = $this->db->prepare("SELECT * FROM usuario WHERE id = ?");
         $prepared_statement->execute(array($id));
-        $toRet = $prepared_statement->fetchObject(User::class);
-        return $toRet;
+        return $prepared_statement->fetch(PDO::FETCH_ASSOC);
     }
 
     /**

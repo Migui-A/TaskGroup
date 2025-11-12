@@ -110,14 +110,15 @@ class Task {
 
     /**
      * Muestra el estado de la tarea
-     * @return int estado de la tarea
+     * @return bool estado de la tarea
      */
-    public function getState() {
+    public function isState() {
         return $this->state;
     }
 
     /**
      * Modifica el estado de la tarea
+     * @param bool $state Estado de la tarea 
      * @return void
      */
     public function setState ($state) {
