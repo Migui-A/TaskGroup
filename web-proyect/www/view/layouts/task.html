@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del Proyecto TSW - 100% Replica</title>
+    <link rel="stylesheet" href="../../css/task.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+</head>
+
+<body>
+
+    <header class="project-detail-header">
+        <div class="header-content">
+            <div class="project-info">
+                <a href="#" class="back-link"><span class="material-symbols-outlined">arrow_back</span> Volver a
+                    Proyectos</a>
+                <h1 class="project-name">Diseño UI/UX</h1>
+                <p class="project-subtitle">Rediseño de la interfaz de usuario principal</p>
+            </div>
+            <div class="project-actions">
+                <button class="action-btn delete-btn js-open-delete-project-modal"><span
+                        class="material-symbols-outlined">delete</span> Eliminar Proyecto</button>
+                <button class="action-btn add-user-btn js-open-add-user-modal"><span
+                        class="material-symbols-outlined">person_add</span> Añadir Usuario</button>
+                <button class="action-btn new-task-btn js-open-create-task-modal"><span
+                        class="material-symbols-outlined">add</span> Nueva Tarea</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-layout">
+        <div class="main-left-column">
+            <section class="card summary-card">
+                <h2>Resumen del Proyecto</h2>
+                <div class="summary-stats">
+                    <div class="stat-item"><span class="stat-label">Tareas Totales</span><span
+                            class="stat-value">12</span></div>
+                    <div class="stat-item"><span class="stat-label">Pendientes</span><span
+                            class="stat-value pending-value">8</span></div>
+                    <div class="stat-item"><span class="stat-label">Resueltas</span><span
+                            class="stat-value resolved-value">4</span></div>
+                    <div class="stat-item"><span class="stat-label">Progreso</span><span class="stat-value">33%</span>
+                    </div>
+                </div>
+                <div class="progress-bar-bg-lg">
+                    <div class="progress-bar-lg" style="width: 33%;"></div>
+                </div>
+            </section>
+            <div class="task-filters">
+                <button class="filter-btn active">Pendientes (8)</button>
+                <button class="filter-btn">Resueltas (4)</button>
+            </div>
+            <section class="task-list">
+                <div class="task-item">
+                    <div class="task-left">
+                        <input type="checkbox" class="task-checkbox"
+                            aria-label="Marcar como resuelta: Investigación de usuarios">
+                        <div class="task-details"><span class="task-title">Investigación de usuarios</span><span
+                                class="task-meta"><span class="avatar-sm avatar-ju">AN</span> ana - Creada por demo -
+                                hace 5 días</span></div>
+                    </div>
+                    <div class="task-actions">
+                        <span class="material-symbols-outlined edit-icon js-open-edit-task-modal">edit</span>
+                        <span class="material-symbols-outlined trash-icon js-open-delete-task-modal">delete</span>
+                    </div>
+                </div>
+                <div class="task-item">
+                    <div class="task-left">
+                        <input type="checkbox" class="task-checkbox"
+                            aria-label="Marcar como resuelta: Crear wireframes">
+                        <div class="task-details"><span class="task-title">Crear wireframes</span><span
+                                class="task-meta"><span class="avatar-sm avatar-ju">AN</span> ana - Creada por demo -
+                                hace 4 días</span></div>
+                    </div>
+                    <div class="task-actions">
+                        <span class="material-symbols-outlined edit-icon js-open-edit-task-modal">edit</span>
+                        <span class="material-symbols-outlined trash-icon js-open-delete-task-modal">delete</span>
+                    </div>
+                </div>
+                <div class="task-item resolved-item">
+                    <div class="task-left">
+                        <input type="checkbox" class="task-checkbox" checked
+                            aria-label="Marcar como pendiente: Definir paleta de colores">
+                        <div class="task-details"><span class="task-title">Definir paleta de colores</span><span
+                                class="task-meta"><span class="avatar-sm avatar-de">DE</span> demo - Creada por juan -
+                                hace 3 días</span></div>
+                    </div>
+                    <div class="task-actions">
+                        <span class="material-symbols-outlined edit-icon js-open-edit-task-modal">edit</span>
+                        <span class="material-symbols-outlined trash-icon js-open-delete-task-modal">delete</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="main-right-column">
+            <section class="card members-card">
+                <h2>Miembros del Equipo</h2>
+                <p class="member-count">3 miembros</p>
+                <ul class="member-list">
+                    <li class="member-item"><span class="avatar-sm avatar-de">DE</span>
+                        <div class="member-details"><span class="member-name">demo</span><span
+                                class="member-role">(Tú)</span></div>
+                    </li>
+                    <li class="member-item"><span class="avatar-sm avatar-ma">MA</span><span
+                            class="member-name">maria</span></li>
+                    <li class="member-item"><span class="avatar-sm avatar-ju">AN</span><span
+                            class="member-name">ana</span></li>
+                </ul>
+                <button class="add-user-small-btn js-open-add-user-modal"><span
+                        class="material-symbols-outlined">person_add</span> Añadir Usuario</button>
+            </section>
+            <section class="card stats-card">
+                <h2>Estadísticas por Miembro</h2>
+                <div class="member-stats-item"><span class="member-name">demo</span>
+                    <div class="progress-bar-small-container">
+                        <div class="progress-bar-small" style="width: 25%;"></div>
+                    </div><span class="stats-count">1/4</span>
+                </div>
+                <div class="member-stats-item"><span class="member-name">ana</span>
+                    <div class="progress-bar-small-container">
+                        <div class="progress-bar-small" style="width: 75%;"></div>
+                    </div><span class="stats-count">3/8</span>
+                </div>
+                <div class="member-stats-item"><span class="member-name">maria</span>
+                    <div class="progress-bar-small-container">
+                        <div class="progress-bar-small" style="width: 50%;"></div>
+                    </div><span class="stats-count">1/2</span>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div id="edit-task-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Editar Tarea</h2><button id="edit-modal-close-btn" class="modal-close-btn"
+                    aria-label="Cerrar">&times;</button>
+            </div>
+            <p class="modal-subtitle">Modifica los campos de la tarea</p>
+            <form id="edit-task-form">
+                <div class="form-group"><label for="edit-task-name">Nombre de la Tarea</label><input type="text"
+                        id="edit-task-name" name="edit-task-name" value="Investigación de usuarios" required></div>
+                <div class="form-group"><label for="edit-task-user">Usuario Asignado</label><select id="edit-task-user"
+                        name="edit-task-user">
+                        <option value="demo">demo (Tú)</option>
+                        <option value="ana" selected>ana</option>
+                        <option value="maria">maria</option>
+                        <option value="juan">juan</option>
+                    </select></div>
+                <div class="form-group"><label for="edit-task-status">Estado</label><select id="edit-task-status"
+                        name="edit-task-status">
+                        <option value="pending" selected>Pendiente</option>
+                        <option value="resolved">Resuelta</option>
+                    </select></div>
+                <div class="modal-actions"><button type="button" id="edit-modal-cancel-btn"
+                        class="modal-btn btn-secondary">Cancelar</button><button type="submit"
+                        class="modal-btn btn-primary">Guardar Cambios</button></div>
+            </form>
+        </div>
+    </div>
+    <div id="create-task-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Crear Nueva Tarea</h2><button id="modal-close-btn" class="modal-close-btn"
+                    aria-label="Cerrar">&times;</button>
+            </div>
+            <p class="modal-subtitle">Añade una nueva tarea al proyecto (por defecto: pendiente)</p>
+            <form id="create-task-form">
+                <div class="form-group"><label for="task-name">Nombre de la Tarea</label><input type="text"
+                        id="task-name" name="task-name" placeholder="Ej: Diseñar interfaz de usuario" required></div>
+                <div class="form-group"><label for="task-user">Usuario Asignado</label><select id="task-user"
+                        name="task-user">
+                        <option value="demo">demo (Tú)</option>
+                        <option value="maria">maria</option>
+                        <option value="juan">juan</option>
+                    </select></div>
+                <div class="modal-actions"><button type="button" id="modal-cancel-btn"
+                        class="modal-btn btn-secondary">Cancelar</button><button type="submit"
+                        class="modal-btn btn-primary">Crear Tarea</button></div>
+            </form>
+        </div>
+    </div>
+    <div id="add-user-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Añadir Usuario al Proyecto</h2><button id="user-modal-close-btn" class="modal-close-btn"
+                    aria-label="Cerrar">&times;</button>
+            </div>
+            <p class="modal-subtitle">Introduce el email del usuario que quieres añadir</p>
+            <form id="add-user-form">
+                <div class="form-group"><label for="user-email">Email del usuario</label><input type="email"
+                        id="user-email" name="email" placeholder="usuario@email.com" required></div>
+                <div class="modal-actions"><button type="button" id="user-modal-cancel-btn"
+                        class="modal-btn btn-secondary">Cancelar</button><button type="submit"
+                        class="modal-btn btn-primary"><span class="material-symbols-outlined">person_add</span> Añadir
+                        Usuario</button></div>
+            </form>
+        </div>
+    </div>
+    <div id="delete-project-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>¿Eliminar proyecto?</h2><button id="delete-modal-close-btn" class="modal-close-btn"
+                    aria-label="Cerrar">&times;</button>
+            </div>
+            <p class="modal-subtitle">Esta acción no se puede deshacer. El proyecto y todas sus tareas serán eliminados
+                permanentemente.</p>
+            <div class="modal-actions" style="margin-top: 24px;"><button type="button" id="delete-modal-cancel-btn"
+                    class="modal-btn btn-secondary">Cancelar</button><button type="button" name="delete_project" id="confirm-delete-btn"
+                    class="modal-btn delete-confirm-btn">Eliminar Proyecto</button></div>
+        </div>
+    </div>
+    <div id="delete-task-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>¿Eliminar tarea?</h2><button id="task-delete-modal-close-btn" class="modal-close-btn"
+                    aria-label="Cerrar">&times;</button>
+            </div>
+            <p class="modal-subtitle">Esta acción no se puede deshacer. La tarea será eliminada permanentemente.</p>
+            <div class="modal-actions" style="margin-top: 24px;"><button type="button" id="task-delete-modal-cancel-btn"
+                    class="modal-btn btn-secondary">Cancelar</button><button type="button" name="delete_task" id="confirm-task-delete-btn"
+                    class="modal-btn delete-confirm-btn">Eliminar</button></div>
+        </div>
+    </div>
+
+    <script src="../../js/task.js"></script>
+
+</body>
+
+</html>
