@@ -13,8 +13,8 @@ require_once(__DIR__."/StatsDAO.php");
  * Tendrá las siguientes responsabilidades:
  *      - Añadir una nueva tarea al proyecto
  *      - Editar una tarea existente en la base de datos.
- *      - Eliminar una tarea. Al eliminar la tarea
- *      
+ *      - Eliminar una única tarea. 
+ *      - Eliminar tareas que estén asociadas a un proyecto que se está eliminando
  * 
  */
 
@@ -68,6 +68,18 @@ class TaskDAO {
         $prepared_statement->execute(array($id_project, $id_user, $name, $state, $id));
     }
 
+    public function getTask ($id, $id_project) {
+        $prepared_statement = $this->db->prepare("SELECT * FROM task WHERE id = ? AND id_project = ?");
+        $prepared_statement->execute(array($id, $id_project,));
+        return $prepared_statement->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function getTasksProject ($id_project) {
+        $prepared_statement = $this->db->prepare("SELECT * FROM task WHERE id_project = ?");
+        $prepared_statement->execute(array($id_project));
+        return $prepared_statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     /**
      * Elimina una tarea de la base de datos
      * @param mixed $id Identificador de la tarea
@@ -76,6 +88,11 @@ class TaskDAO {
     public function deleteTask($id) {
         $prepared_statement = $this->db->prepare("DELETE FROM task WHERE id = ?");
         $prepared_statement->execute(array($id));
+    }
+
+    public function deleteTasksProject($id_project) {
+        $prepared_statement = $this->db->prepare("DELETE FROM task WHERE id_project = ?");
+        $prepared_statement->execute(array($id_project));
     }
 }
 

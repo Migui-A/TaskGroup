@@ -52,12 +52,12 @@ class Task {
      * @param integer $id_user Identificador del usuario
      * @param string $name Nombre de la tarea
      */
-    public function __construct($id, $id_project, $id_user, $name) {
+    public function __construct($id = NULL, $id_project = NULL, $id_user = NULL, $name = NULL, $state = false) {
         $this->id = $id;
         $this->id_project = $id_project;
         $this->id_user = $id_user;
         $this->name = $name;
-        $this->state = false;
+        $this->state = $state;
     }
 
     /**
@@ -123,6 +123,18 @@ class Task {
      */
     public function setState ($state) {
         $this->state = $state;
+    }
+
+    public function checkAttributes() {
+        $errors = array();
+     
+        if (strlen($this->name) <= 0 || strlen($this->name) > 150) {
+            $errors["name"] = "name length not valid";
+        }
+
+        if (count($errors) > 0) {
+            throw new ValidationException($errors, "User is not valid");
+        }
     }
 }
 

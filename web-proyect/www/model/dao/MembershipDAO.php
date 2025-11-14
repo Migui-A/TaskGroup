@@ -12,6 +12,8 @@ require_once(__DIR__."/../../core/DBConnection.php");
  * Las operaciones que se van a permitir sera:
  *      - Inserción de una nueva tupla a la tabla cuando creemos proyecto nuevo/ añadamos personas existentes al proyecto
  *      - Comprobación (get) de que un usuario está asociado a un proyecto.
+ *      - Obtención de una lista de ID de proyecto dado un ID de usuario.
+ *      - Obtención de una lista de usuarios asociados a un proyecto.
  *      - Borrado de una unica tupla del proyecto, a que un usuario se salio del proyecto.
  *      - Borrado en cascada de un proyecto entero, incuyendo las tuplas de usuarios que tengan ese proyecto asociado
  * 
@@ -53,6 +55,30 @@ class MembershipDAO {
         $prepared_statement = $this->db->prepare("SELECT * FROM PERTENECE_A WHERE id_user = ? AND id_project = ?");
         $prepared_statement->execute(array($id_user, $id_project));
         return $prepared_statement->rowCount() > 0;
+    }
+
+    /**
+     * Obtiene una lista de proyecto donde el usuario esta vinculado
+     * @param mixed $id_user ID del usuario a buscar
+     * @return int[] Array de enteros que son los identificadores de proyectos
+     */
+    public function getProjectsByIDUser($id_user) {
+        $prepared_statement = $this->db->prepare("SELECT id_project FROM PERTENECE_A WHERE id_user = ?");
+        $prepared_statement->execute(array($id_user));
+        $projects = $prepared_statement->fetchAll(PDO::FETCH_ASSOC);
+        return array_map("intval", $projects);
+    }
+
+    /**
+     * Obtiene una lista de usuarios asociados a un proyecto concreto
+     * @param mixed $id_project Identificador de proyecto
+     * @return int[] Lista de usuarios que pertenecen a ese proyecto
+     */
+    public function usersInProject ($id_project) {
+        $prepared_statement = $this->db->prepare("SELECT id_user FROM PERTENECE_A WHERE id_project = ?");
+        $prepared_statement->execute(array($id_project));
+        $users = $prepared_statement->fetchAll(PDO::FETCH_ASSOC);
+        return array_map("intval", $users);
     }
 
     /**

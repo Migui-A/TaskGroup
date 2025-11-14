@@ -36,7 +36,7 @@ class Stats {
      * @param integer $id_project Identificador asociado al proyectp
      */
     public function __construct($id_project) {
-        $this->id_project = $id_project;;
+        $this->id_project = $id_project;
         $this->num_tasks_completed = 0;
         $this->num_tasks_pending = 0;    
     }
@@ -57,6 +57,10 @@ class Stats {
         return $this->num_tasks_completed;
     }
 
+    public function setNumTasksCompleted($num_tasks_completed) {
+        $this->num_tasks_completed = $num_tasks_completed;
+    }
+
     /**
      * Muestra el numero de tareas pendientes/sin completar del proyecto
      * @return int Numero de tareas sin completar del proyecto
@@ -65,39 +69,8 @@ class Stats {
         return $this->num_tasks_pending;
     }
 
-    /**
-     * Incrementa el numero de tareas completadas del proyecto
-     * @return void 
-     */
-    public function incrementNumTasksCompleted() {
-        $this->num_tasks_completed += 1;
-    }
-
-    
-    /**
-     * Incrementa el numero de tareas pendientes del proyecto
-     * @return void 
-     */
-    public function incrementNumTasksPending() {
-        $this->num_tasks_pending += 1;
-    }
-
-    
-    /**
-     * Decrementa el numero de tareas completadas del proyecto
-     * @return void 
-     */
-    public function decrementNumTasksCompleted() {
-        $this->num_tasks_completed -= 1;
-    }
-
-    
-    /**
-     * Decrementa el numero de tareas pendientes del proyecto
-     * @return void 
-     */
-    public function decrementNumTasksPending() {
-        $this->num_tasks_pending -= 1;
+    public function setNumTasksPending($num_tasks_pending) {
+        $this->num_tasks_pending = $num_tasks_pending;
     }
 
     /**

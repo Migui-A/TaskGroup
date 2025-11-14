@@ -50,7 +50,7 @@ class User {
      * @param string $email Email del usuario
      * @param string $password Contraseña del usuario
      */
-    public function __construct($username = NULL, $email = NULL, $password = NULL, $id = NULL) {
+    public function __construct($id = NULL, $username = NULL, $email = NULL, $password = NULL) {
         $this->id = $id;
         $this->username = $username;
         $this->email = $email;

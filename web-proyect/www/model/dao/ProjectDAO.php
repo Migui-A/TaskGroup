@@ -37,11 +37,12 @@ class ProjectDAO {
      * Añade una fila Project nueva a la base de datos
      * @param mixed $name Nombre del proyecto a insertar.
      * @param mixed $description Descripción del proyecto a insertar
-     * @return void
+     * @return int El Identificador que se asignó a dicho proyecto
      */
     public function create ($name, $description) {
         $prepared_statement = $this->db->prepare("INSERT INTO project (name, description) VALUES (?, ?)");
         $prepared_statement->execute(array($name, $description));
+        return (int) $this->db->lastInsertId();
     }
 
     /**

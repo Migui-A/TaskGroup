@@ -38,7 +38,7 @@ class BaseController {
 		if(isset($_SESSION["currentuser"])) {
             // Asigna un nuevo usuario actual a partir del ID del usuario (clave)
 			$this->currentUser = new User($_SESSION["currentuser"]);
-			$this->view->setVariable("currentIDUser", $this->currentUser->getId());
+			//$this->view->setVariable("currentIDUser", $this->currentUser->getId());
 		}
     }
 }

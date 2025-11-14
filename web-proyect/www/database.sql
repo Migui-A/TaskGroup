@@ -70,11 +70,9 @@ DROP TABLE IF EXISTS task;
 
     id                  INTEGER NOT NULL AUTO_INCREMENT,
     name                VARCHAR(150) NOT NULL,
-    /*username_admin    VARCHAR(50) NOT NULL*/
     description         VARCHAR(500) NOT NULL,
 
     PRIMARY KEY (id)
-    /*FOREIGN KEY (username_admin) REFERENCES usuario ON DELETE CASCADE  -- relación CREA 1:N entre project y task*/
  );
 
 
@@ -118,4 +116,39 @@ DROP TABLE IF EXISTS task;
 
 ------------------------------------------------------ Sentencias de Inserción -------------------------------------------------------------------------------------
 
+-- Inserción de usuarios
+
 INSERT INTO usuario (id, username, email, passwd) VALUES (1, 'demo', 'demo@example.com', 'demopass');
+INSERT INTO usuario (id, username, email, passwd) VALUES (2, 'maria', 'maria@example.com', 'mariaTSW');
+INSERT INTO usuario (id, username, email, passwd) VALUES (3, 'ana', 'ana@example.com', 'anaTSW');
+INSERT INTO usuario (id, username, email, passwd) VALUES (4, 'juan', 'juan@example.com', 'juanTSW');
+
+
+-- Inserción de proyectos
+
+INSERT INTO project (id, name, description) VALUES ( 1, "Proyecto de TSW", "Desarrollo de aplicación web para la asignatura");
+INSERT INTO project (id, name, description) VALUES ( 2, "Diseño UI/UX", "Rediseño de la interfaz de usuario principal");
+
+
+-- Inserción de relación PERTENECE_A
+
+INSERT INTO PERTENECE_A (id_user, id_project) VALUES ( 1, 1);
+INSERT INTO PERTENECE_A (id_user, id_project) VALUES ( 2, 1);
+INSERT INTO PERTENECE_A (id_user, id_project) VALUES ( 4, 1);
+INSERT INTO PERTENECE_A (id_user, id_project) VALUES ( 1, 2);
+INSERT INTO PERTENECE_A (id_user, id_project) VALUES ( 3, 2);
+
+
+-- Inserción de tasks
+
+INSERT INTO TASK (id, id_project, id_user, name, state) VALUES ( 1, 1, 2, "Preparar back-end", 1);
+INSERT INTO TASK (id, id_project, id_user, name, state) VALUES ( 2, 1, 4, "Preparar front-end", 1);
+INSERT INTO TASK (id, id_project, id_user, name, state) VALUES ( 3, 2, 1, "Definir paleta de colores", 1);
+INSERT INTO TASK (id, id_project, id_user, name, state) VALUES ( 4, 2, 3, "Investigación de usuarios", 0);
+INSERT INTO TASK (id, id_project, id_user, name, state) VALUES ( 5, 2, 3, "Crear wireframes", 0);
+
+-- Inserción de stats
+
+INSERT INTO stats (id_project, num_tasks_completed, num_tasks_pending) VALUES ( 1, 1, 2);
+INSERT INTO stats (id_project, num_tasks_completed, num_tasks_pending) VALUES ( 2, 2, 0);
+

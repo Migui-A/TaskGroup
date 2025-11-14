@@ -193,7 +193,7 @@
             <p class="modal-subtitle">Introduce el email del usuario que quieres añadir</p>
             <form id="add-user-form">
                 <div class="form-group"><label for="user-email">Email del usuario</label><input type="email"
-                        id="user-email" name="user-email" placeholder="usuario@email.com" required></div>
+                        id="user-email" name="email" placeholder="usuario@email.com" required></div>
                 <div class="modal-actions"><button type="button" id="user-modal-cancel-btn"
                         class="modal-btn btn-secondary">Cancelar</button><button type="submit"
                         class="modal-btn btn-primary"><span class="material-symbols-outlined">person_add</span> Añadir
@@ -210,7 +210,7 @@
             <p class="modal-subtitle">Esta acción no se puede deshacer. El proyecto y todas sus tareas serán eliminados
                 permanentemente.</p>
             <div class="modal-actions" style="margin-top: 24px;"><button type="button" id="delete-modal-cancel-btn"
-                    class="modal-btn btn-secondary">Cancelar</button><button type="button" id="confirm-delete-btn"
+                    class="modal-btn btn-secondary">Cancelar</button><button type="button" name="delete_project" id="confirm-delete-btn"
                     class="modal-btn delete-confirm-btn">Eliminar Proyecto</button></div>
         </div>
     </div>
@@ -222,7 +222,7 @@
             </div>
             <p class="modal-subtitle">Esta acción no se puede deshacer. La tarea será eliminada permanentemente.</p>
             <div class="modal-actions" style="margin-top: 24px;"><button type="button" id="task-delete-modal-cancel-btn"
-                    class="modal-btn btn-secondary">Cancelar</button><button type="button" id="confirm-task-delete-btn"
+                    class="modal-btn btn-secondary">Cancelar</button><button type="button" name="delete_task" id="confirm-task-delete-btn"
                     class="modal-btn delete-confirm-btn">Eliminar</button></div>
         </div>
     </div>

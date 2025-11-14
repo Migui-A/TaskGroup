@@ -74,7 +74,7 @@ class StatsDAO {
      * @return void
      */
     public function updateAddTaskComplete($id_project) {
-        $prepared_statement = $this->db->prepare("UPDATE stats SET num_tasks_pending = num_tasks_completed + 1 WHERE 
+        $prepared_statement = $this->db->prepare("UPDATE stats SET num_tasks_completed = num_tasks_completed + 1 WHERE 
         id_project = ?");
         $prepared_statement->execute(array($id_project));
     }
@@ -96,7 +96,7 @@ class StatsDAO {
      * @return void
      */
     public function updateDeleteTaskComplete($id_project) {
-        $prepared_statement = $this->db->prepare("UPDATE stats SET num_tasks_pending = num_tasks_completed - 1 WHERE 
+        $prepared_statement = $this->db->prepare("UPDATE stats SET num_tasks_completed = num_tasks_completed - 1 WHERE 
         id_project = ?");
         $prepared_statement->execute(array($id_project));
     }

@@ -1,6 +1,7 @@
 <?php
 
 require_once(__DIR__ ."/../core/ViewManager.php");
+require_once(__DIR__ ."/../core/ValidationException.php");
 
 require_once(__DIR__ ."/../model/dao/UserDAO.php");
 require_once(__DIR__ ."/../model/entity/User.php");
@@ -51,13 +52,13 @@ class UserController extends BaseController {
     public function login() {
         // Si estamos enviando un POST con los datos (intentando loguear)
         if(isset($_POST["username"]) && isset($_POST["password"])) {
-            if ($this->userDAO->checkLogin($_POST["username"], $_POST["password"])) {
-                
-                $_SESSION["currentuser"] = $_POST["username"]; // Guardamos el nuevo usuario en la sesion
-                $this->view->redirect("memberships", "dashboard"); // Redirreciona a la página principal
+            $id = $this->userDAO->checkLogin($_POST["username"], $_POST["password"]);
+            if ($id !== null) { 
+                $_SESSION["currentuser"] = (int) $id; // Guardamos el nuevo usuario en la sesion
+                $this->view->redirect("layouts", "dashboard"); // Redirreciona a la página principal
             } else {
                 $errors = array();
-                $errors["loginFallido"] = "credentials not found";  // Vamos a crear un array de errores para pasarlo a las vistas para visualizar error
+                $errors["loginFallido"] = "Credentials not found. Please try again";  // Vamos a crear un array de errores para pasarlo a las vistas para visualizar error
                 $this->view->setVariable("errors", $errors);
             }
         }
@@ -71,26 +72,18 @@ class UserController extends BaseController {
     public function register() {
         if(isset($_POST["username"]) && isset($_POST["email"]) &&isset($_POST["password"])) {
             try {
-                $user = new User($_POST["username"], $_POST["email"], $_POST["password"]);
+                $user = new User(NULL, $_POST["username"], $_POST["email"], $_POST["password"]);
                 $user->checkAttributes();
                 
-                if ($this->userDAO->checkUsernameRegister($user->getUsername())) {
-                    if ($this->userDAO->checkEmailRegister($user->getEmail())) {
-                        $this->userDAO->create($user->getUsername(), $user->getEmail(), $user->getPassword());
-                        $this->view->setFlash("Username ".$user->getUsername()." successfully added. Please login now");
-					    $this->view->redirect("users", "index");
-                    } else {
-					$errors = array();
-					$errors["email"] = "Email already exists";
-
-					$this->view->setVariable("errors", $errors);
-				    }
+                if ($this->userDAO->checkEmailRegister($user->getEmail())) {
+                    $this->userDAO->create($user->getUsername(), $user->getEmail(), $user->getPassword());
+                    $this->view->setFlash("Username ".$user->getUsername()." successfully added. Please login now");
+					$this->view->redirect("users", "index");
                 } else {
 					$errors = array();
-					$errors["username"] = "Username already exists";
-
+					$errors["email"] = "Email already exists";
 					$this->view->setVariable("errors", $errors);
-				}
+				}   
             } catch (ValidationException $ve) {
 				$errors = $ve->getErrors();
 				$this->view->setVariable("errors", $errors);
@@ -99,7 +92,32 @@ class UserController extends BaseController {
         //$this->view->setVariable("user", $user);
 
 		// render the view (/view/users/register.php)
-		$this->view->render("users", "index");
+		$this->view->render("users", "index");      // VOLVER A LA PAGINA DE LOGIN
+    }
+
+    public function edit () {
+        if(!isset($_SESSION["currentuser"])) {
+
+        }
+
+        if($_POST["button_change_User"]) {
+           if ($this->userDAO->checkPasswordUpdate($_SESSION["currentuser"], $_POST["current_password"])) {
+                if ($_POST["new_password"] == $_POST["confirm_password"]) {
+                    try {
+                        $user = new User($_SESSION["currentuser"], $_POST["username"], $_POST["email"], $_POST["new_password"]);
+                        $user->checkAttributes();
+                        $this->userDAO->update($_SESSION["currentuser"], $_POST["username"], $_POST["email"], $_POST["new_password"]);
+                    } catch (ValidationException $ve) {
+                        $errors = $ve->getErrors();
+                        $this->view->setVariable("errors", $errors);
+                    }
+                } else {
+                   $this->view->setVariable("new_password_ver_failed", "The password to confirm is incorrect");                
+                }
+           } else {
+               $this->view->setVariable("current_password_incorrect", "The password is incorrect");
+           }
+        }
     }
 
     /**

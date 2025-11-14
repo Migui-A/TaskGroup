@@ -39,7 +39,7 @@ class Project {
      * @param string $description Descripcion del proyecto
      * @param integer $id Identificador del proyecto
      */
-    public function __construct($name = NULL, $description = NULL, $id = NULL) {
+    public function __construct($id = NULL, $name = NULL, $description = NULL) {
         $this->id = $id;
         $this->name = $name;
         $this->description = $description;
