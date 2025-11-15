@@ -47,7 +47,7 @@ class TaskController extends BaseController {
             if ($this->membershipDAO->isUserInProject($task->getId_project(), $task->getId_user())) {
                 try {
                     $task->checkAttributes();
-                    $this->taskDAO->createTask($task->getId_project(), $task->getId_user(), $task->getName());
+                    $this->taskDAO->create($task->getId_project(), $task->getId_user(), $task->getName());
                     $this->statsDAO->updateAddTaskPending($task->getId_project());
                 } catch (ValidationException $ve) {
                     $errors = $ve->getErrors();
@@ -76,10 +76,10 @@ class TaskController extends BaseController {
                     $task = new Task($_SESSION["id_task"],$_SESSION["currentproject"], $id_user, $_POST["edit-task-name"],$_POST["edit-task-status"]);
                     $task->checkAttributes();
 
-                    $taskToUpdate = $this->taskDAO->getTask($task->getId(), $task->getId_project());
+                    $taskToUpdate = $this->taskDAO->get($task->getId(), $task->getId_project());
                     $stateBefore = $taskToUpdate["state"] === "0" ? false : true;
 
-                    $this->taskDAO->editTask($task->getId(), $task->getId_project(), $task->getId_user(), 
+                    $this->taskDAO->edit($task->getId(), $task->getId_project(), $task->getId_user(), 
                     $task->getName(), $task->isState());
 
                     if ($stateBefore === true && $task->isState() === false) {
@@ -111,8 +111,8 @@ class TaskController extends BaseController {
         }
 
         if ($_SESSION["id_task"] && isset($_POST["delete_task"])) {
-            $task = $this->taskDAO->getTask($_SESSION["id_task"], $_SESSION["currentproject"]);
-            $this->taskDAO->deleteTask($_SESSION["id_task"]);
+            $task = $this->taskDAO->get($_SESSION["id_task"], $_SESSION["currentproject"]);
+            $this->taskDAO->delete($_SESSION["id_task"]);
             if ($task["state"] === "0") {
                 $this->statsDAO->updateDeleteTaskPending($_SESSION["currentproject"]);
             } else {

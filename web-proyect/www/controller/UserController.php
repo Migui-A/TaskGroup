@@ -75,10 +75,16 @@ class UserController extends BaseController {
                 $user = new User(NULL, $_POST["username"], $_POST["email"], $_POST["password"]);
                 $user->checkAttributes();
                 
-                if ($this->userDAO->checkEmailRegister($user->getEmail())) {
-                    $this->userDAO->create($user->getUsername(), $user->getEmail(), $user->getPassword());
-                    $this->view->setFlash("Username ".$user->getUsername()." successfully added. Please login now");
-					$this->view->redirect("users", "index");
+                if (!$this->userDAO->checkEmailRegister($user->getEmail())) {
+                    if (!$this->userDAO->checkUsernameRegister($user->getUsername())) {
+                        $this->userDAO->create($user->getUsername(), $user->getEmail(), $user->getPassword());
+                        $this->view->setFlash("Username ".$user->getUsername()." successfully added. Please login now");
+					    $this->view->redirect("users", "index");
+                    } else {
+                        $errors = array();
+					    $errors["username"] = "Username already exists";
+					    $this->view->setVariable("errors", $errors);
+                    }
                 } else {
 					$errors = array();
 					$errors["email"] = "Email already exists";
@@ -87,6 +93,16 @@ class UserController extends BaseController {
             } catch (ValidationException $ve) {
 				$errors = $ve->getErrors();
 				$this->view->setVariable("errors", $errors);
+            } catch (PDOException $pdoe) {
+                $msg = $pdoe->errorInfo[2] ?? $pdoe->getMessage();
+                if (preg_match("/Duplicate entry '([^']*)' for key '([^']+)'/i", $msg, $m)) {
+                    $duplicateValue = $m[1];    // 'juan'
+                    $indexName      = $m[2];    // 'username_unique'
+
+                    $atribute = "";
+                    $regex = preg_replace('/_unique$/i', $indexName, $atribute);
+                    $this->view->setVariable($atribute, "Value to " + $atribute + " '" + $duplicateValue + "' is not disponible. Please choose other.");
+                }
             }
         }
         //$this->view->setVariable("user", $user);
@@ -101,22 +117,53 @@ class UserController extends BaseController {
         }
 
         if($_POST["button_change_User"]) {
-           if ($this->userDAO->checkPasswordUpdate($_SESSION["currentuser"], $_POST["current_password"])) {
-                if ($_POST["new_password"] == $_POST["confirm_password"]) {
-                    try {
-                        $user = new User($_SESSION["currentuser"], $_POST["username"], $_POST["email"], $_POST["new_password"]);
-                        $user->checkAttributes();
-                        $this->userDAO->update($_SESSION["currentuser"], $_POST["username"], $_POST["email"], $_POST["new_password"]);
-                    } catch (ValidationException $ve) {
-                        $errors = $ve->getErrors();
-                        $this->view->setVariable("errors", $errors);
+            $userDB = $this->userDAO->get($_SESSION["currentuser"]);
+            $userUpdate = new User($_SESSION["currentuser"]);
+
+            if (strlen($_POST["username"]) > 0) {
+                $userUpdate->setUsername($_POST["username"]);
+            } else {
+                $userUpdate->setUsername($userDB["username"]);
+            }
+
+            if (strlen($_POST["email"]) > 0) {
+                $userUpdate->setEmail($_POST["email"]);
+            } else {
+                $userUpdate->setEmail($userDB["email"]);
+            }
+
+           if (strlen($_POST["current_password"]) > 0) {
+                if ($this->userDAO->checkPasswordUpdate($userUpdate->getId(), $_POST["current_password"])) {
+                    if ($_POST["new_password"] === $_POST["confirm_password"]) {
+                        $userUpdate->setPassword($_POST["new_password"]);
+                    } else {
+                       $this->view->setVariable("new_password_ver_failed", "The password to confirm is incorrect");                                    
                     }
                 } else {
-                   $this->view->setVariable("new_password_ver_failed", "The password to confirm is incorrect");                
+                    $this->view->setVariable("current_password_incorrect", "The password is incorrect");
                 }
            } else {
-               $this->view->setVariable("current_password_incorrect", "The password is incorrect");
+                $userUpdate->setPassword($userDB["passwd"]);
            }
+
+           try {
+                $userUpdate->checkAttributes();
+                $this->userDAO->update($userUpdate->getId(), $userUpdate->getUsername(), $userUpdate->getEmail(), $userUpdate->getPassword());
+           } catch (ValidationException $ve) {
+               $errors = $ve->getErrors();
+               $this->view->setVariable("errors", $errors);
+           } catch (PDOException $pdoe) {
+                $msg = $pdoe->errorInfo[2] ?? $pdoe->getMessage();
+                if (preg_match("/Duplicate entry '([^']*)' for key '([^']+)'/i", $msg, $m)) {
+                    $duplicateValue = $m[1];    // 'juan'
+                    $indexName      = $m[2];    // 'username_unique'
+
+                    $atribute = "";
+                    $regex = preg_replace('/_unique$/i', $indexName, $atribute);
+                    $this->view->setVariable($atribute, "Value to " + $atribute + " '" + $duplicateValue + "' is not disponible. Please choose other.");
+                }
+            }
+             
         }
     }
 

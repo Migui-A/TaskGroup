@@ -54,7 +54,7 @@ class MembershipDAO {
     public function isUserInProject($id_project, $id_user) {
         $prepared_statement = $this->db->prepare("SELECT * FROM PERTENECE_A WHERE id_user = ? AND id_project = ?");
         $prepared_statement->execute(array($id_user, $id_project));
-        return $prepared_statement->rowCount() > 0;
+        return $prepared_statement->fetchColumn() !== false;
     }
 
     /**
@@ -66,8 +66,8 @@ class MembershipDAO {
         $prepared_statement = $this->db->prepare("SELECT id_project FROM PERTENECE_A WHERE id_user = ?");
         $prepared_statement->execute(array($id_user));
         $projects = $prepared_statement->fetchAll(PDO::FETCH_ASSOC);
-        return array_map("intval", $projects);
-    }
+        return array_map(fn($projects) => (int)$projects['id_project'], $projects);     // Del array, obtenemos los atributos y los convertimos en enteros
+    }    
 
     /**
      * Obtiene una lista de usuarios asociados a un proyecto concreto
@@ -78,7 +78,7 @@ class MembershipDAO {
         $prepared_statement = $this->db->prepare("SELECT id_user FROM PERTENECE_A WHERE id_project = ?");
         $prepared_statement->execute(array($id_project));
         $users = $prepared_statement->fetchAll(PDO::FETCH_ASSOC);
-        return array_map("intval", $users);
+        return array_map(fn($users) => (int)$users['id_project'], $users);  // Del array, obtenemos los atributos y los convertimos en enteros
     }
 
     /**
@@ -97,7 +97,7 @@ class MembershipDAO {
      * @param mixed $id_project Identificador del proyecto que se desea borrar
      * @return void
      */
-    public function deleteProyect ($id_project) {
+    public function deleteProject ($id_project) {
         $prepared_statement = $this->db->prepare("DELETE FROM PERTENECE_A WHERE id_project = ?");
         $prepared_statement->execute(array($id_project));
     }

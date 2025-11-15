@@ -88,8 +88,14 @@ class MembershipController extends BaseController {
         if (isset($_POST["email"])) {
             $id = $this->userDAO->obtainFromEmail($_POST["email"]);
             if ($id !== null) {
-                $this->membershipDAO->create($id, $_SESSION["currentproject"]);
-                $this->view->setVariable("UsserAdded", "User with email " + $_POST["email"] + " added succesfully");
+                if (!$this->membershipDAO->isUserInProject($_SESSION["currentproject"], $id)) {
+                    $this->membershipDAO->create($id, $_SESSION["currentproject"]);
+                    $this->view->setVariable("UsserAdded", "User with email " + $_POST["email"] + " added succesfully");
+                } else {
+                    $this->view->setVariable("user_already_project", "The user " + $_POST["email"] + " is already in the project");
+                }
+            } else {
+                $this->view->setVariable("user_not_found","The email " + $_POST["email"] + " is not associated with an user");
             }
         }
     }

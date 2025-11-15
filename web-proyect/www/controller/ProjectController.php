@@ -110,7 +110,7 @@ class ProjectController extends BaseController {
                 $project->checkAttributes();
 
                 $projectID = $this->projectDAO->create($project->getName(), $project->getDescription());
-                $this->statsDAO->createStats($projectID);
+                $this->statsDAO->create($projectID);
                 $this->membershipDAO->create($this->currentUser->getId(), $projectID);
 
             } catch (ValidationException $ve) {
@@ -132,8 +132,8 @@ class ProjectController extends BaseController {
 
         if(isset($_POST["delete_project"])) {
             $this->taskDAO->deleteTasksProject($_SESSION["currentproject"]);
-            $this->statsDAO->deleteStats($_SESSION["currentproject"]);
-            $this->membershipDAO->deleteProyect($_SESSION["currentproject"]);
+            $this->statsDAO->delete($_SESSION["currentproject"]);
+            $this->membershipDAO->deleteProject($_SESSION["currentproject"]);
             $this->projectDAO->delete($_SESSION["currentproject"]);
 
             unset($_SESSION["currentproject"]);
