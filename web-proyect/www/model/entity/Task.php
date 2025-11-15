@@ -8,7 +8,8 @@ require_once(__DIR__."/../../core/ValidationException.php");
  * 
  * Entidad que representa las tareas que hay dentro de un proyecto.
  * 
- * Contará con un id referencia al proyecto asociado, junto al usuario del proyeto que debe realizar la tarea
+ * Contará con un id referencia al proyecto asociado, junto al usuario del proyeto que debe realizar la tarea, el nombre y un estado
+ * de la tarea. También contará con validaciones a comprobarse antes de enviar/manipular los datos.
  * 
  * Authors: Miguel Ángel Seara Losada & David Simón Novoa
  */
@@ -51,6 +52,7 @@ class Task {
      * @param integer $id_project Identificador del proyecto
      * @param integer $id_user Identificador del usuario
      * @param string $name Nombre de la tarea
+     * @param bool $state Estado de la tarea. Por defecto falso
      */
     public function __construct($id = NULL, $id_project = NULL, $id_user = NULL, $name = NULL, $state = false) {
         $this->id = $id;
@@ -125,15 +127,21 @@ class Task {
         $this->state = $state;
     }
 
+    /**
+     * Función para comprobar los atributos de Task
+     * @throws ValidationException Excepción que se lanza si hay algún atributo que no cumple las validaciones
+     * @return void
+     */
     public function checkAttributes() {
         $errors = array();
      
-        if (strlen($this->name) <= 0 || strlen($this->name) > 150) {
+        // VARCHAR(150) NOT NULL
+        if ($this->name === NULL || strlen($this->name) <= 0 || strlen($this->name) > 150) {
             $errors["name"] = "name length not valid";
         }
 
         if (count($errors) > 0) {
-            throw new ValidationException($errors, "User is not valid");
+            throw new ValidationException($errors, "Task is not valid");
         }
     }
 }

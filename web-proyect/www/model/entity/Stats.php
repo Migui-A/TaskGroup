@@ -6,7 +6,7 @@
  * Muestra las estadisticas relacionadas con un proyecto.
  * 
  * Dichas estadísticas cuentan con el numero de tareas asociadas a un proyecto, completadas o pendientes, 
- * junto el progreso que lleva para completar todas
+ * junto el progreso que lleva para completar todas.
  * 
  * Authors: Miguel Ángel Seara Losada & David Simón Novoa
  */
@@ -57,6 +57,11 @@ class Stats {
         return $this->num_tasks_completed;
     }
 
+    /**
+     * Modifica el valor de tareas completadas
+     * @param mixed $num_tasks_completed Numero de treas completadas que tendrá el proyecto
+     * @return void
+     */
     public function setNumTasksCompleted($num_tasks_completed) {
         $this->num_tasks_completed = $num_tasks_completed;
     }
@@ -69,6 +74,11 @@ class Stats {
         return $this->num_tasks_pending;
     }
 
+    /**
+     * Modifica el numero de tareas pendientes
+     * @param mixed $num_tasks_pending Nuevo valor de tareas pendientes que tendrá
+     * @return void
+     */
     public function setNumTasksPending($num_tasks_pending) {
         $this->num_tasks_pending = $num_tasks_pending;
     }

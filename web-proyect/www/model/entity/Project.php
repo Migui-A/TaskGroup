@@ -10,6 +10,8 @@ require_once(__DIR__."/../../core/ValidationException.php");
  * 
  * En un proyecto se identifica a partir de un identificar unico de cada proyecto, junto una descripción y un nombre que tendra.
  * 
+ * Al mismo tiempo, tendrá una serie de restricciones a comprobar antes de operar con los datos
+ * 
  * Authors: Miguel Ángel Seara Losada & David Simón Nóvoa
  */
 
@@ -89,23 +91,25 @@ class Project {
 
 
     /**
-     * Comprueba los atributos de pproyecto
-     * @throws \ValidationException Excepcion que se lanza si alguno de los atributos no cumple con los requisitos
+     * Comprueba los atributos de proyecto
+     * @throws ValidationException Excepcion que se lanza si alguno de los atributos no cumple con los requisitos
      * @return void
      */
     public function checkAttributes() {
         $errors = array();
         
-        if (strlen($this->name) <= 0 || strlen($this->name) > 150) {
+        // VARCHAR(150) NOT NULL
+        if ($this->name === NULL || strlen($this->name) <= 0 || strlen($this->name) > 150) {
             $errors["name"] = "name length not valid";
         }
 
-        if (strlen($this->description) <= 0 || strlen($this->description) > 500) {
+        // VARCHAR(500) NOT NULL
+        if ($this->description === NULL || ($this->description) <= 0 || strlen($this->description) > 500) {
             $errors["description"] = "description length not valid";
         }
 
-        if (count($errors) > 0) {
-            throw new ValidationException($errors, "User is not valid");
+        if (count($errors) > 0) {       // Si hay errores, se lanza una excepción con ellos
+            throw new ValidationException($errors, "Project is not valid");
         }
     }
 }

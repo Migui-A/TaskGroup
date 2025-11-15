@@ -2,14 +2,13 @@
 
 require_once(__DIR__."/../../core/DBConnection.php");
 require_once(__DIR__."/../entity/Project.php");
-require_once(__DIR__."/MembershipDAO.php");
 
 /**
  * ProjectDAO.php
  * 
  * Esta clase tiene la responsabilidad de nexo entre la entidad Project y la base de datos.
  * 
- * Realizará operaciones de inserción, borrradp o consultas en la base de datos, a traves de unos parametros que se le 
+ * Realizará operaciones de inserción, borrado o consultas en la base de datos, a traves de unos parametros que se le 
  * pasarán como argumentos.
  * 
  * Authors: Miguel Ángel Seara Losada & David Simón Novóa
@@ -23,14 +22,11 @@ class ProjectDAO {
      */
     private $db;
 
-    private $membershipDAO;
-
     /**
      * Constructor del Project DAO
      */
     public function __construct() {
         $this->db = DBConnection::getInstance();
-        $this->membershipDAO = new MembershipDAO();
     }
 
     /**
@@ -64,7 +60,6 @@ class ProjectDAO {
     public function delete ($id) {
         $prepared_statement = $this->db->prepare("DELETE FROM project WHERE id = ?");
         $prepared_statement->execute(array($id));
-        $this->membershipDAO->deleteProyect($id);
     }
 
 }

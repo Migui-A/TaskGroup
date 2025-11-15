@@ -6,13 +6,8 @@ require_once(__DIR__ ."/../../core/ValidationException.php");
  * User.php
  * 
  * Entidad que representa a un usuario de la pagina web TaskGroup.
- * 
- * Dicho usuario podra iniciar sesion si ya tiene cuenta asociada o registrarse si no la tiene.
- * 
- * Si inicia sesión, podra tener una serie de proyectos a los que estará asociado y tareas a realizar dentro de los 
- * proyectos.
- * 
- * Las validaciones de los atributos se harán en el controlador correspondiente.
+ *
+ * Constará de validaciones para comprobar que los datos a insertar sean correctos antes de meterlos en la base de datos.
  * 
  * Authors: Miguel Ángel Seara Losada & David Simón Novóa
  */
@@ -119,28 +114,33 @@ class User {
 
     /**
      * Comprueba los atributos
-     * @throws \ValidationException Lanza excepcion en caso de que alguna validación falle
+     * @throws ValidationException Lanza excepcion en caso de que alguna validación falle
      * @return void
      */
     public function checkAttributes() {
         $errors = array();
-
-        $username = trim($this->username);  
-        if (strlen($username) <= 0 || strlen($username) > 50) {
+        
+        // username - VARCHAR(50) NOT NULL
+        $username = trim($this->username);      // Quita espacios entre inicio o final
+        if ($this->username === NULL || ($username) <= 0 || strlen($username) > 50) {     // Primero compruaba que sea de longitud correcta
             $errors["username"] = "username length not valid";
-        } else if (strpos($username, ' ')!== false) {
+        } else if (strpos($username, ' ')!== false) {       // También comprueba que no haya espacios
             $errors["username"] = "username contains spaces";
         }
 
-        if (!filter_var($this->email, FILTER_VALIDATE_EMAIL)) {
+        // email - VARCHAR(100) UNIQUE NOT NULL
+        if ($this->email === NULL || !filter_var($this->email, FILTER_VALIDATE_EMAIL)) {     // Comprueba formato email
             $errors["email"] = "email not valid";
+        } else if (strlen($this->email) > 100) {
+            $errors["email"] = "email length not valid";
         }
 
-        if (strlen($this->password) <= 0 || strlen($this->password) > 254) {
+        // passwd - VARCHAR(254) NOT NULL
+        if ($this->password === NULL || ($this->password) <= 0 || strlen($this->password) > 254) {
             $errors["password"] = "password length not valid";
         }
 
-        if (count($errors) > 0) {
+        if (count($errors) > 0) {       // En caso de que haya errores lanzamos excepción
             throw new ValidationException($errors, "User is not valid");
         }
     }

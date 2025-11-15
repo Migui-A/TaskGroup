@@ -40,7 +40,7 @@ class StatsDAO {
      * @param mixed $id_proyect Identificador asociado al proyecto
      * @return void
      */
-    public function createStats($id_proyect) {
+    public function create($id_proyect) {
         $prepared_statement = $this->db->prepare("INSERT INTO stats (id_project, num_tasks_completed, num_tasks_pending)
         VALUES (?, 0, 0)");
         $prepared_statement->execute(array( $id_proyect));
@@ -48,12 +48,12 @@ class StatsDAO {
 
     /**
      * Obtiene estadisticas de un proyecto
-     * @param mixed $id_proyect Identificador del proyecto a buscar las estadisitcas
+     * @param mixed $id_project Identificador del proyecto a buscar las estadisitcas
      * @return mixed Array asociado a la consulta con los pares 'clave':'valor' encontrados
      */
-    public function get ($id_proyect) {
+    public function get($id_project) {
         $prepared_statement = $this->db->prepare("SELECT * FROM stats WHERE id_project = ?");
-        $prepared_statement->execute(array( $id_proyect));
+        $prepared_statement->execute(array( $id_project));
         return $prepared_statement->fetch(PDO::FETCH_ASSOC);
     }
 
@@ -85,8 +85,8 @@ class StatsDAO {
      * @return void
      */
     public function updateDeleteTaskPending($id_project) {
-        $prepared_statement = $this->db->prepare("UPDATE stats SET num_tasks_pending = num_tasks_pending - 1 WHERE 
-        id_project = ?");
+        $prepared_statement = $this->db->prepare("UPDATE stats SET num_tasks_pending = GREATEST(num_tasks_pending - 1, 0) 
+        WHERE id_project = ?");
         $prepared_statement->execute(array( $id_project));
     }
 
@@ -96,8 +96,8 @@ class StatsDAO {
      * @return void
      */
     public function updateDeleteTaskComplete($id_project) {
-        $prepared_statement = $this->db->prepare("UPDATE stats SET num_tasks_completed = num_tasks_completed - 1 WHERE 
-        id_project = ?");
+        $prepared_statement = $this->db->prepare("UPDATE stats SET num_tasks_completed = GREATEST(num_tasks_completed - 1, 0) 
+        WHERE id_project = ?");
         $prepared_statement->execute(array($id_project));
     }
 
@@ -106,7 +106,7 @@ class StatsDAO {
      * @param mixed $id_project Identificador del proyecto asociado
      * @return void
      */
-    public function deleteStats($id_project) {
+    public function delete($id_project) {
         $prepared_statement = $this->db->prepare("DELETE FROM stats WHERE id_project = ?");
         $prepared_statement->execute(array($id_project));
     }

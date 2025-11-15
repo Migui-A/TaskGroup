@@ -1,7 +1,6 @@
 <?php
 
 require_once(__DIR__."/../../core/DBConnection.php");
-require_once(__DIR__."/StatsDAO.php");
 
 /**
  * TaskDAO.php
@@ -11,10 +10,12 @@ require_once(__DIR__."/StatsDAO.php");
  * También será el detonador para actualizaciones de las estadisticas del proyecto al que esté asociado.
  * 
  * Tendrá las siguientes responsabilidades:
- *      - Añadir una nueva tarea al proyecto
+ *      - Añadir una nueva tarea al proyecto.
  *      - Editar una tarea existente en la base de datos.
+ *      - Obtener una tarea a partir de sus identificadores de tarea y proyecto.
+ *      - Obtener las tareas de un proyecto concreto.
  *      - Eliminar una única tarea. 
- *      - Eliminar tareas que estén asociadas a un proyecto que se está eliminando
+ *      - Eliminar tareas que estén asociadas a un proyecto que se está eliminando.
  * 
  */
 
@@ -27,17 +28,10 @@ class TaskDAO {
     private $db;
 
     /**
-     * Instancia de StatsDAO
-     * @var StatsDAO
-     */
-    private $statsDAO;
-
-    /**
      * Constructor del User DAO
      */
     public function __construct() {
         $this->db = DBConnection::getInstance();
-        $this->statsDAO = new StatsDAO();
     }
 
     /**
@@ -47,7 +41,7 @@ class TaskDAO {
      * @param mixed $name Nombre de la tarea a añadir
      * @return void
      */
-    public function createTask ($id_project, $id_user, $name) {
+    public function create ($id_project, $id_user, $name) {
         $prepared_statement = $this->db->prepare("INSERT INTO task (id_project, id_user, name, state) 
         VALUES (?, ?, ?, ?)");
         $prepared_statement->execute(array($id_project, $id_user, $name, 0));
@@ -62,18 +56,28 @@ class TaskDAO {
      * @param mixed $state Nuevo estado de la tarea
      * @return void
      */
-    public function editTask($id, $id_project, $id_user, $name, $state) {
+    public function edit($id, $id_project, $id_user, $name, $state) {
         $prepared_statement = $this->db->prepare("UPDATE task SET id_project = ?, id_user = ?, name = ?, state = ?
         WHERE id = ?");
         $prepared_statement->execute(array($id_project, $id_user, $name, $state, $id));
     }
 
-    public function getTask ($id, $id_project) {
+    /**
+     * Obtiene una tarea concreta
+     * @param mixed $id Identificador de la tarea a buscar
+     * @param mixed $id_project Identificador del proyecto asociado a la tarea
+     */
+    public function get($id, $id_project) {
         $prepared_statement = $this->db->prepare("SELECT * FROM task WHERE id = ? AND id_project = ?");
         $prepared_statement->execute(array($id, $id_project,));
         return $prepared_statement->fetch(PDO::FETCH_ASSOC);
     }
 
+    /**
+     * Obtiene las tareas que están asociadas a un proyecto
+     * @param mixed $id_project Identificador del proyecto asociado
+     * @return array Array asociado con todas las tareas del proyecto
+     */
     public function getTasksProject ($id_project) {
         $prepared_statement = $this->db->prepare("SELECT * FROM task WHERE id_project = ?");
         $prepared_statement->execute(array($id_project));
@@ -85,11 +89,16 @@ class TaskDAO {
      * @param mixed $id Identificador de la tarea
      * @return void
      */
-    public function deleteTask($id) {
+    public function delete($id) {
         $prepared_statement = $this->db->prepare("DELETE FROM task WHERE id = ?");
         $prepared_statement->execute(array($id));
     }
 
+    /**
+     * Elimina tareas que esten asociadas a un proyecto
+     * @param mixed $id_project Identificador del proyecto a eliminar
+     * @return void
+     */
     public function deleteTasksProject($id_project) {
         $prepared_statement = $this->db->prepare("DELETE FROM task WHERE id_project = ?");
         $prepared_statement->execute(array($id_project));
