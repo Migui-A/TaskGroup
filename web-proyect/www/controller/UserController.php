@@ -13,7 +13,8 @@ require_once(__DIR__ ."/BaseController.php");
  * 
  * Este controlador es el nexo entre la entidad User y el DAO encargado de insertar User:-> (UserDAO).
  * 
- * Sus función principal es mostrar una pagina por defecto a cualquier usuario, poder loguaerse, regisgistrarse y desloguearse.
+ * Sus función principal es mostrar una pagina por defecto a cualquier usuario, poder loguaerse, registrarse, desloguearse y 
+ * editar el perfil (cumpliendo las restricciones de los atributos).
  * 
  * Authors: Miguel Ángel Seara Losada & David Simón Novóa
  */
@@ -33,7 +34,8 @@ class UserController extends BaseController {
         parent::__construct();  // Obtiene los parametros del padre (super())
         $this->userDAO = new UserDAO();
 
-        //$this->view->setLayout(""); //-------------------------------- COMPLETAR ----------------------------------
+        // FALTA AÑADIR ALGO DE VISTA
+        //$this->view->setLayout(""); 
 
     }
 
@@ -42,6 +44,7 @@ class UserController extends BaseController {
      * @return void
      */
     public function index() {
+        // FALTA AÑADIR ALGO DE VISTA
         $this->view->render("users", "index");
     }
 
@@ -52,16 +55,25 @@ class UserController extends BaseController {
     public function login() {
         // Si estamos enviando un POST con los datos (intentando loguear)
         if(isset($_POST["username"]) && isset($_POST["password"])) {
-            $id = $this->userDAO->checkLogin($_POST["username"], $_POST["password"]);
+            $id = $this->userDAO->checkLogin($_POST["username"], $_POST["password"]);   // Comprueba si existe credenciales
             if ($id !== null) { 
-                $_SESSION["currentuser"] = (int) $id; // Guardamos el nuevo usuario en la sesion
-                $this->view->redirect("layouts", "dashboard"); // Redirreciona a la página principal
+                $_SESSION["currentuser"] = (int) $id; // Guardamos el nuevo usuario en la sesion en caso de existir las credenciales
+
+                // REDIRRECIONAR AL DASHBOARD
+
             } else {
                 $errors = array();
                 $errors["loginFallido"] = "Credentials not found. Please try again";  // Vamos a crear un array de errores para pasarlo a las vistas para visualizar error
                 $this->view->setVariable("errors", $errors);
+            
+                // renderizar el formulario de login pero con los errores
+
             }
         }
+
+        // FALTA AÑADIR ALGO DE VISTA (en si habria que volver a mostrar la vista actual)
+
+
         $this->view->render("users","index");   // Si estamos ante un GET visualizamos la pagina
     }
 
@@ -70,89 +82,107 @@ class UserController extends BaseController {
      * @return void
      */
     public function register() {
+        // Si estamos en POST y queremos registrar un nuevo usuario
         if(isset($_POST["username"]) && isset($_POST["email"]) &&isset($_POST["password"])) {
             try {
                 $user = new User(NULL, $_POST["username"], $_POST["email"], $_POST["password"]);
-                $user->checkAttributes();
+                $user->checkAttributes();   // Comprobamos que sean validos los atributos a insertar
                 
-                if (!$this->userDAO->checkEmailRegister($user->getEmail())) {
-                    if (!$this->userDAO->checkUsernameRegister($user->getUsername())) {
-                        $this->userDAO->create($user->getUsername(), $user->getEmail(), $user->getPassword());
-                        $this->view->setFlash("Username ".$user->getUsername()." successfully added. Please login now");
-					    $this->view->redirect("users", "index");
-                    } else {
-                        $errors = array();
-					    $errors["username"] = "Username already exists";
-					    $this->view->setVariable("errors", $errors);
-                    }
-                } else {
-					$errors = array();
-					$errors["email"] = "Email already exists";
-					$this->view->setVariable("errors", $errors);
-				}   
-            } catch (ValidationException $ve) {
+                $this->userDAO->create($user->getUsername(), $user->getEmail(), $user->getPassword());
+                $this->view->setFlash("Username ".$user->getUsername()." successfully added. Please login now");    // Mensaje informativo de que se creo el usuario
+					   
+                // REDIRRECIONAR A LA PAGINA INICIAL PARA INICIAR SESION
+
+
+            } catch (ValidationException $ve) {         // En caso de que fallasen las validaciones de atributos
 				$errors = $ve->getErrors();
 				$this->view->setVariable("errors", $errors);
-            } catch (PDOException $pdoe) {
+
+                // renderizar el formulario de register pero con los errores
+
+            } catch (PDOException $pdoe) {      // En caso de que salte una excepcion por duplicamiento de alias o correo
                 $msg = $pdoe->errorInfo[2] ?? $pdoe->getMessage();
-                if (preg_match("/Duplicate entry '([^']*)' for key '([^']+)'/i", $msg, $m)) {
-                    $duplicateValue = $m[1];    // 'juan'
-                    $indexName      = $m[2];    // 'username_unique'
+                if (preg_match("/Duplicate entry '([^']*)' for key '([^']+)'/i", $msg, $m)) {   // Busca el fallo y quien lo causo
+                    $duplicateValue = $m[1];    // 'p.e. juan'
+                    $indexName      = $m[2];    // 'p.e. username_unique'
 
                     $atribute = "";
-                    $regex = preg_replace('/_unique$/i', $indexName, $atribute);
+                    $regex = preg_replace('/_unique$/i', $indexName, $atribute);    // Obtenemos atributo fallo (username/email)
                     $this->view->setVariable($atribute, "Value to " + $atribute + " '" + $duplicateValue + "' is not disponible. Please choose other.");
+                
+                    // renderizar el formulario de register pero con los errores
+
                 }
             }
         }
+
+        // VOLVER A CARGAR LA PAGINA DE INICIO DE SESION
         //$this->view->setVariable("user", $user);
 
 		// render the view (/view/users/register.php)
 		$this->view->render("users", "index");      // VOLVER A LA PAGINA DE LOGIN
     }
 
+    /**
+     * Edita a un usuario logueado 
+     * @return void
+     */
     public function edit () {
+        // Si no hay cuenta iniciada
         if(!isset($_SESSION["currentuser"])) {
-
+            // REDIRRECIONAR A LA PAGINA PARA INICIAR SESION
         }
 
+        // Si se ha pulsado boton de enviar a editar
         if($_POST["button_change_User"]) {
-            $userDB = $this->userDAO->get($_SESSION["currentuser"]);
-            $userUpdate = new User($_SESSION["currentuser"]);
+            $userDB = $this->userDAO->get($_SESSION["currentuser"]);    // Obtenemos usuario a editar
+            $userUpdate = new User($_SESSION["currentuser"]);           // Crearemos nuevo usuario con el ID de la sesion
 
-            if (strlen($_POST["username"]) > 0) {
+            if (strlen($_POST["username"]) > 0) {       // Si se editó el alias se cambia, si no se deja el que está
                 $userUpdate->setUsername($_POST["username"]);
             } else {
                 $userUpdate->setUsername($userDB["username"]);
             }
 
-            if (strlen($_POST["email"]) > 0) {
+            if (strlen($_POST["email"]) > 0) {       // Si se editó el correo se cambia, si no se deja el que está
                 $userUpdate->setEmail($_POST["email"]);
             } else {
                 $userUpdate->setEmail($userDB["email"]);
             }
 
-           if (strlen($_POST["current_password"]) > 0) {
-                if ($this->userDAO->checkPasswordUpdate($userUpdate->getId(), $_POST["current_password"])) {
-                    if ($_POST["new_password"] === $_POST["confirm_password"]) {
+           if (strlen($_POST["current_password"]) > 0) {   // Si se quiere editar la contraseña
+                if ($this->userDAO->checkPasswordUpdate($userUpdate->getId(), $_POST["current_password"])) {    // Comprobamos que introdujo correctamente la contraseña original
+                    if ($_POST["new_password"] === $_POST["confirm_password"]) {    // Confirmación de nueva contraseña
                         $userUpdate->setPassword($_POST["new_password"]);
-                    } else {
+                    } else {    // Si la confirmación fallo
                        $this->view->setVariable("new_password_ver_failed", "The password to confirm is incorrect");                                    
+
+                       // renderizar el formulario de edición pero con los errores
+
                     }
-                } else {
+                } else {        // Si al comprobar la contraseña actual, se introduzco incorrectamente
                     $this->view->setVariable("current_password_incorrect", "The password is incorrect");
+                 
+                    // renderizar el formulario de edición pero con los errores
+
                 }
-           } else {
+           } else {         // Si no se quiere cambiar contraseña se deja como está
                 $userUpdate->setPassword($userDB["passwd"]);
            }
 
            try {
-                $userUpdate->checkAttributes();
+                $userUpdate->checkAttributes();     // Comprueba los atributos y actualiza usuario
                 $this->userDAO->update($userUpdate->getId(), $userUpdate->getUsername(), $userUpdate->getEmail(), $userUpdate->getPassword());
-           } catch (ValidationException $ve) {
+           
+                // REDIRRECIONAR A OTRO LUGAR
+
+            } catch (ValidationException $ve) {             // Si fallan las validaciones
                $errors = $ve->getErrors();
                $this->view->setVariable("errors", $errors);
-           } catch (PDOException $pdoe) {
+
+                // renderizar el formulario de edición pero con los errores
+
+           } catch (PDOException $pdoe) {                   // Si fallan el alias o/y correo por duplicados
                 $msg = $pdoe->errorInfo[2] ?? $pdoe->getMessage();
                 if (preg_match("/Duplicate entry '([^']*)' for key '([^']+)'/i", $msg, $m)) {
                     $duplicateValue = $m[1];    // 'juan'
@@ -161,10 +191,17 @@ class UserController extends BaseController {
                     $atribute = "";
                     $regex = preg_replace('/_unique$/i', $indexName, $atribute);
                     $this->view->setVariable($atribute, "Value to " + $atribute + " '" + $duplicateValue + "' is not disponible. Please choose other.");
+                
+                    // renderizar el formulario de edición pero con los errores
+
                 }
             }
              
         }
+
+        // MOSTRAR FORMULARIO PARA CAMBIAR CREDENCIALES USUARIO
+
+        
     }
 
     /**
@@ -173,6 +210,8 @@ class UserController extends BaseController {
      */
     public function logout() {
         session_destroy();  // Destruye la sesion, borrando todos los datos asociados a ella
-        $this->view->redirect("users", "index");    // Redirije a la pagina de login
+
+        // REDIRIGIRSE A LA PAGINA DE INICIO DE SESION
+
     }
 }

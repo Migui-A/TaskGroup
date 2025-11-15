@@ -163,29 +163,6 @@ class UserDAO {
         return (integer) $row["id"];
     }
 
-    //---------------------------------------------------------- REGISTER -------------------------------------------
-
-    /**
-     * Comprueba si el email del nuevo usuario a insertar no está en la DB
-     * @param mixed $email Email del usuario a comprobar
-     * @return bool True si el email no existe, false en caso contrario
-     */
-    public function checkEmailRegister($email) {
-        $prepared_statement = $this->db->prepare("SELECT email FROM usuario WHERE email = ?");
-        $prepared_statement->execute(array($email));
-        return $prepared_statement->fetchColumn() === false;     // Como solo devuelve 1 elemento o falso, comprobamos
-    }
-
-    /**
-     * Comprueba si el alias/username del nuevo usuario a insertar no está en la DB
-     * @param mixed $username Alias del usuario a comprobar
-     * @return bool True si el alias no existe, false en caso contrario
-     */
-    public function checkUsernameRegister($username) {
-        $prepared_statement = $this->db->prepare("SELECT username FROM usuario WHERE username = ?");
-        $prepared_statement->execute(array($username));
-        return $prepared_statement->fetchColumn() === false;     // Como solo devuelve 1 elemento o falso, comprobamos
-    }
 }
 
 ?>

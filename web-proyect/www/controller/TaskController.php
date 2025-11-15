@@ -11,17 +11,40 @@ require_once(__DIR__."/../model/entity/Task.php");
 
 require_once(__DIR__."/../core/ValidationException.php");
 
-
+/**
+ * Controlador de tareas cuya función es la inserción, edición o borrado de tareas
+ * 
+ * Authors: Miguel Ángel Seara Losada & David Simón Nóvoa
+ */
 class TaskController extends BaseController {
 
+    /**
+     * Instancia del DAO para las tareas
+     * @var TaskDAO
+     */
     private $taskDAO;
 
+    /**
+     * Instancia del DAO para usuarios
+     * @var UserDAO
+     */
     private $userDAO;
 
+    /**
+     * Instancia del DAO para la relacion membership
+     * @var MembershipDAO
+     */
     private $membershipDAO;
 
+    /**
+     * Instancia del DAO para las estadisticas
+     * @var StatsDAO
+     */
     private $statsDAO;
 
+    /**
+     * Constructor del Task Controller
+     */
     public function __construct() {
         parent::__construct();
         $this->taskDAO = new TaskDAO();
@@ -30,6 +53,10 @@ class TaskController extends BaseController {
         $this->statsDAO = new StatsDAO();
     }
 
+    /**
+     * Añade una nueva tarea al proyecto vinculado si es un envio POST. Si es GET, muestra formulario para añadir tarea
+     * @return void
+     */
     public function add () {
         // Si no está logueado
         if (!isset($_SESSION["currentuser"])) {
@@ -37,28 +64,45 @@ class TaskController extends BaseController {
         }
 
         if (!isset($_SESSION["currentproject"])) {
-        
+            // Redirrigir al sashboard??
         }
 
-        $task = new Task(NULL,$_SESSION["currentproject"]);
+        // Si es un POST con envio de información
         if (isset($_POST["task-name"]) && isset($_POST["task-user"])) {
+            $task = new Task(NULL,$_SESSION["currentproject"]);
             $task->setName($_POST["task-name"]);
-            $task->setId_user($this->userDAO->obtainFromUsername($_POST["task-user"]));
-            if ($this->membershipDAO->isUserInProject($task->getId_project(), $task->getId_user())) {
+            $task->setId_user($this->userDAO->obtainFromUsername($_POST["task-user"]));     // Obtenemos ID del usuario
+            if ($this->membershipDAO->isUserInProject($task->getId_project(), $task->getId_user())) {   // Comrpobamos si está el usuario en el proyecto
                 try {
-                    $task->checkAttributes();
-                    $this->taskDAO->create($task->getId_project(), $task->getId_user(), $task->getName());
-                    $this->statsDAO->updateAddTaskPending($task->getId_project());
+                    $task->checkAttributes();       // Comprobamos los atributos
+                    $this->taskDAO->create($task->getId_project(), $task->getId_user(), $task->getName());  // Añadimos la tarea
+                    $this->statsDAO->updateAddTaskPending($task->getId_project());      // Actualizamos estadísticas
+
+                    // RENDERIZAR TASK
+
                 } catch (ValidationException $ve) {
                     $errors = $ve->getErrors();
                     $this->view->setVariable("errors", $errors);
+
+                    // renderizar el formulario de añadir pero con los errores
+
                 }
             } else {
                 $this->view->setVariable("user_not_this_project", "This user not be in the project");
+
+                // renderizar el formulario de añadir pero con los errores
+
             }
         }
+
+        // Mostrar formulario para añadir tarea o lo que sea necesario
+
     }
 
+    /**
+     * Editamos una tarea existente en un proyecto si es POST. Si es GET, mostramos formulario de edición
+     * @return void
+     */
     public function edit () {
         // Si no está logueado
         if (!isset($_SESSION["currentuser"])) {
@@ -66,40 +110,51 @@ class TaskController extends BaseController {
         }
 
         if (!isset($_SESSION["currentproject"])) {
-        
+            // Redirrigir al sashboard??        
         }
 
+        // Si trae los datos necesarios del POST
         if($_SESSION["id_task"] && isset($_POST["edit-task-name"]) && isset($_POST["edit-task-user"]) && isset($_POST["edit-task-status"])) {
             try {
-                $id_user = $this->userDAO->obtainFromUsername(isset($_POST["edit-task-user"]));
-                if ($id_user !== null) {
+                $id_user = $this->userDAO->obtainFromUsername(isset($_POST["edit-task-user"]));     // Obtenemos ID del usuario
+                if ($id_user !== null) {    // Comprobamos que no sea nuelo
                     $task = new Task($_SESSION["id_task"],$_SESSION["currentproject"], $id_user, $_POST["edit-task-name"],$_POST["edit-task-status"]);
-                    $task->checkAttributes();
+                    $task->checkAttributes();   // Comprobamos atributos
 
-                    $taskToUpdate = $this->taskDAO->get($task->getId(), $task->getId_project());
-                    $stateBefore = $taskToUpdate["state"] === "0" ? false : true;
+                    $taskToUpdate = $this->taskDAO->get($task->getId(), $task->getId_project());    // Obtenemos la tarea antes de modificarla
+                    $stateBefore = $taskToUpdate["state"] === "0" ? false : true;   // Miramos su estado anterior
 
                     $this->taskDAO->edit($task->getId(), $task->getId_project(), $task->getId_user(), 
-                    $task->getName(), $task->isState());
+                    $task->getName(), $task->isState());    // Editamos la tarea
 
-                    if ($stateBefore === true && $task->isState() === false) {
+                    if ($stateBefore === true && $task->isState() === false) {  // Actualizamos estadísitcas en base al estado anterior y actual
                         $this->statsDAO->updateDeleteTaskComplete($task->getId_project());
                         $this->statsDAO->updateAddTaskPending($task->getId_project());
                     } else if ($stateBefore === false && $task->isState() === true) {
                         $this->statsDAO->updateDeleteTaskPending($task->getId_project());
                         $this->statsDAO->updateAddTaskComplete($task->getId_project());
                     }
+
+                    // RENDERIZAR TASK
                 }
             } catch (ValidationException $ve) {
                 $errors = $ve->getErrors();
                 $this->view->setVariable("errors", $errors);
+
+                // renderizar el formulario de edición pero con los errores
+                
             }
             unset($_SESSION["id_task"]);
         }
 
+        // Cargar formulario para editar tarea o lo que sea
 
     }
 
+    /**
+     * Borramos una tarea del proyecto asociado si es POST. Si es GET, mostramos ormaulario para eliminar tarea
+     * @return void
+     */
     public function delete () {
         // Si no está logueado
         if (!isset($_SESSION["currentuser"])) {
@@ -107,21 +162,26 @@ class TaskController extends BaseController {
         }
 
         if (!isset($_SESSION["currentproject"])) {
-        
+            // Redirrigir al sashboard??        
         }
 
+        // Si trae datos del POST
         if ($_SESSION["id_task"] && isset($_POST["delete_task"])) {
-            $task = $this->taskDAO->get($_SESSION["id_task"], $_SESSION["currentproject"]);
-            $this->taskDAO->delete($_SESSION["id_task"]);
-            if ($task["state"] === "0") {
+            $task = $this->taskDAO->get($_SESSION["id_task"], $_SESSION["currentproject"]); // Obtenemos tarea
+            $this->taskDAO->delete($_SESSION["id_task"]);   // Eliminamos la tarea
+            if ($task["state"] == false) {       // Actualizamos las estadisticas 
                 $this->statsDAO->updateDeleteTaskPending($_SESSION["currentproject"]);
             } else {
                 $this->statsDAO->updateAddTaskComplete($_SESSION["currentproject"]);
             }
             unset($_SESSION["id_task"]);
+
+            // RENDERIZAR TASK
+
         }
 
-        
+    // Mostrar el formulario para borrar o lo que sea
+
     }
 }
 
