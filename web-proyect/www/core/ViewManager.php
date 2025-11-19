@@ -290,7 +290,7 @@ class ViewManager {
 		// draw the layout. Inside the layout we use this
 		// view manager to retrieve previously generated contents,
 		// specially the DEFAULT_FRAGMENT (the main content)
-		include(__DIR__."/../view/layouts/".$this->layout.".php");
+		include(__DIR__."/../view/layouts/index.php");
 
 		ob_flush();
 	}

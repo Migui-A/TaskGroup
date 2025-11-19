@@ -7,9 +7,9 @@
 
 session_start();
 require_once __DIR__ . '/../messages/messages_es.php';
-require_once __DIR__ . '/../core/Project.php';
-require_once __DIR__ . '/../core/Task.php';
-require_once __DIR__ . '/../core/User.php';
+require_once __DIR__ . '/../../model/entity/User.php';
+require_once __DIR__ . '/../model/entity/Project.php';
+require_once __DIR__ . '/../model/entity/Task.php';
 
 // Comprobar sesión
 if (!isset($_SESSION['user_id'])) {
