@@ -45,7 +45,7 @@ class UserController extends BaseController {
      */
     public function index() {
         // FALTA AÑADIR ALGO DE VISTA
-        $this->view->render("users", "index");
+        $this->view->render("layouts", "index");
     }
 
     /**
@@ -56,25 +56,26 @@ class UserController extends BaseController {
         // Si estamos enviando un POST con los datos (intentando loguear)
         if(isset($_POST["username"]) && isset($_POST["password"])) {
             $id = $this->userDAO->checkLogin($_POST["username"], $_POST["password"]);   // Comprueba si existe credenciales
+            
             if ($id !== null) { 
-                $_SESSION["currentuser"] = (int) $id; // Guardamos el nuevo usuario en la sesion en caso de existir las credenciales
+                // CORRECCIÓN 1: Usar "user_id" porque dashboard.php busca $_SESSION['user_id']
+                $_SESSION["user_id"] = (int) $id; 
+                $_SESSION["currentuser"] = (int) $id; // La dejamos también por si acaso otra parte la usa
 
-                // REDIRRECIONAR AL DASHBOARD
+                // CORRECCIÓN 2: Redirección real al controlador de proyectos
+                // Esto cargará ProjectController->index(), que debería mostrar el dashboard
+                header("Location: index.php?controller=project&action=index");
+                exit();
 
             } else {
                 $errors = array();
-                $errors["loginFallido"] = "Credentials not found. Please try again";  // Vamos a crear un array de errores para pasarlo a las vistas para visualizar error
+                $errors["loginFallido"] = "Credenciales incorrectas. Inténtalo de nuevo.";
                 $this->view->setVariable("errors", $errors);
-            
-                // renderizar el formulario de login pero con los errores
-
             }
         }
 
-        // FALTA AÑADIR ALGO DE VISTA (en si habria que volver a mostrar la vista actual)
-
-
-        $this->view->render("users","index");   // Si estamos ante un GET visualizamos la pagina
+        // Si no hay POST o el login falló, mostramos el formulario de nuevo
+        $this->view->render("layouts", "index");
     }
 
     /**
@@ -120,7 +121,7 @@ class UserController extends BaseController {
         //$this->view->setVariable("user", $user);
 
 		// render the view (/view/users/register.php)
-		$this->view->render("users", "index");      // VOLVER A LA PAGINA DE LOGIN
+		$this->view->render("layouts", "index");      // VOLVER A LA PAGINA DE LOGIN
     }
 
     /**

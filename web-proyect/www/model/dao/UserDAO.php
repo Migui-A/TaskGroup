@@ -156,12 +156,18 @@ class UserDAO {
      * @return int Devuelve el ID pasado como cadena, o null si no encuetra coincidencia
      */
     public function checkLogin($username, $password) {
-        $correct = false;
-        $prepared_statement = $this->db->prepare("SELECT * FROM usuario WHERE username = ? AND passwd = ?");
-        $prepared_statement->execute(array($username, $password));
-        $row = $prepared_statement->fetch(PDO::FETCH_ASSOC);
-        return (integer) $row["id"];
-    }
+    $correct = false;
+    $prepared_statement = $this->db->prepare("SELECT * FROM usuario WHERE username = ? AND passwd = ?");
+    $prepared_statement->execute(array($username, $password));
+    $row = $prepared_statement->fetch(PDO::FETCH_ASSOC);
+        
+        // FIX: Verificamos si $row es un array antes de acceder
+        if ($row && isset($row["id"])) {
+            return (integer) $row["id"];
+        }
+        
+    return null;
+  }
 
 }
 
