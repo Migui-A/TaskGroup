@@ -32,9 +32,9 @@ DROP USER IF EXISTS 'admin'@'localhost';
 
 DROP TABLE IF EXISTS PERTENECE_A;
 DROP TABLE IF EXISTS stats;
+DROP TABLE IF EXISTS task;
 DROP TABLE IF EXISTS usuario;
 DROP TABLE IF EXISTS project;
-DROP TABLE IF EXISTS task;
 
 
 ------------------------------------------------------ Sentencias de Creacion ---------------------------------------------------------------------------------------
@@ -150,6 +150,6 @@ INSERT INTO TASK (id, id_project, id_user, name, state) VALUES (5, 2, 3, "Crear 
 
 -- Inserción de stats
 
-INSERT INTO stats (id_project, num_tasks_completed, num_tasks_pending) VALUES (1, 1, 2);
-INSERT INTO stats (id_project, num_tasks_completed, num_tasks_pending) VALUES (2, 2, 0);
+INSERT INTO stats (id_project, num_tasks_completed, num_tasks_pending) VALUES (1, 2, 0);
+INSERT INTO stats (id_project, num_tasks_completed, num_tasks_pending) VALUES (2, 1, 2);
 

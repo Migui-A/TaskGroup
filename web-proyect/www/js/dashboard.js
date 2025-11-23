@@ -4,8 +4,8 @@
 
 // --- Modal de "Nuevo Proyecto" (ID: modal-overlay) ---
 
-// CORREGIDO: Usamos el ID del botón que tienes en el HTML principal
-const openModalBtn = document.getElementById('open-new-project-modal'); 
+// Botones que abren el modal de "Nuevo Proyecto" (puede haber varios CTA)
+const openModalBtns = document.querySelectorAll('.open-new-project');
 
 // CORRECTO: Usamos el ID 'modal-overlay' que acabas de proporcionar
 const modalOverlay = document.getElementById('modal-overlay');
@@ -30,8 +30,13 @@ function closeModal() {
     }
 }
 
-// Añadiendo verificación robusta
-if (openModalBtn) openModalBtn.addEventListener('click', openModal);
+// Añadiendo verificación robusta: adjunta evento a todos los CTA
+if (openModalBtns && openModalBtns.length) {
+    openModalBtns.forEach(btn => btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        openModal();
+    }));
+}
 if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
 if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
 
@@ -74,35 +79,6 @@ const closeProfileModal = () => {
 if (openProfileModalBtn) openProfileModalBtn.addEventListener('click', openProfileModal);
 if (closeProfileModalBtn) closeProfileModalBtn.addEventListener('click', closeProfileModal);
 
-// Cerrar al hacer clic fuera del modal (en el overlay)
-if (profileModal) {
-    profileModal.addEventListener('click', (event) => {
-        if (event.target === profileModal) closeProfileModal();
-    });
-}
 
-// --- Control del Formulario de Perfil ---
-const profileForm = document.getElementById('profile-form');
-if (profileForm) {
-    profileForm.addEventListener('submit', (event) => {
-        event.preventDefault();
-        alert('Configuración de perfil guardada (simulación).');
-        closeProfileModal();
-    });
-}
 
-// --- Evento de Click en Tarjeta de Proyecto 'Diseño UI/UX' ---
-const proyectoUI = document.getElementById('proyecto-ui'); 
-if (proyectoUI) { 
-    proyectoUI.addEventListener('click', () => {
-        window.location.href = 'task.html';
-    });
-}
 
-// --- Botón de Cerrar Sesión ---
-const logoutBtn = document.querySelector('.logout-btn');
-if (logoutBtn) { 
-    logoutBtn.addEventListener('click', () => {
-        window.location.href = 'index.html';
-    });
-}

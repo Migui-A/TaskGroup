@@ -1,39 +1,28 @@
 <?php
+
 /**
  * task.php
  * 
- * Página de detalle de un proyecto
+ * Muestra un proyecto mas detalladamente, donde podemos observar las tareas, estadisticas y miembros del proyecto.
+ * 
+ * A mayores, ofrece una variedad de opciones, como añadir/editar/borrar tareas, al igual que 
  */
 
-session_start();
+require_once(__DIR__ . "/../../core/ViewManager.php");
 require_once __DIR__ . '/../messages/messages_es.php';
-require_once __DIR__ . '/../../model/entity/User.php';
-require_once __DIR__ . '/../model/entity/Project.php';
-require_once __DIR__ . '/../model/entity/Task.php';
 
-// Comprobar sesión
-if (!isset($_SESSION['user_id'])) {
-    header("Location: index.php");
-    exit;
-}
+$view = ViewManager::getInstance();
 
-$user = User::getById($_SESSION['user_id']);
-if (!$user) {
-    header("Location: index.php");
-    exit;
-}
+// Obtenemos los datos necesarios a mostrar
+$project = $view->getVariable('project', []);
+$tasks = $view->getVariable('tasks', []);
+$members = $view->getVariable('members', []);
+$stats = $view->getVariable('stats', ['total_tasks'=>0,'num_tasks_pending'=>0,'num_tasks_completed'=>0,'percent'=>0]);
 
-$projectId = $_GET['project_id'] ?? null;
-if (!$projectId) die("Proyecto no especificado");
-
-$project = Project::getById($projectId);
-if (!$project) die("Proyecto no encontrado");
-
-$memberIds = array_map(fn($m) => $m->id, $project->members);
-if (!in_array($user->id, $memberIds)) die("No tienes acceso a este proyecto");
-
-$tasks = Task::getByProject($projectId);
-$members = $project->members;
+// Datos del proyecto
+$projName = $project['name'] ?? ($project->title ?? 'Proyecto');
+$projDesc = $project['description'] ?? '';
+$projId = $project['id'] ?? '';
 ?>
 
 <!DOCTYPE html>
@@ -41,44 +30,65 @@ $members = $project->members;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($project->name) ?> - <?= $i18n_messages['project_detail'] ?></title>
-    <link rel="stylesheet" href="../../css/task.css">
+    <title><?= htmlspecialchars($projName) ?> - <?= $i18n_messages['project_detail'] ?? 'Detalle del Proyecto' ?></title>
+    <link rel="stylesheet" href="css/task.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
 </head>
 <body>
+
+    <!-- Cabecera -->
     <header class="project-detail-header">
-        <a href="dashboard.php" class="back-link">&larr; <?= $i18n_messages['your_projects'] ?></a>
-        <h1><?= htmlspecialchars($project->name) ?></h1>
-        <p><?= htmlspecialchars($project->description) ?></p>
-        <div class="project-actions">
-            <button class="action-btn delete-btn" data-project-id="<?= $project->id ?>"><?= $i18n_messages['delete_project'] ?></button>
-            <button class="action-btn add-user-btn" data-project-id="<?= $project->id ?>"><?= $i18n_messages['add_user'] ?></button>
-            <button class="action-btn new-task-btn" data-project-id="<?= $project->id ?>"><?= $i18n_messages['new_task'] ?></button>
+        <div class="header-content">
+            <div class="project-info">
+                <a href="index.php?controller=project&action=leave" class="back-link"><span class="material-symbols-outlined">arrow_back</span> <?= htmlspecialchars($i18n_messages['your_projects'] ?? 'Volver a Proyectos') ?></a>
+                <h1 class="project-name"><?= htmlspecialchars($projName) ?></h1>
+                <p class="project-subtitle"><?= htmlspecialchars($projDesc) ?></p>
+            </div>
+
+            <!-- Botones de la cabecera-->
+
+            <div class="project-actions">
+                <button class="action-btn delete-btn js-open-delete-project-modal" data-project-id="<?= htmlspecialchars($projId) ?>"><span class="material-symbols-outlined">delete</span> <?= htmlspecialchars($i18n_messages['delete_project'] ?? 'Eliminar Proyecto') ?></button>
+                <button class="action-btn add-user-btn js-open-add-user-modal" data-project-id="<?= htmlspecialchars($projId) ?>"><span class="material-symbols-outlined">person_add</span> <?= htmlspecialchars($i18n_messages['add_user'] ?? 'Añadir Usuario') ?></button>
+                <button class="action-btn new-task-btn js-open-create-task-modal" data-project-id="<?= htmlspecialchars($projId) ?>"><span class="material-symbols-outlined">add</span> <?= htmlspecialchars($i18n_messages['new_task'] ?? 'Nueva Tarea') ?></button>
+            </div>
         </div>
     </header>
 
     <main class="main-layout">
         <div class="main-left-column">
+
+            <!-- Sección de RESUMEN (tareas completadas, pendientes, progreso,...) -->
             <section class="card summary-card">
-                <h2><?= $i18n_messages['project_summary'] ?></h2>
+                <h2><?= htmlspecialchars($i18n_messages['project_summary'] ?? 'Resumen del Proyecto') ?></h2>
                 <div class="summary-stats">
-                    <div class="stat-item"><span><?= $i18n_messages['total_tasks'] ?></span><span><?= count($tasks) ?></span></div>
-                    <div class="stat-item"><span><?= $i18n_messages['pending'] ?></span><span><?= Task::countPending($tasks) ?></span></div>
-                    <div class="stat-item"><span><?= $i18n_messages['resolved'] ?></span><span><?= Task::countResolved($tasks) ?></span></div>
-                    <div class="stat-item"><span><?= $i18n_messages['progress'] ?></span><span><?= $project->progress ?>%</span></div>
+                    <div class="stat-item"><span class="stat-label"><?= htmlspecialchars($i18n_messages['total_tasks'] ?? 'Tareas Totales') ?></span><span class="stat-value"><?= (int)$stats['total_tasks'] ?></span></div>
+                    <div class="stat-item"><span class="stat-label"><?= htmlspecialchars($i18n_messages['pending'] ?? 'Pendientes') ?></span><span class="stat-value pending-value"><?= (int)$stats['num_tasks_pending'] ?></span></div>
+                    <div class="stat-item"><span class="stat-label"><?= htmlspecialchars($i18n_messages['resolved'] ?? 'Resueltas') ?></span><span class="stat-value resolved-value"><?= (int)$stats['num_tasks_completed'] ?></span></div>
+                    <div class="stat-item"><span class="stat-label"><?= htmlspecialchars($i18n_messages['progress'] ?? 'Progreso') ?></span><span class="stat-value"><?= (int)$stats['percent'] ?>%</span></div>
+                </div>
+                <div class="progress-bar-bg-lg">
+                    <div class="progress-bar-lg" style="width: <?= (int)$stats['percent'] ?>%;"></div>
                 </div>
             </section>
 
+            <!-- Selecion de tipos de tarea -->
+            <div class="task-filters">
+                <button class="filter-btn active"><?= htmlspecialchars($i18n_messages['pending'] ?? 'Pendientes') ?> (<?= (int)$stats['num_tasks_pending'] ?>)</button>
+                <button class="filter-btn"><?= htmlspecialchars($i18n_messages['resolved'] ?? 'Resueltas') ?> (<?= (int)$stats['num_tasks_completed'] ?>)</button>
+            </div>
+
             <section class="task-list">
                 <?php foreach($tasks as $task): ?>
-                <div class="task-item <?= $task->status == 'resolved' ? 'resolved-item' : '' ?>" data-task-id="<?= $task->id ?>">
-                    <input type="checkbox" class="task-checkbox" <?= $task->status == 'resolved' ? 'checked' : '' ?>>
-                    <div class="task-details">
-                        <span class="task-title"><?= htmlspecialchars($task->name) ?></span>
-                        <span class="task-meta"><?= htmlspecialchars($task->assignedUser->alias) ?> - <?= $i18n_messages['created_by'] ?> <?= htmlspecialchars($task->creator->alias) ?> - <?= $task->createdAgo ?></span>
+                <div class="task-item <?= ($task['state'] ?? '') == 'resolved' ? 'resolved-item' : '' ?>" data-task-id="<?= htmlspecialchars($task['id']) ?>">
+                    <div class="task-left">
+                        <input type="checkbox" class="task-checkbox" <?= ($task['state'] ?? '') == 'resolved' ? 'checked' : '' ?> aria-label="Marcar como resuelta: <?= htmlspecialchars($task['name']) ?>">
+                        <div class="task-details"><span class="task-title"><?= htmlspecialchars($task['name']) ?></span><span class="task-meta"><span class="avatar-sm avatar-ju"><?= strtoupper(substr($task['assigned_alias'] ?? '??',0,2)) ?></span> <?= htmlspecialchars($task['assigned_alias'] ?? '') ?></span></div>
                     </div>
                     <div class="task-actions">
-                        <button class="edit-task-btn"><?= $i18n_messages['edit'] ?></button>
-                        <button class="delete-task-btn"><?= $i18n_messages['delete'] ?></button>
+                        <span class="material-symbols-outlined edit-icon js-open-edit-task-modal">edit</span>
+                        <span class="material-symbols-outlined trash-icon js-open-delete-task-modal">delete</span>
                     </div>
                 </div>
                 <?php endforeach; ?>
@@ -87,16 +97,111 @@ $members = $project->members;
 
         <div class="main-right-column">
             <section class="card members-card">
-                <h2><?= $i18n_messages['team_members'] ?></h2>
-                <p><?= count($members) ?> <?= $i18n_messages['members'] ?></p>
-                <ul>
-                    <?php foreach($members as $member): ?>
-                        <li><?= htmlspecialchars($member->alias) ?></li>
+                <h2><?= htmlspecialchars($i18n_messages['team_members'] ?? 'Miembros del Equipo') ?></h2>
+                <p class="member-count"><?= count($members) ?> <?= htmlspecialchars($i18n_messages['members'] ?? 'miembros') ?></p>
+                <ul class="member-list">
+                    <?php foreach($members as $m): ?>
+                        <li class="member-item"><span class="avatar-sm avatar-de"><?= htmlspecialchars(strtoupper(substr($m['alias'],0,2))) ?></span>
+                            <div class="member-details"><span class="member-name"><?= htmlspecialchars($m['alias']) ?></span><?php if ((int)$m['id'] === ($_SESSION['currentuser'] ?? 0)) echo '<span class="member-role">(Tú)</span>'; ?></div>
+                        </li>
                     <?php endforeach; ?>
                 </ul>
+                <button class="add-user-small-btn js-open-add-user-modal" data-project-id="<?= htmlspecialchars($projId) ?>"><span class="material-symbols-outlined">person_add</span> <?= htmlspecialchars($i18n_messages['add_user'] ?? 'Añadir Usuario') ?></button>
+            </section>
+
+            <section class="card stats-card">
+                <h2><?= htmlspecialchars($i18n_messages['statistics_per_member'] ?? 'Estadísticas por Miembro') ?></h2>
+                <?php foreach($members as $m): ?>
+                    <?php $memberPercent = htmlspecialchars($m['percent']) /* placeholder if no per-member stats */ ?>
+                    <div class="member-stats-item"><span class="member-name"><?= htmlspecialchars($m['alias']) ?></span>
+                        <div class="progress-bar-small-container">
+                            <div class="progress-bar-small" style="width: <?= $memberPercent ?>%;"></div>
+                        </div><span class="stats-count"><?= htmlspecialchars($m['tasks_completed']) ?>/<?= htmlspecialchars($stats['total_tasks']) ?></span>
+                    </div>
+                <?php endforeach; ?>
             </section>
         </div>
     </main>
-    <script src="../../js/task.js"></script>
+
+    <!-- EDITAR TAREA (hay que hacer que reconozca que tarea es) -->
+    <div id="edit-task-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Editar Tarea</h2><button id="edit-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+            </div>
+            <p class="modal-subtitle">Modifica los campos de la tarea</p>
+            <form id="edit-task-form" action="index.php?controller=task&amp;action=edit" method="POST">
+                <div class="form-group"><label for="edit-task-name">Nombre de la Tarea</label><input type="text" id="edit-task-name" name="edit-task-name" required></div>
+                <div class="form-group"><label for="edit-task-user">Usuario Asignado</label>
+                <select id="edit-task-user" name="edit-task-user">
+                    <?php foreach($members as $m): ?>
+                            <option value=" <?= htmlspecialchars($m['alias']) ?>"> <?= htmlspecialchars($m['alias']) ?> </option>
+                    <?php endforeach; ?>
+                </select></div>
+                <div class="form-group"><label for="edit-task-status">Estado</label><select id="edit-task-status" name="edit-task-status"><option value="pending">Pendiente</option><option value="resolved">Resuelta</option></select></div>
+                <div class="modal-actions"><button type="button" id="edit-modal-cancel-btn" class="modal-btn btn-secondary">Cancelar</button><button type="submit" class="modal-btn btn-primary">Guardar Cambios</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CREAR TAREA -->
+    <div id="create-task-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Crear Nueva Tarea</h2><button id="modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+            </div>
+            <p class="modal-subtitle">Añade una nueva tarea al proyecto</p>
+            <form id="create-task-form" method="POST" action="index.php?controller=task&amp;action=add">
+                <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
+                <div class="form-group"><label for="task-name">Nombre de la Tarea</label><input type="text" id="task-name" name="task-name" placeholder="Ej: Diseñar interfaz de usuario" required></div>
+                <div class="form-group"><label for="task-user">Usuario Asignado</label>
+                <select id="task-user" name="task-user">
+                    <?php foreach($members as $m): ?>
+                            <option name="task-user" value="<?= htmlspecialchars($m['alias']) ?>"> <?= htmlspecialchars($m['alias']) ?> </option>
+                    <?php endforeach; ?>
+                </select></div>
+                <div class="modal-actions"><button type="button" id="modal-cancel-btn" class="modal-btn btn-secondary">Cancelar</button><button type="submit" class="modal-btn btn-primary">Crear Tarea</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- AÑADIR USUARIO AL PROYECTO -->
+    <div id="add-user-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Añadir Usuario al Proyecto</h2><button id="user-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+            </div>
+            <p class="modal-subtitle">Introduce el email del usuario que quieres añadir</p>
+            <form id="add-user-form" method="POST" action="index.php?controller=membership&action=add">
+                <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
+                <div class="form-group"><label for="user-email">Email del usuario</label><input type="email" id="user-email" name="email" placeholder="usuario@email.com" required></div>
+
+                <!-- Mostrar error de correo no existente-->
+                <?php if (isset($errors["email"])): ?>
+                    <p class="errorRegister"><?= $errors["current_password_incorrect"] ?></p>
+                <?php endif; ?>
+
+                <div class="modal-actions"><button type="button" id="user-modal-cancel-btn" class="modal-btn btn-secondary">Cancelar</button><button type="submit" class="modal-btn btn-primary"><span class="material-symbols-outlined">person_add</span> Añadir Usuario</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ELIMINAR PROYECTO-->
+    <div id="delete-project-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>¿Eliminar proyecto?</h2><button id="delete-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+            </div>
+            <p class="modal-subtitle">Esta acción no se puede deshacer. El proyecto y todas sus tareas serán eliminados permanentemente.</p>
+            <form method="POST" action="index.php?controller=project&action=remove">
+                <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
+                <div class="modal-actions" style="margin-top: 24px;"><button type="button" id="delete-modal-cancel-btn" class="modal-btn btn-secondary">Cancelar</button><button type="submit" name="delete_project" id="confirm-delete-btn" class="modal-btn delete-confirm-btn">Eliminar Proyecto</button></div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/task.js"></script>
 </body>
 </html>
+
+

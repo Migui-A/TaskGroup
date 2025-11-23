@@ -54,13 +54,6 @@ class MembershipController extends BaseController {
         $this->userDAO = new UserDAO();
     }
 
-    /**
-     * // No se si se usará, seria para ver?? ns
-     * @return void
-     */
-    public function view () {
-        // No se si se usará, seria para ver?? ns 
-    }
 
     /**
      * Envia los datos necesarios para dashboard
@@ -69,7 +62,7 @@ class MembershipController extends BaseController {
     public function dashboard() {
         // Si esta usuario logueado
         if (!isset($_SESSION["currentuser"])) {
-            // HACER ALGO EXCEPCION O REDIRIGIR A LOGIN
+            throw new Exception("Not in session. Please login to access to TaskGroup");  
         } 
 
         // ---------------------- Envio de proyectos asociados al usuario ----------------------------
@@ -86,7 +79,10 @@ class MembershipController extends BaseController {
                 $usersInProject = $this->membershipDAO->usersInProject($projectID);     // Y los miembros del proyecto
 
                 $totalTasks = (int) $tasks["num_tasks_completed"] + (int) $tasks["num_tasks_pending"];      // Obtenemos el total de tareas
-                $percent = ((int) $tasks["num_tasks_completed"] * 100)/$totalTasks;         // Calculamos porcentaje de tareas completadas
+                $percent = 0;
+                if ($totalTasks != 0) {
+                    $percent = ((int) $tasks["num_tasks_completed"] * 100)/$totalTasks;         // Calculamos porcentaje de tareas completadas
+                }
 
                 // Creamos una sublista con los datos del proyecto
                 $projects [] = [
@@ -102,7 +98,8 @@ class MembershipController extends BaseController {
 
         }
 
-        $this->view->setVariable("project", $projects);     // Enviamos en una varible los prooyectos
+        // Enviamos en la variable `projects` (dashboard espera esta variable)
+        $this->view->setVariable("projects", $projects);
 
         // ------------------------- Envio de cuenta iniciada ----------------------------------
 
@@ -115,7 +112,8 @@ class MembershipController extends BaseController {
 
         $this->view->setVariable("user", $user);        // Enviamos información usuario
 
-        // RENDERIZAMOS EL DASHBOARD
+        // Renderizamos el dashboard usando la vista de layouts
+        $this->view->render("layouts", "dashboard");
 
     }
 
@@ -126,12 +124,12 @@ class MembershipController extends BaseController {
     public function add () {
         // Si no inicio sesion
         if (!isset($_SESSION["currentuser"])) {
-            // redirrecionar a otra parte, ns...
+            throw new Exception("Not in session. Add a new project requires login");
         }
 
         // Si no viene el ID del proyecto
         if (!isset($_SESSION["currentproject"])) {
-            // redirrecionar al sashboard??
+            throw new Exception("An error ocurred accesing an a proyect.");
         }
 
         // Si es un envio POST con el email
@@ -140,25 +138,21 @@ class MembershipController extends BaseController {
             if ($id !== null) {     // Si ese id existe
                 if (!$this->membershipDAO->isUserInProject($_SESSION["currentproject"], $id)) { // Si usuario no esta ya en el proyecto
                     $this->membershipDAO->create($id, $_SESSION["currentproject"]);     // Añadimos relación
-                    $this->view->setFlash("User with email " + $_POST["email"] + " added succesfully");     // Mostramos mensaje de que se añadio
+                    $this->view->setFlash("User with email ". $_POST["email"] . " added succesfully");     // Mostramos mensaje de que se añadio
                 
                     // REDIRRECIONAR A TASK
+                    $this->view->redirect("project", "task");
                 
                 } else {        // Si ya está dentro del proyecto
                     $this->view->setVariable("user_already_project", "The user " + $_POST["email"] + " is already in the project");
-                    
-                    // renderizar el formulario de añadir pero con los errores
-
                 }
             } else {        // Si no se encontró al usuario con el email
-                $this->view->setVariable("user_not_found","The email " + $_POST["email"] + " is not associated with an user");
-
-                // renderizar el formulario de añadir pero con los errores
-
+                $this->view->setVariable("user_not_found","The email " . $_POST["email"] . " is not associated with an user");
             }
         }
 
         // Mostrar formulario para añadir usuario
+        $this->view->redirect("project", "task");
 
     }
 

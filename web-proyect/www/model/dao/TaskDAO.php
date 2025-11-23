@@ -43,8 +43,8 @@ class TaskDAO {
      */
     public function create ($id_project, $id_user, $name) {
         $prepared_statement = $this->db->prepare("INSERT INTO task (id_project, id_user, name, state) 
-        VALUES (?, ?, ?, ?)");
-        $prepared_statement->execute(array($id_project, $id_user, $name, 0));
+        VALUES (?, ?, ?, 0)");
+        $prepared_statement->execute(array($id_project, $id_user, $name));
     }
 
     /**

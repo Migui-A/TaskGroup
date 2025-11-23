@@ -60,11 +60,11 @@ class TaskController extends BaseController {
     public function add () {
         // Si no está logueado
         if (!isset($_SESSION["currentuser"])) {
-            // redirrecionar a otra parte, ns...
+            throw new Exception("Not in session. Add a new task requires login");  
         }
 
         if (!isset($_SESSION["currentproject"])) {
-            // Redirrigir al sashboard??
+            throw new Exception("An error ocurred in the project access");        
         }
 
         // Si es un POST con envio de información
@@ -79,23 +79,19 @@ class TaskController extends BaseController {
                     $this->statsDAO->updateAddTaskPending($task->getId_project());      // Actualizamos estadísticas
 
                     // RENDERIZAR TASK
+                    $this->view->redirect("project", "task");
 
                 } catch (ValidationException $ve) {
                     $errors = $ve->getErrors();
                     $this->view->setVariable("errors", $errors);
-
-                    // renderizar el formulario de añadir pero con los errores
-
                 }
             } else {
                 $this->view->setVariable("user_not_this_project", "This user not be in the project");
-
-                // renderizar el formulario de añadir pero con los errores
-
             }
         }
 
         // Mostrar formulario para añadir tarea o lo que sea necesario
+        $this->view->render("layouts", "task");
 
     }
 
@@ -106,19 +102,25 @@ class TaskController extends BaseController {
     public function edit () {
         // Si no está logueado
         if (!isset($_SESSION["currentuser"])) {
-            // redirrecionar a otra parte, ns...
+            throw new Exception("Not in session. Edit a task requires login");  
         }
 
         if (!isset($_SESSION["currentproject"])) {
-            // Redirrigir al sashboard??        
+            throw new Exception("An error ocurred in the project access");        
         }
+
+        if (!isset($_POST["id_task"])) {
+            throw new Exception("ID task not bringed in session");        
+        }
+
+        $_SESSION["id_task"] = $_POST["id_task"];   // Guardamos en sesion el ID de la tarea a editar
 
         // Si trae los datos necesarios del POST
         if($_SESSION["id_task"] && isset($_POST["edit-task-name"]) && isset($_POST["edit-task-user"]) && isset($_POST["edit-task-status"])) {
             try {
                 $id_user = $this->userDAO->obtainFromUsername(isset($_POST["edit-task-user"]));     // Obtenemos ID del usuario
                 if ($id_user !== null) {    // Comprobamos que no sea nuelo
-                    $task = new Task($_SESSION["id_task"],$_SESSION["currentproject"], $id_user, $_POST["edit-task-name"],$_POST["edit-task-status"]);
+                    $task = new Task($_SESSION["id_task"],$_SESSION["currentproject"], $id_user, $_POST["edit-task-name"],$_POST["edit-task-status"] === "resolved" ? true : false);
                     $task->checkAttributes();   // Comprobamos atributos
 
                     $taskToUpdate = $this->taskDAO->get($task->getId(), $task->getId_project());    // Obtenemos la tarea antes de modificarla
@@ -136,18 +138,18 @@ class TaskController extends BaseController {
                     }
 
                     // RENDERIZAR TASK
+                    $this->view->redirect("project", "task");
+
                 }
             } catch (ValidationException $ve) {
                 $errors = $ve->getErrors();
-                $this->view->setVariable("errors", $errors);
-
-                // renderizar el formulario de edición pero con los errores
-                
+                $this->view->setVariable("errors", $errors);                
             }
             unset($_SESSION["id_task"]);
         }
 
-        // Cargar formulario para editar tarea o lo que sea
+        // Cargar formulario para editar tarea 
+        $this->view->render("layouts", "task");
 
     }
 
@@ -158,11 +160,11 @@ class TaskController extends BaseController {
     public function delete () {
         // Si no está logueado
         if (!isset($_SESSION["currentuser"])) {
-            // redirrecionar a otra parte, ns...
+            throw new Exception("Not in session. Delete a task requires login");  
         }
 
         if (!isset($_SESSION["currentproject"])) {
-            // Redirrigir al sashboard??        
+            throw new Exception("An error ocurred in the project access");        
         }
 
         // Si trae datos del POST
@@ -177,11 +179,13 @@ class TaskController extends BaseController {
             unset($_SESSION["id_task"]);
 
             // RENDERIZAR TASK
+            $this->view->redirect("project", "task");
 
         }
 
-    // Mostrar el formulario para borrar o lo que sea
-
+    // Mostrar el formulario para borrar 
+    $this->view->render("layouts", "task");
+    
     }
 }
 

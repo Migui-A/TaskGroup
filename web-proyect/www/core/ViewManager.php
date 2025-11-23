@@ -6,24 +6,9 @@
 *
 * This class implements the glue between the controller
 * and the view.
-// ... (comentarios anteriores) ...
 * @author lipido <lipido@gmail.com>
 */
 class ViewManager {
-
-  /**
-  * key for the default fragment
-  *
-  * @var string
-  */
-  const DEFAULT_FRAGMENT = "_default_";
-
-  /**
-  * Buffered contents accumulted per each fragment
-  *
-  * @var mixed
-  */
-  private $fragmentContents = array();
 
   /**
   * Values of view variables
@@ -32,85 +17,12 @@ class ViewManager {
   */
   private $variables = array();
 
-  /**
-  * The current fragment name where output is being
-  * accumulated
-  *
-  * @var string
-  */
-  private $currentFragment = self::DEFAULT_FRAGMENT;
-
-  /**
-  * The name of the layout to be used in renderLayout
-  *
-  * @var string
-  */
-  private $layout = "default";
-
 
   private function __construct() {
     if (session_status() == PHP_SESSION_NONE) {
       session_start();
     }
     ob_start();
-  }
-
-  /// BUFFER MANAGEMENT
-  /**
-  * Saves the contents of the output buffer into
-  * the current fragment. Cleans the ouput buffer
-  *
-  * @return void
-  */
-  private function saveCurrentFragment() {
-    //save current fragment
-    // Corregido: usar $this->fragmentContents
-    $this->fragmentContents[$this->currentFragment] = (isset($this->fragmentContents[$this->currentFragment]) ? $this->fragmentContents[$this->currentFragment] : "") . ob_get_contents();
-    //clean output buffer
-    ob_clean();
-  }
-
-  /**
-  * Changes the current fragment where output is accumulating
-  *
-  * The current output is saved before changing.
-  * The subsequent outputs will be accumulted in the specified
-  * fragment.
-  *
-  * @param string $name The name of the fragment to move to
-  * @return void
-  */
-  public function moveToFragment($name) {
-    //save the current fragment contents
-    $this->saveCurrentFragment();
-    $this->currentFragment = $name;
-  }
-
-  /**
-  * Changes to the default fragment.
-  *
-  * The current output is saved before changing.
-  * The subsequent outputs will be accumulated in the default fragment
-  *
-  * @return void
-  */
-  public function moveToDefaultFragment(){
-    $this->moveToFragment(self::DEFAULT_FRAGMENT);
-  }
-
-  /**
-  * Gets the contents occumulated in an specified fragment
-  *
-  * @param string $fragment The fragment to retrieve the contents from
-  * @param string $default The default content if the $fragment does
-  * not exist
-  * @return string The fragment contents
-  */
-  public function getFragment($fragment, $default="") {
-    if (!isset($this->fragmentContents[$fragment])) {
-      return $default;
-    }
-    return $this->fragmentContents[$fragment];
   }
 
   /// VARIABLES MANAGEMENT
@@ -188,17 +100,6 @@ class ViewManager {
   }
 
 
-  /// RENDERING
-
-  /**
-  * Sets the layout to be used when renderLayout will be called
-  *
-  * @param string $layout The layout to use
-  * @return void
-  */
-  public function setLayout($layout) {
-    $this->layout = $layout;
-  }
 
   /**
   * Renders an specified view of a specified controller
@@ -216,11 +117,13 @@ class ViewManager {
   * @return void
   */
   public function render($controller, $viewname) {
-    
+    // Render the requested view into a local buffer and then output it.
+    // This avoids accidentally ending the global buffer started in the constructor
+    // and prevents previous renders from being concatenated unexpectedly.
+    ob_start();
     include(__DIR__."/../view/$controller/$viewname.php");
-
-    // AÑADIR: Forzamos el vaciado del buffer para mostrar el contenido.
-    ob_end_flush();
+    $output = ob_get_clean();
+    echo $output;
   }
 
   /**
@@ -233,7 +136,12 @@ class ViewManager {
   * @return void
   */
   public function redirect($controller, $action, $queryString=NULL) {
-    header("Location: index.php?controller=$controller&action=$action".(isset($queryString)?"&$queryString":""));
+    if (is_array($queryString)) {
+      $qs = http_build_query($queryString);
+    } else {
+      $qs = $queryString ? ltrim($queryString, '&') : '';
+    }
+    header("Location: index.php?controller=$controller&action=$action".($qs ? "&$qs" : ""));
     die();
   }
 
@@ -250,28 +158,6 @@ class ViewManager {
     die();
   }
 
-  /**
-  * Renders the layout
-  *
-  * It basically includes the /view/layouts/[layout].php.
-  * Normally, inside the layout file, there will be calls to
-  * retrieve fragment contents, especially the default fragment
-  * contents.
-  */
-  private function renderLayout() {
-    // move to layout fragment so
-    // all previously generated output contents
-    // were saved in the $this->fragmentContents
-    // array
-    $this->moveToFragment("layout");
-
-    // draw the layout. Inside the layout we use this
-    // view manager to retrieve previously generated contents,
-    // specially the DEFAULT_FRAGMENT (the main content)
-    include(__DIR__."/../view/layouts/".$this->layout.".php");
-
-    ob_end_flush(); // Usamos ob_end_flush() para terminar la salida
-  }
 
   // singleton
   private static $viewmanager_singleton = NULL;

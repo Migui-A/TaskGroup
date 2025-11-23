@@ -43,7 +43,7 @@ class UserDAO {
      * @param mixed $password Contraseña del usuario
      * @return void
      */
-    public function create($username, $email, $password) {
+    public function create($username, $email, $password): void {
         $prepared_statement = $this->db->prepare("INSERT INTO usuario (username, email, passwd) 
         VALUES (?, ?, ?)");
         $prepared_statement->execute(array($username, $email, $password));
@@ -56,7 +56,7 @@ class UserDAO {
      * @param mixed $id Identificador del usuario a buscar
      * @return mixed Array asociativo con los atributos del usuario buscado
      */
-    public function get($id) {
+    public function get($id): mixed {
         $prepared_statement = $this->db->prepare("SELECT * FROM usuario WHERE id = ?");
         $prepared_statement->execute(array($id));
         return $prepared_statement->fetch(PDO::FETCH_ASSOC);
@@ -65,49 +65,49 @@ class UserDAO {
     /**
      * Obtiene un alias del usuario buscado
      * @param mixed $id ID del usuario a buscar
-     * @return mixed El array asociado al User buscado o falso si no encontró
+     * @return mixed El alias del usuario a buscar, null si no ha existe entrada (usaurio no encontrado)
      */
-    public function getUsername($id) {
+    public function getUsername($id): mixed {
         $prepared_statement = $this->db->prepare("SELECT username FROM usuario WHERE id = ?");
         $prepared_statement->execute(array($id));
         $row = $prepared_statement->fetch(PDO::FETCH_ASSOC);
-        return $row["username"];
+        return $row ? $row["username"]  : null;
     }
 
     /**
      * Obtiene el email del usuario
      * @param mixed $id Identificador del usuario a buscar
-     * @return mixed El array asociado al User buscado o falso si no encontró
+     * @return mixed El correo del usuario a buscar, null si no ha existe entrada (usaurio no encontrado)
      */
-    public function getEmail($id) {
+    public function getEmail($id): mixed {
         $prepared_statement = $this->db->prepare("SELECT email FROM usuario WHERE id = ?");
         $prepared_statement->execute(array($id));
         $row = $prepared_statement->fetch(PDO::FETCH_ASSOC);
-        return $row["email"];
+        return $row ? $row["email"]: null;
     }
 
     /**
      * Obtiene el identificador de un usuario a partir de su alias
      * @param mixed $username Alias del usuario a buscar
-     * @return int Identificador del usuario asociado al alias
+     * @return int|null Identificador del usuario asociado al alias, null en caso de no encontrarlo
      */
-    public function obtainFromUsername($username) {
+    public function obtainFromUsername($username): int|null {
         $prepared_statement = $this->db->prepare("SELECT id FROM usuario WHERE username = ?");
         $prepared_statement->execute(array($username));
         $row = $prepared_statement->fetch(PDO::FETCH_ASSOC);
-        return (integer) $row["id"];
+        return  $row ? (integer) $row["id"] : null;
     }
 
     /**
      * Obtiene el identificador de un usuario a partir de su correo
      * @param mixed $email Correo del usuario a buscar
-     * @return int Identificador del usuario asociado al correo
+     * @return int|null Identificador del usuario asociado al correo, null en caso de no encontrarlo
      */
-    public function obtainFromEmail($email) {
+    public function obtainFromEmail($email): int|null {
         $prepared_statement = $this->db->prepare("SELECT id FROM usuario WHERE email = ?");
         $prepared_statement->execute(array($email));
         $row = $prepared_statement->fetch(PDO::FETCH_ASSOC);
-        return (integer) $row["id"];
+        return  $row ? (integer) $row["id"] : null;
     }
 
     //--------------------------------------------------- UPDATE ------------------------------------------------------
@@ -120,7 +120,7 @@ class UserDAO {
      * @param mixed $password Nueva contraseña del usuario
      * @return void
      */
-    public function update($id, $username, $email, $password) {
+    public function update($id, $username, $email, $password): void {
         $prepared_statement = $this->db->prepare("UPDATE usuario SET username = ?, email = ?, passwd = ? WHERE id = ?");
         $prepared_statement->execute(array($username, $email, $password, $id));
     }
@@ -131,10 +131,10 @@ class UserDAO {
      * @param mixed $password Contraseña a comprobar
      * @return bool True si la contraseña es correcta, false en caso contrario
      */
-    public function checkPasswordUpdate($id, $password) {
+    public function checkPasswordUpdate($id, $password): bool {
         $prepared_statement = $this->db->prepare("SELECT passwd FROM usuario WHERE id = ? AND passwd = ?");
         $prepared_statement->execute(array($id, $password));
-        return $prepared_statement->fetchColumn() !== false;     // Como solo devuelve 1 elemento o falso, comprobamos
+        return $prepared_statement->fetchColumn() != false;     // Como solo devuelve 1 elemento o falso, comprobamos
     }
 
     /**
@@ -142,7 +142,7 @@ class UserDAO {
      * @param mixed $id ID del usuario a borrar
      * @return void
      */
-    public function delete($id) {
+    public function delete($id): void {
         $prepared_statement = $this->db->prepare("DELETE FROM usuario WHERE id = ?");
         $prepared_statement->execute(array($id));
     }
@@ -155,18 +155,12 @@ class UserDAO {
      * @param mixed $password Contraseña del usuario a comprobar
      * @return int Devuelve el ID pasado como cadena, o null si no encuetra coincidencia
      */
-    public function checkLogin($username, $password) {
-    $correct = false;
+    public function checkLogin($username, $password): int|null {
     $prepared_statement = $this->db->prepare("SELECT * FROM usuario WHERE username = ? AND passwd = ?");
     $prepared_statement->execute(array($username, $password));
-    $row = $prepared_statement->fetch(PDO::FETCH_ASSOC);
+    $row = $prepared_statement->fetch(PDO::FETCH_ASSOC);    // Devuelve: la primera coincidencia si la encuentra, false si no
         
-        // FIX: Verificamos si $row es un array antes de acceder
-        if ($row && isset($row["id"])) {
-            return (integer) $row["id"];
-        }
-        
-    return null;
+    return $row ? (int) $row["id"] : null;           
   }
 
 }

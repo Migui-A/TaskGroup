@@ -1,30 +1,32 @@
 <?php
-// file: view/layouts/index.php (Antes view/users/login.php)
+/***
+ * index.php
+ * 
+ * Pagina de bienbenida donde dispondremos de un login de usuario, y un registro para nuevos usuarios
+ * 
+ * Authors: Miguel Ángel Seara Losada & David Simón Nóvoa
+ */
 
-// Aseguramos que $view esté disponible (aunque debería venir del controller)
-if (!isset($view)) {
-    require_once(__DIR__ . "/../../core/ViewManager.php");
-    $view = ViewManager::getInstance();
-}
 
-$view->setVariable("title", "TaskGroup - Iniciar Sesión");
-$errors = $view->getVariable("errors");
+require_once(__DIR__ . "/../../core/ViewManager.php");
+$view = ViewManager::getInstance();   // Obtenemos la instancia de ViewManager
+
+$errors = $view->getVariable("errors");   // Obtenemos array de errores
 ?>
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $view->getVariable("title", "TaskGroup") ?></title>
+    <title>TaskGroup</title>
     
-    <!-- CSS Directo (Sin fragmentos) -->
+    <!-- css -->
     <link rel="stylesheet" href="css/styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
 </head>
 <body>
-
     <main class="container">
-
       <div class="logo">
         <div class="icon-taskgroup">
           <!-- SVG ICON -->
@@ -66,11 +68,9 @@ $errors = $view->getVariable("errors");
           <label for="password">Contraseña</label>
           <input type="password" id="password" name="password" placeholder="Tu contraseña">
 
+          <!-- Error de inicio de sesión -->
           <?php if (isset($errors["loginFallido"])): ?>
             <p class="error"><?= $errors["loginFallido"] ?></p>
-          <?php endif; ?>
-          <?php if (isset($errors["general"])): ?>
-            <p class="error"><?= $errors["general"] ?></p>
           <?php endif; ?>
 
           <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
@@ -82,23 +82,34 @@ $errors = $view->getVariable("errors");
 
           <label for="alias-reg">Alias</label>
           <input type="text" id="alias-reg" name="username" placeholder="Elige un alias">
+          
+          <!-- Alias no valido -->
+          <?php if (isset($errors["username"])): ?>
+          <p class="errorRegister"><?= $errors["username"] ?></p>
+          <?php endif; ?>
 
           <label for="correo-reg">Correo electrónico</label>
           <input type="text" id="correo-reg" name="email" placeholder="Añade un correo electrónico">
 
+          <!-- Email no valido -->
+          <?php if (isset($errors["email"])): ?>
+          <p class="errorRegister"><?= $errors["email"] ?></p>
+          <?php endif; ?>
+
           <label for="password-reg">Contraseña</label>
           <input type="password" id="password-reg" name="password" placeholder="Crea una contraseña">
+
+          <!-- Contraseña no valida -->
+          <?php if (isset($errors["password"])): ?>
+          <p class="errorRegister"><?= $errors["password"] ?></p>
+          <?php endif; ?>
 
           <button type="submit" class="btn btn-primary">Registrarse</button>
         </form>
 
       </div>
-
-      <div class="help-icon">?</div>
-
     </main>
 
-    <!-- JS Directo -->
     <script src="js/main.js"></script>
 
 </body>
