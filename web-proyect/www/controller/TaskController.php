@@ -105,22 +105,23 @@ class TaskController extends BaseController {
             throw new Exception("Not in session. Edit a task requires login");  
         }
 
+        // Si no hay proyecto en sesión
         if (!isset($_SESSION["currentproject"])) {
             throw new Exception("An error ocurred in the project access");        
         }
 
+        // En caso de que no haya una tarea dada o seleccionada
         if (!isset($_POST["id_task"])) {
             throw new Exception("ID task not bringed in session");        
         }
 
-        $_SESSION["id_task"] = $_POST["id_task"];   // Guardamos en sesion el ID de la tarea a editar
 
         // Si trae los datos necesarios del POST
-        if($_SESSION["id_task"] && isset($_POST["edit-task-name"]) && isset($_POST["edit-task-user"]) && isset($_POST["edit-task-status"])) {
+        if($_POST["id_task"] && isset($_POST["edit-task-name"]) && isset($_POST["edit-task-user"]) && isset($_POST["edit-task-status"])) {
             try {
                 $id_user = $this->userDAO->obtainFromUsername(isset($_POST["edit-task-user"]));     // Obtenemos ID del usuario
                 if ($id_user !== null) {    // Comprobamos que no sea nuelo
-                    $task = new Task($_SESSION["id_task"],$_SESSION["currentproject"], $id_user, $_POST["edit-task-name"],$_POST["edit-task-status"] === "resolved" ? true : false);
+                    $task = new Task($_POST["id_task"],$_SESSION["currentproject"], $id_user, $_POST["edit-task-name"],$_POST["edit-task-status"] === "resolved" ? true : false);
                     $task->checkAttributes();   // Comprobamos atributos
 
                     $taskToUpdate = $this->taskDAO->get($task->getId(), $task->getId_project());    // Obtenemos la tarea antes de modificarla
@@ -145,7 +146,6 @@ class TaskController extends BaseController {
                 $errors = $ve->getErrors();
                 $this->view->setVariable("errors", $errors);                
             }
-            unset($_SESSION["id_task"]);
         }
 
         // Cargar formulario para editar tarea 
@@ -163,20 +163,25 @@ class TaskController extends BaseController {
             throw new Exception("Not in session. Delete a task requires login");  
         }
 
+        // Si no selecciono o no trae un identificador de proyecto
         if (!isset($_SESSION["currentproject"])) {
             throw new Exception("An error ocurred in the project access");        
         }
 
+        // En caso de que no haya una tarea dada o seleccionada
+        if (!isset($_POST["id_task"])) {
+            throw new Exception("ID task not bringed in session");        
+        }
+
         // Si trae datos del POST
-        if ($_SESSION["id_task"] && isset($_POST["delete_task"])) {
-            $task = $this->taskDAO->get($_SESSION["id_task"], $_SESSION["currentproject"]); // Obtenemos tarea
-            $this->taskDAO->delete($_SESSION["id_task"]);   // Eliminamos la tarea
+        if ($_POST["id_task"] && isset($_POST["delete_task"])) {
+            $task = $this->taskDAO->get($_POST["id_task"], $_SESSION["currentproject"]); // Obtenemos tarea
+            $this->taskDAO->delete($_POST["id_task"]);   // Eliminamos la tarea
             if ($task["state"] == false) {       // Actualizamos las estadisticas 
                 $this->statsDAO->updateDeleteTaskPending($_SESSION["currentproject"]);
             } else {
                 $this->statsDAO->updateAddTaskComplete($_SESSION["currentproject"]);
             }
-            unset($_SESSION["id_task"]);
 
             // RENDERIZAR TASK
             $this->view->redirect("project", "task");
