@@ -1,46 +1,46 @@
-<?php
+    <?php
 
-require_once(__DIR__ ."/../core/ViewManager.php");
-require_once(__DIR__ ."/../model/entity/User.php");
-
-/**
- * BaseController.php
- * 
- * BaseController es la clase base que van a heredar todos los controladores.
- * 
- * Contendrá una instancia de ViewModel que será accesible a todos los controladores hijos, junto una 
- * instancia del usuario que se conecta.
- * 
- * Authors: Miguel Ángel Seara Losada & David Simón Novóa
- */
-
-class BaseController {
+    require_once(__DIR__ ."/../core/ViewManager.php");
+    require_once(__DIR__ ."/../model/entity/User.php");
 
     /**
-     * Instancia de View Manager para las clases heredadas 
-     * @var ViewManager
+     * BaseController.php
+     * 
+     * BaseController es la clase base que van a heredar todos los controladores.
+     * 
+     * Contendrá una instancia de ViewModel que será accesible a todos los controladores hijos, junto una 
+     * instancia del usuario que se conecta.
+     * 
+     * Authors: Miguel Ángel Seara Losada & David Simón Novóa
      */
-    protected $view;
 
-    /**
-     * Usuario que está en uso actualmente
-     * @var User
-     */
-    protected $currentUser;
+    class BaseController {
 
-    public function __construct() {
-        $this->view = ViewManager::getInstance();       // Crea la unica instancia que tendremos de ViewManager
+        /**
+         * Instancia de View Manager para las clases heredadas 
+         * @var ViewManager
+         */
+        protected $view;
 
-		if (session_status() == PHP_SESSION_NONE) {
-			session_start();        // Inicia una sesion si no esta activa
-		}
+        /**
+         * Usuario que está en uso actualmente
+         * @var User
+         */
+        protected $currentUser;
 
-		if(isset($_SESSION["currentuser"])) {
-            // Asigna un nuevo usuario actual a partir del ID del usuario (clave)
-			$this->currentUser = new User($_SESSION["currentuser"]);
-			//$this->view->setVariable("currentIDUser", $this->currentUser->getId());
-		}
+        public function __construct() {
+            $this->view = ViewManager::getInstance();       // Crea la unica instancia que tendremos de ViewManager
+
+            if (session_status() == PHP_SESSION_NONE) {
+                session_start();        // Inicia una sesion si no esta activa
+            }
+
+            if(isset($_SESSION["currentuser"])) {
+                // Asigna un nuevo usuario actual a partir del ID del usuario (clave)
+                $this->currentUser = new User($_SESSION["currentuser"]);
+                //$this->view->setVariable("currentIDUser", $this->currentUser->getId());
+            }
+        }
     }
-}
 
-?>
+    ?>
