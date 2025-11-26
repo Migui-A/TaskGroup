@@ -99,12 +99,14 @@ class Project {
         $errors = array();
         
         // VARCHAR(150) NOT NULL
+        $this->setName(trim($this->name));
         if ($this->name === NULL || strlen($this->name) <= 0 || strlen($this->name) > 150) {
             $errors["name"] = "name length not valid";
         }
 
         // VARCHAR(500) NOT NULL
-        if ($this->description === NULL || ($this->description) <= 0 || strlen($this->description) > 500) {
+        $this->setDescription(trim($this->description));
+        if ($this->description === NULL || strlen($this->description) > 500) {
             $errors["description"] = "description length not valid";
         }
 

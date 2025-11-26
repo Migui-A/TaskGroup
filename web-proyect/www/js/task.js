@@ -177,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
             editTaskNameInput.value = taskTitle;
         }
 
-        // 🔹 Rellenar estado correctamente
+        // Rellenar estado correctamente
         const editTaskStatusInput = document.getElementById('edit-task-status');
         if (editTaskStatusInput) {
             editTaskStatusInput.value = taskState;

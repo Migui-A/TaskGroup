@@ -15,8 +15,7 @@ require_once(__DIR__ . "/../../core/DBConnection.php");
  * - Eliminar tareas que estén asociadas a un proyecto que se está eliminando.
  * */
 
-class TaskDAO
-{
+class TaskDAO {
 
     /**
      * Instancia de la DB
@@ -27,8 +26,7 @@ class TaskDAO
     /**
      * Constructor del User DAO
      */
-    public function __construct()
-    {
+    public function __construct() {
         $this->db = DBConnection::getInstance();
     }
 
@@ -39,8 +37,7 @@ class TaskDAO
      * @param mixed $name Nombre de la tarea a añadir
      * @return void
      */
-    public function create($id_project, $id_user, $name)
-    {
+    public function create($id_project, $id_user, $name){
         $prepared_statement = $this->db->prepare("INSERT INTO task (id_project, id_user, name, state) 
         VALUES (?, ?, ?, 0)");
         $prepared_statement->execute(array($id_project, $id_user, $name));
@@ -55,15 +52,19 @@ class TaskDAO
      * @param mixed $state Nuevo estado de la tarea
      * @return void
      */
-    public function edit($id, $id_project, $id_user, $name, $state)
-    {
-        $stmt = $this->db->prepare("
-        UPDATE task 
-        SET id_project = ?, id_user = ?, name = ?, state = ?
-        WHERE id = ?
-    ");
+    public function edit($id, $id_project, $id_user, $name, $state){
+        $nState = $state == 1 ? 1 : 0;
 
-        $stmt->execute([$id_project, $id_user, $name, $state, $id]);
+        $prepared_statement = $this->db->prepare("UPDATE task SET id_project = ?, id_user = ?, name = ?, state = ? WHERE id = ?");
+
+        // Añadimos los parametros necesarios para la consulta
+        $prepared_statement->bindParam(1, $id_project, PDO::PARAM_INT);
+        $prepared_statement->bindParam(2, $id_user, PDO::PARAM_INT);
+        $prepared_statement->bindParam(4, $nState, PDO::PARAM_INT);
+        $prepared_statement->bindParam(3, $name, PDO::PARAM_STR);
+        $prepared_statement->bindParam(5, $id, PDO::PARAM_INT);
+
+        $prepared_statement->execute();
     }
 
 
@@ -75,8 +76,7 @@ class TaskDAO
      * @param mixed $state Nuevo estado de la tarea (0 para Pendiente, 1 para Resuelta)
      * @return void
      */
-    public function toggleState($id, $state)
-    {
+    public function toggleState($id, $state){
         $newState = $state == 1 ? 1 : 0;
 
         $prepared_statement = $this->db->prepare("UPDATE task SET state = ? WHERE id = ?");
@@ -92,14 +92,9 @@ class TaskDAO
      * @param mixed $id Identificador de la tarea a buscar
      * @param mixed $id_project Identificador del proyecto asociado a la tarea
      */
-    public function get($id, $id_project)
-    {
-        // La consulta espera dos placeholders: ? y ?
+    public function get($id, $id_project){
         $prepared_statement = $this->db->prepare("SELECT * FROM task WHERE id = ? AND id_project = ?");
-
-        // Le pasamos un array con los dos parámetros, asegurando que no haya comas extras o faltantes.
         $prepared_statement->execute(array($id, $id_project));
-
         return $prepared_statement->fetch(PDO::FETCH_ASSOC);
     }
 
@@ -108,8 +103,7 @@ class TaskDAO
      * @param mixed $id_project Identificador del proyecto asociado
      * @return array Array asociado con todas las tareas del proyecto
      */
-    public function getTasksProject($id_project)
-    {
+    public function getTasksProject($id_project){
         $prepared_statement = $this->db->prepare("SELECT * FROM task WHERE id_project = ?");
         $prepared_statement->execute(array($id_project));
         return $prepared_statement->fetchAll(PDO::FETCH_ASSOC);
@@ -120,8 +114,7 @@ class TaskDAO
      * @param mixed $id Identificador de la tarea
      * @return void
      */
-    public function delete($id)
-    {
+    public function delete($id){
         $prepared_statement = $this->db->prepare("DELETE FROM task WHERE id = ?");
         $prepared_statement->execute(array($id));
     }
@@ -131,8 +124,7 @@ class TaskDAO
      * @param mixed $id_project Identificador del proyecto a eliminar
      * @return void
      */
-    public function deleteTasksProject($id_project)
-    {
+    public function deleteTasksProject($id_project){
         $prepared_statement = $this->db->prepare("DELETE FROM task WHERE id_project = ?");
         $prepared_statement->execute(array($id_project));
     }

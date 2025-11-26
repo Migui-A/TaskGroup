@@ -178,11 +178,6 @@ $userEmail = $user['email'] ?? '';
                 <label for="project-description">Descripción</label>
                 <textarea id="project-description" name="project_description" placeholder="Describe el objetivo del proyecto..." rows="10"></textarea>
 
-                <!-- Error con la descripción del proyecto -->
-                <?php if (isset($errors["description"])): ?>
-                    <p class="error"><?= $errors["description"] ?></p>
-                <?php endif; ?>
-
                 <div class="modal-actions">
                     <button type="button" id="cancel-btn" class="btn btn-secondary">Cancelar</button>
                     <button type="submit" class="btn btn-primary">Crear Proyecto</button>

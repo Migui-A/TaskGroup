@@ -198,10 +198,13 @@ class ProjectController extends BaseController {
             } catch (ValidationException $ve) {     // Si saltan las validaciones
                 $errors = $ve->getErrors();
                 $this->view->setVariable("errors", $errors);
+            } catch (PDOException $pdoe) {               // Si falla la inserción en la BBDD
+                $msg = $pdoe->errorInfo[2] ?? $pdoe->getMessage();
+                throw new Exception("Database error: " . $msg);
             }
         }
 
-        // MOSTRAR FORMULARIO/MODAL... PARA CREAR PROYECTO
+        // MOSTRAR FORMULARIO/MODAL PARA CREAR PROYECTO
         $this->view->render("layouts", "dashboard");
 
     }

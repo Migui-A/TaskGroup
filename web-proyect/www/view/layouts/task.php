@@ -111,7 +111,7 @@ $projId = $project['id'] ?? '';
 
                 <div id="pending-tasks-list" class="task-list-group">
                     <?php
-                    // 🚨 Itera sobre todas las tareas y muestra SOLO las PENDIENTES (state 0 o no 'resolved')
+                    // Itera sobre todas las tareas y muestra SOLO las PENDIENTES (state 0 o no 'resolved')
                     foreach ($tasks as $task):
                         // Comprobamos si el estado NO es 'resolved' (asumiendo que si no es 'resolved', es pendiente o 0)
                         $isPending = (isset($task['state']) && ($task['state'] === 0 || $task['state'] === '0' || $task['state'] !== 'resolved'));
@@ -215,7 +215,7 @@ $projId = $project['id'] ?? '';
         </div>
     </main>
 
-    <!-- EDITAR TAREA (hay que hacer que reconozca que tarea es) -->
+    <!-- EDITAR TAREA -->
     <div id="edit-task-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <div class="modal-header">

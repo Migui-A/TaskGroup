@@ -120,70 +120,44 @@ class TaskController extends BaseController
 
         // Si trae los datos necesarios del POST
         if (isset($_POST["id_task"]) && isset($_POST["edit-task-name"]) && isset($_POST["edit-task-user"]) && isset($_POST["edit-task-status"])) {
+            
             try {
+                $taskToUpdate = $this->taskDAO->get($_POST["id_task"], $_SESSION["currentproject"]);
+                
+                $stateBefore = intval($taskToUpdate["state"]) === 1 ? true : false; // obtenemos el estado anterior de la tarea
 
-                $id_task = $_POST["id_task"];
-                $id_project = $_SESSION["currentproject"];
+                $stateAfter = $_POST["edit-task-status"] == 1; // convertimos a bool es nuevo estado
 
-                // 1. OBTENER ESTADO ANTERIOR (antes de la modificación)
-                $taskToUpdate = $this->taskDAO->get($id_task, $id_project);
-                // El estado anterior se extrae de la base de datos (se asume que es un int/string '0' o '1')
-                $stateBefore = intval($taskToUpdate["state"]) === 1; // true si estaba resuelta
+                $task = new Task($_POST["id_task"], $_SESSION["currentproject"], 
+                intval($_POST["edit-task-user"]), $_POST["edit-task-name"], $stateAfter);
 
-                $id_user = intval($_POST["edit-task-user"]);
-                $task_name = $_POST["edit-task-name"];
-                // El nuevo estado se extrae del formulario POST
-                $stateAfter = $_POST["edit-task-status"] == 1 ? true: false; // true si se resuelve
+                $task->checkAttributes();   // Comprobamos atributos
 
-                if ($id_user > 0) {
-                    // 2. CREAR EL OBJETO TASK con los nuevos valores
-                    $task = new Task(
-                        $id_task,
-                        $id_project,
-                        $id_user,
-                        $task_name,
-                        $stateAfter
-                    );
+                $this->taskDAO->edit( $task->getId(), $task->getId_project(), $task->getId_user(),
+                        $task->getName(), $task->isState() ? 1 : 0);
 
-                    $task->checkAttributes();
-
-                    // 3. EJECUTAR LA EDICIÓN EN LA BASE DE DATOS
-                    $this->taskDAO->edit(
-                        $task->getId(),
-                        $task->getId_project(),
-                        $task->getId_user(),
-                        $task->getName(),
-                        $task->isState()
-                    );
-
-                    // 4. ACTUALIZAR ESTADÍSTICAS SÓLO SI EL ESTADO HA CAMBIADO
+                    // Actualiamos estadisticas en el caso de que haya cambiado de estado
                     if ($stateBefore !== $stateAfter) {
 
                         if ($stateBefore === true && $stateAfter === false) {
                             // Transición: Resuelta (true) -> Pendiente (false)
-                            $this->statsDAO->updateDeleteTaskComplete($id_project); // Decrementa completadas
-                            $this->statsDAO->updateAddTaskPending($id_project);    // Incrementa pendientes
+                            $this->statsDAO->updateDeleteTaskComplete($task->getId_project()); // Decrementa completadas
+                            $this->statsDAO->updateAddTaskPending($task->getId_project());    // Incrementa pendientes
                         } else {
                             // Transición: Pendiente (false) -> Resuelta (true)
-                            $this->statsDAO->updateDeleteTaskPending($id_project); // Decrementa pendientes
-                            $this->statsDAO->updateAddTaskComplete($id_project);   // Incrementa completadas
+                            $this->statsDAO->updateDeleteTaskPending($task->getId_project()); // Decrementa pendientes
+                            $this->statsDAO->updateAddTaskComplete($task->getId_project());   // Incrementa completadas
                         }
                     }
 
                     $this->view->redirect("project", "task");
-
-                } else {
-                    throw new Exception("Invalid user ID received for task assignment.");
-                }
             } catch (ValidationException $ve) {
                 $errors = $ve->getErrors();
                 $this->view->setVariable("errors", $errors);
-                $this->view->render("layouts", "task");
-                return;
+                throw new Exception("Validation error: " . implode(", ", $errors));
             } catch (Exception $e) {
                 $this->view->setVariable("errors", ["general" => $e->getMessage()]);
-                $this->view->render("layouts", "task");
-                return;
+                throw new Exception($e->getMessage());
             }
         }
 
@@ -194,8 +168,7 @@ class TaskController extends BaseController
      * Borramos una tarea del proyecto asociado si es POST.
      * @return void
      */
-    public function delete()
-    {
+    public function delete() {
         // 1. Comprobaciones básicas
         if (!isset($_SESSION["currentuser"])) {
             throw new Exception("Not in session. Delete a task requires login");
@@ -217,16 +190,12 @@ class TaskController extends BaseController
             $this->taskDAO->delete($id_task);  // Eliminamos la tarea
 
             // Actualizamos estadísticas
-            if ($task) {
-                // Comprobamos si la tarea estaba PENDIENTE (0)
-                if (intval($task["state"]) === 0) {
-                    $this->statsDAO->updateDeleteTaskPending($id_project); // Decrementa Pendientes
-                } else {
-                    // Si la tarea estaba RESUELTA (1)
-                    $this->statsDAO->updateDeleteTaskComplete($id_project); // Decrementa Completadas
-                }
+            if (intval($task["state"]) === 0) {
+                $this->statsDAO->updateDeleteTaskPending($id_project); // Decrementa Pendientes
+            } else {
+                $this->statsDAO->updateDeleteTaskComplete($id_project); // Decrementa Completadas
             }
-
+            
             // RENDERIZAR TASK
             $this->view->redirect("project", "task");
 
@@ -239,7 +208,6 @@ class TaskController extends BaseController
 
     /**
      * Alterna el estado de una tarea entre pendiente (0) y resuelta (1) (usado por el checkbox).
-     * Devuelve una respuesta JSON al cliente (AJAX).
      * * @return void
      */
     public function toggleState()
@@ -249,13 +217,11 @@ class TaskController extends BaseController
 
         // Verificar que el usuario esté logueado
         if (!isset($_SESSION["currentuser"])) {
-            echo json_encode(['success' => false, 'error' => 'Usuario no autenticado.']);
-            return;
+            throw new Exception("Not in session. Delete a task requires login");
         }
 
         if (!isset($_SESSION["currentproject"])) {
-            echo json_encode(['success' => false, 'error' => 'Proyecto no en sesión.']);
-            return;
+            throw new Exception("An error ocurred in the project access");
         }
 
         $taskId = $_POST['id_task'] ?? null;
@@ -306,8 +272,4 @@ class TaskController extends BaseController
         }
     }
 }
-
-// Nota: Debes asegurarte de que tu TaskDAO tenga la función toggleState($id, $state) o que la función edit sea adecuada.
-// Si no tienes toggleState, usa el método edit.
-
 ?>
