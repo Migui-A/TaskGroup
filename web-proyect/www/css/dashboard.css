@@ -39,8 +39,9 @@ h1, h2, p {
 /* --- Cabecera (Header) --- */
 .app-header {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
+    gap: 30px;
     padding: 16px 40px; 
     border-bottom: 1px solid var(--color-border);
     background-color: var(--color-card-bg);
@@ -90,6 +91,11 @@ h1, h2, p {
 .header-group {
     display: flex;
     align-items: center;
+}
+
+.header-group.right-group {
+    margin-left: auto;
+    gap: 16px;
 }
 
 /* Simulación del logo de TaskGroup en el dashboard (más pequeño) */
@@ -195,6 +201,115 @@ h1, h2, p {
     color: var(--color-text-medium);
 }
 
+/* --- Selector de Idioma --- */
+.language-selector {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.language-selector {
+    position: relative;
+    display: inline-block;
+}
+
+.language-selector .lang-btn-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(to right, rgba(0, 191, 166, 0.1), rgba(0, 191, 166, 0.05));
+    border: 1px solid var(--color-primary-green);
+    color: var(--color-primary-green);
+    padding: 0.6rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.language-selector .lang-btn-toggle:hover {
+    background: linear-gradient(to right, rgba(0, 191, 166, 0.15), rgba(0, 191, 166, 0.1));
+    box-shadow: 0 2px 8px rgba(0, 191, 166, 0.15);
+}
+
+.language-selector .lang-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    min-width: 240px;
+    margin-top: 0.5rem;
+    display: none;
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.language-selector.active .lang-dropdown {
+    display: block;
+}
+
+.language-selector .lang-label {
+    padding: 12px 16px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-primary-green);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.language-selector .lang-option {
+    width: 100%;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    background: white;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    text-align: left;
+}
+
+.language-selector .lang-option:hover {
+    background-color: #f5f5f5;
+}
+
+.language-selector .lang-option[data-active="true"] {
+    background-color: #c8f7f3;
+    color: var(--color-primary-green);
+}
+
+.language-selector .lang-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: inherit;
+}
+
+.language-selector .lang-native {
+    font-size: 0.8rem;
+    color: #999;
+}
+
+.language-selector .lang-option[data-active="true"] .lang-native {
+    color: var(--color-primary-green);
+}
+
+.language-selector .lang-checkmark {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-primary-green);
+    stroke: var(--color-primary-green);
+}
+
 /* --- Contenido Principal (Main) --- */
 .main-content {
     padding: 40px;
@@ -265,12 +380,13 @@ h1, h2, p {
     border: 1px solid var(--color-border);
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05); 
     padding: 24px;
-    transition: box-shadow 0.2s;
+    transition: all 0.3s ease;
 }
 
 .project-card:hover {
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
-    border: 1px solid var(--color-button-green);;
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--color-button-green);
 }
 
 .card-title-row {
@@ -284,6 +400,11 @@ h1, h2, p {
     font-size: 18px;
     font-weight: 700;
     color: var(--color-text-dark);
+}
+
+.project-title-link {
+    text-decoration: none;
+    color: inherit;
 }
 
 .task-summary {
@@ -440,11 +561,13 @@ h1, h2, p {
     visibility: hidden; 
     opacity: 0;
     transition: opacity 0.3s ease, visibility 0.3s ease;
+    pointer-events: none;
 }
 
 .modal-overlay.active {
     visibility: visible;
     opacity: 1;
+    pointer-events: auto;
 }
 
 /* ==================================================== */
@@ -469,8 +592,8 @@ h1, h2, p {
 
 /* El modal de perfil tiene un ancho diferente, pero queremos la misma altura/scroll */
 .profile-modal-overlay .modal-content {
-    max-width: 580px;
-    padding: 30px 40px;
+    max-width: 650px;
+    padding: 40px;
     
     /* Hereda max-height y overflow-y de .modal-content */
 }
@@ -570,30 +693,54 @@ h1, h2, p {
     align-items: center; 
 }
 
+/* Estilos del título y subtítulo del perfil */
+.profile-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--color-text-dark);
+}
+
+.profile-subtitle {
+    font-size: 14px;
+    color: var(--color-text-medium);
+    margin-bottom: 24px;
+    font-weight: 400;
+}
+
 /* Tarjeta de información de usuario (la sección verde) */
 .user-info-card {
     display: flex;
     align-items: center;
-    padding: 16px;
-    background-color: #e0f2f1; /* Verde muy claro similar al task-summary */
-    border: 1px solid #b2dfdb; 
-    border-radius: 8px;
-    margin-bottom: 30px;
+    padding: 20px;
+    background-color: #d0f5f1; /* Verde muy claro similar al task-summary */
+    border: 1px solid #a8e6db; 
+    border-radius: 10px;
+    margin-bottom: 32px;
+    gap: 16px;
 }
 
 .user-details-large {
-    margin-left: 15px;
     display: flex;
     flex-direction: column;
+    gap: 4px;
 }
 
 .user-name-large {
-    font-weight: 600;
+    font-weight: 700;
+    font-size: 18px;
     color: var(--color-text-dark);
 }
 
 .user-email-large {
     color: var(--color-primary-green);
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.user-member-date {
+    color: var(--color-primary-green);
+    font-size: 12px;
     font-weight: 400;
 }
 
@@ -610,62 +757,55 @@ h1, h2, p {
 
 .password-change-title {
     font-size: 16px;
-    font-weight: 600;
-    margin-top: 40px;
-    margin-bottom: 10px;
+    font-weight: 700;
+    margin-top: 32px;
+    margin-bottom: 16px;
     color: var(--color-text-dark);
+}
+
+/* Estilos mejorados para el perfil */
+.profile-modal-overlay #profile-form .form-label {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 12px;
+    color: var(--color-text-dark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.profile-modal-overlay #profile-form .form-label .input-icon-svg {
+    color: var(--color-text-medium);
+}
+
+.profile-modal-overlay #profile-form .modal-actions {
+    justify-content: space-between;
+    margin-top: 40px;
+    gap: 16px;
+}
+
+.profile-modal-overlay #profile-form .modal-actions .btn {
+    flex: 0 1 calc(50% - 8px);
+    text-align: center;
 }
 
 /* ==================================================== */
 /* =========== ESTILOS MODAL PERFIL ESPECÍFICOS: INPUTS CON ÍCONO (NUEVOS) === */
 /* ==================================================== */
 
-/* Contenedor del ícono y el input */
+/* Contenedor del input */
 .input-group {
     position: relative;
     margin-bottom: 20px; /* Espacio para que se separe de la siguiente label/sección */
 }
 
-
 /* Ajuste del padding para el input que lleva el ícono (Alias, Email, Contraseña Actual) */
 .profile-input.has-icon {
-    /* Deja espacio para el ícono (18px icon + 10px left + 12px de padding original) */
-    padding-left: 40px; 
+    /* Los iconos están en el label, no aquí, así que no es necesario ajustar */
+    padding-left: 12px; 
 }
 
-/* Estilo del botón secundario "Cancelar" para el modal de perfil */
-#cancel-profile-btn {
-    background-color: transparent; /* Fondo transparente */
-    border: 1px solid var(--color-border); /* Borde sutil */
-    color: var(--color-text-dark); /* Texto más oscuro */
-    transition: background-color 0.2s, border-color 0.2s;
-}
-#cancel-profile-btn:hover {
-    background-color: var(--color-bg-light); 
-    border-color: var(--color-text-light);
-}
 
-/* Dentro de tu archivo dashboard.css */
-
-.form-label {
-    /* 1. Usar Flexbox para controlar la alineación de los elementos internos (icono y texto) */
-    display: flex; 
-    
-    /* 2. Alinear los elementos verticalmente al centro */
-    align-items: center; 
-    
-    /* 3. Añadir un pequeño espacio entre el icono y el texto */
-    gap: 8px; /* Ajusta este valor si quieres más o menos espacio */
-    
-    /* Asegurar que el label se comporte como bloque para ocupar todo el ancho */
-    width: 100%; 
-    
-    /* Estilos existentes de label: */
-    font-weight: 500;
-    color: var(--color-text-dark);
-    margin-bottom: 8px;
-    font-size: 14px;
-}
 
 /* El estilo del icono ya debería ser correcto, pero aseguramos su tamaño */
 .input-icon-svg {

@@ -9,9 +9,16 @@
  */
 
 require_once(__DIR__ . "/../../core/ViewManager.php");
-require_once __DIR__ . '/../messages/messages_es.php';
+require_once(__DIR__ . "/../../core/I18n.php");
 
 $view = ViewManager::getInstance();
+$i18n = I18n::getInstance();
+$i18n_messages = $i18n->getAllMessages();
+
+if (session_status() == PHP_SESSION_NONE) {
+    session_start();
+}
+$currentLanguage = $_SESSION['__currentlang__'] ?? 'es';
 
 // Obtenemos los datos necesarios a mostrar
 $project = $view->getVariable('project', []);
@@ -55,6 +62,34 @@ $projId = $project['id'] ?? '';
             <!-- Botones de la cabecera-->
 
             <div class="project-actions">
+                <div class="language-selector">
+                    <button class="lang-btn-toggle" aria-label="<?= $i18n_messages['language'] ?>">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                            <path d="M2 12h20"></path>
+                        </svg>
+                        <span><?= $i18n_messages['spanish'] ?></span>
+                    </button>
+                    <div class="lang-dropdown">
+                        <div class="lang-label"><?= $i18n_messages['language'] ?? 'LANGUAGE' ?></div>
+                        <button type="button" class="lang-option" data-lang="es" <?= $currentLanguage === 'es' ? 'data-active="true"' : '' ?>>
+                            <span class="lang-name"><?= $i18n_messages['spanish'] ?></span>
+                            <span class="lang-native">Español</span>
+                            <?= $currentLanguage === 'es' ? '<svg class="lang-checkmark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : '' ?>
+                        </button>
+                        <button type="button" class="lang-option" data-lang="en" <?= $currentLanguage === 'en' ? 'data-active="true"' : '' ?>>
+                            <span class="lang-name"><?= $i18n_messages['english'] ?></span>
+                            <span class="lang-native">English</span>
+                            <?= $currentLanguage === 'en' ? '<svg class="lang-checkmark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : '' ?>
+                        </button>
+                        <button type="button" class="lang-option" data-lang="gl" <?= $currentLanguage === 'gl' ? 'data-active="true"' : '' ?>>
+                            <span class="lang-name"><?= $i18n_messages['galician'] ?></span>
+                            <span class="lang-native">Galego</span>
+                            <?= $currentLanguage === 'gl' ? '<svg class="lang-checkmark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : '' ?>
+                        </button>
+                    </div>
+                </div>
                 <button class="action-btn delete-btn js-open-delete-project-modal"
                     data-project-id="<?= htmlspecialchars($projId) ?>"><span
                         class="material-symbols-outlined">delete</span>
@@ -219,17 +254,17 @@ $projId = $project['id'] ?? '';
     <div id="edit-task-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>Editar Tarea</h2><button id="edit-modal-close-btn" class="modal-close-btn"
+                <h2><?= $i18n_messages['edit_task_title'] ?></h2><button id="edit-modal-close-btn" class="modal-close-btn"
                     aria-label="Cerrar">&times;</button>
             </div>
-            <p class="modal-subtitle">Modifica los campos de la tarea</p>
+            <p class="modal-subtitle"><?= $i18n_messages['modify_task_fields'] ?></p>
             <form id="edit-task-form" action="index.php?controller=task&amp;action=edit" method="POST">
 
                 <input type="hidden" id="edit-task-id" name="id_task" value="">
 
-                <div class="form-group"><label for="edit-task-name">Nombre de la Tarea</label><input type="text"
+                <div class="form-group"><label for="edit-task-name"><?= $i18n_messages['task_name'] ?></label><input type="text"
                         id="edit-task-name" name="edit-task-name" required></div>
-                <div class="form-group"><label for="edit-task-user">Usuario Asignado</label>
+                <div class="form-group"><label for="edit-task-user"><?= $i18n_messages['task_user'] ?></label>
                     <select id="edit-task-user" name="edit-task-user">
                         <?php foreach ($members as $m): ?>
                             <option value="<?= htmlspecialchars($m['id']) ?>"> <?= htmlspecialchars($m['alias']) ?>
@@ -237,14 +272,14 @@ $projId = $project['id'] ?? '';
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="form-group"><label for="edit-task-status">Estado</label><select id="edit-task-status"
+                <div class="form-group"><label for="edit-task-status"><?= $i18n_messages['task_status'] ?></label><select id="edit-task-status"
                         name="edit-task-status">
-                        <option value="0">Pendiente</option>
-                        <option value="1">Resuelta</option>
+                        <option value="0"><?= $i18n_messages['pending_status'] ?></option>
+                        <option value="1"><?= $i18n_messages['resolved_status'] ?></option>
                     </select></div>
                 <div class="modal-actions"><button type="button" id="edit-modal-cancel-btn"
-                        class="modal-btn btn-secondary">Cancelar</button><button type="submit"
-                        class="modal-btn btn-primary">Guardar Cambios</button></div>
+                        class="modal-btn btn-secondary"><?= $i18n_messages['cancel'] ?></button><button type="submit"
+                        class="modal-btn btn-primary"><?= $i18n_messages['save_changes'] ?></button></div>
             </form>
         </div>
     </div>
@@ -253,15 +288,15 @@ $projId = $project['id'] ?? '';
     <div id="create-task-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>Crear Nueva Tarea</h2><button id="modal-close-btn" class="modal-close-btn"
+                <h2><?= $i18n_messages['create_new_task_title'] ?></h2><button id="modal-close-btn" class="modal-close-btn"
                     aria-label="Cerrar">&times;</button>
             </div>
-            <p class="modal-subtitle">Añade una nueva tarea al proyecto</p>
+            <p class="modal-subtitle"><?= $i18n_messages['add_new_task'] ?></p>
             <form id="create-task-form" method="POST" action="index.php?controller=task&amp;action=add">
                 <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
-                <div class="form-group"><label for="task-name">Nombre de la Tarea</label><input type="text"
-                        id="task-name" name="task-name" placeholder="Ej: Diseñar interfaz de usuario" required></div>
-                <div class="form-group"><label for="task-user">Usuario Asignado</label>
+                <div class="form-group"><label for="task-name"><?= $i18n_messages['task_name'] ?></label><input type="text"
+                        id="task-name" name="task-name" placeholder="<?= $i18n_messages['task_placeholder'] ?>" required></div>
+                <div class="form-group"><label for="task-user"><?= $i18n_messages['task_user'] ?></label>
                     <select id="task-user" name="task-user">
                         <?php foreach ($members as $m): ?>
                             <option name="task-user" value="<?= htmlspecialchars($m['alias']) ?>">
@@ -271,8 +306,8 @@ $projId = $project['id'] ?? '';
                     </select>
                 </div>
                 <div class="modal-actions"><button type="button" id="modal-cancel-btn"
-                        class="modal-btn btn-secondary">Cancelar</button><button type="submit"
-                        class="modal-btn btn-primary">Crear Tarea</button></div>
+                        class="modal-btn btn-secondary"><?= $i18n_messages['cancel'] ?></button><button type="submit"
+                        class="modal-btn btn-primary"><?= $i18n_messages['new_task'] ?></button></div>
             </form>
         </div>
     </div>
@@ -281,14 +316,14 @@ $projId = $project['id'] ?? '';
     <div id="add-user-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>Añadir Usuario al Proyecto</h2><button id="user-modal-close-btn" class="modal-close-btn"
+                <h2><?= $i18n_messages['add_user_project'] ?></h2><button id="user-modal-close-btn" class="modal-close-btn"
                     aria-label="Cerrar">&times;</button>
             </div>
-            <p class="modal-subtitle">Introduce el email del usuario que quieres añadir</p>
+            <p class="modal-subtitle"><?= $i18n_messages['introduce_user_email'] ?></p>
             <form id="add-user-form" method="POST" action="index.php?controller=membership&action=add">
                 <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
-                <div class="form-group"><label for="user-email">Email del usuario</label><input type="email"
-                        id="user-email" name="email" placeholder="usuario@email.com" required></div>
+                <div class="form-group"><label for="user-email"><?= $i18n_messages['user_email'] ?></label><input type="email"
+                        id="user-email" name="email" placeholder="<?= $i18n_messages['user_email_placeholder'] ?>" required></div>
 
                 <!-- Mostrar error de correo no existente-->
                 <?php if (isset($errors["email"])): ?>
@@ -296,9 +331,8 @@ $projId = $project['id'] ?? '';
                 <?php endif; ?>
 
                 <div class="modal-actions"><button type="button" id="user-modal-cancel-btn"
-                        class="modal-btn btn-secondary">Cancelar</button><button type="submit"
-                        class="modal-btn btn-primary"><span class="material-symbols-outlined">person_add</span> Añadir
-                        Usuario</button></div>
+                        class="modal-btn btn-secondary"><?= $i18n_messages['cancel'] ?></button><button type="submit"
+                        class="modal-btn btn-primary"><span class="material-symbols-outlined">person_add</span> <?= $i18n_messages['add_user_btn'] ?></button></div>
             </form>
         </div>
     </div>
@@ -307,16 +341,15 @@ $projId = $project['id'] ?? '';
     <div id="delete-project-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>¿Eliminar proyecto?</h2><button id="delete-modal-close-btn" class="modal-close-btn"
+                <h2><?= $i18n_messages['delete_project'] ?></h2><button id="delete-modal-close-btn" class="modal-close-btn"
                     aria-label="Cerrar">&times;</button>
             </div>
-            <p class="modal-subtitle">Esta acción no se puede deshacer. El proyecto y todas sus tareas serán eliminados
-                permanentemente.</p>
+            <p class="modal-subtitle"><?= $i18n_messages['delete_project_warning'] ?></p>
             <form method="POST" action="index.php?controller=project&action=remove">
                 <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
                 <div class="modal-actions" style="margin-top: 24px;"><button type="button" id="delete-modal-cancel-btn"
-                        class="modal-btn btn-secondary">Cancelar</button><button type="submit" name="delete_project"
-                        id="confirm-delete-btn" class="modal-btn delete-confirm-btn">Eliminar Proyecto</button></div>
+                        class="modal-btn btn-secondary"><?= $i18n_messages['cancel'] ?></button><button type="submit" name="delete_project"
+                        id="confirm-delete-btn" class="modal-btn delete-confirm-btn"><?= $i18n_messages['delete_project'] ?></button></div>
             </form>
         </div>
     </div>
@@ -325,10 +358,10 @@ $projId = $project['id'] ?? '';
     <div id="delete-task-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>¿Eliminar tarea?</h2>
+                <h2><?= $i18n_messages['delete_task'] ?></h2>
                 <button id="delete-task-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
             </div>
-            <p class="modal-subtitle">Esta acción no se puede deshacer. La tarea será eliminada permanentemente.</p>
+            <p class="modal-subtitle"><?= $i18n_messages['delete_task_warning'] ?></p>
 
             <form id="delete-task-form">
 
@@ -338,14 +371,48 @@ $projId = $project['id'] ?? '';
 
                 <div class="modal-actions" style="margin-top: 24px;">
                     <button type="button" id="delete-task-modal-cancel-btn"
-                        class="modal-btn btn-secondary">Cancelar</button>
-                    <button type="button" id="confirm-task-delete-btn" class="modal-btn delete-confirm-btn">Eliminar
-                        Tarea</button>
+                        class="modal-btn btn-secondary"><?= $i18n_messages['cancel'] ?></button>
+                    <button type="button" id="confirm-task-delete-btn" class="modal-btn delete-confirm-btn"><?= $i18n_messages['delete_task'] ?></button>
                 </div>
             </form>
         </div>
     </div>
     <script src="js/task.js"></script>
+    <script>
+        function changeLanguage(lang) {
+            window.location.href = 'index.php?controller=language&action=change&lang=' + lang;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const langSelectors = document.querySelectorAll('.language-selector');
+            
+            langSelectors.forEach(langSelector => {
+                const langBtnToggle = langSelector.querySelector('.lang-btn-toggle');
+                const langOptions = langSelector.querySelectorAll('.lang-option');
+
+                if (langBtnToggle) {
+                    langBtnToggle.addEventListener('click', () => {
+                        langSelector.classList.toggle('active');
+                    });
+                }
+
+                langOptions.forEach(option => {
+                    option.addEventListener('click', () => {
+                        const lang = option.getAttribute('data-lang');
+                        changeLanguage(lang);
+                    });
+                });
+            });
+
+            document.addEventListener('click', (e) => {
+                langSelectors.forEach(langSelector => {
+                    if (!langSelector.contains(e.target)) {
+                        langSelector.classList.remove('active');
+                    }
+                });
+            });
+        });
+    </script>
 </body>
 
 </html>

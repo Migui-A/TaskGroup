@@ -11,9 +11,16 @@
  */
 
 require_once(__DIR__ . "/../../core/ViewManager.php");
-require_once __DIR__ . '/../messages/messages_es.php';
+require_once(__DIR__ . "/../../core/I18n.php");
 
 $view = ViewManager::getInstance();
+$i18n = I18n::getInstance();
+$i18n_messages = $i18n->getAllMessages();
+
+if (session_status() == PHP_SESSION_NONE) {
+    session_start();
+}
+$currentLanguage = $_SESSION['__currentlang__'] ?? 'es';
 
 // Obtenemos: lista de proyectos del usuario y sus datos
 $user = $view->getVariable("user", []);
@@ -61,6 +68,41 @@ $userEmail = $user['email'] ?? '';
                     <span class="app-name-main">TaskGroup</span>
                     <span class="app-subtitle"><?= htmlspecialchars($i18n_messages['my_projects'] ?? 'Mis Proyectos') ?></span>
                 </div>
+            </div>
+        </div>
+
+        <!-- Selector de idioma (a la izquierda) -->
+        <div class="language-selector">
+            <button class="lang-btn-toggle" aria-label="<?= $i18n_messages['language'] ?>">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    <path d="M2 12h20"></path>
+                </svg>
+                <span id="lang-btn-text">
+                    <?php 
+                        $langText = ['es' => $i18n_messages['spanish'], 'en' => $i18n_messages['english'], 'gl' => $i18n_messages['galician']];
+                        echo $langText[$currentLanguage] ?? $i18n_messages['spanish'];
+                    ?>
+                </span>
+            </button>
+            <div class="lang-dropdown">
+                <div class="lang-label"><?= $i18n_messages['language'] ?? 'LANGUAGE' ?></div>
+                <button type="button" class="lang-option" data-lang="es" <?= $currentLanguage === 'es' ? 'data-active="true"' : '' ?>>
+                    <span class="lang-name"><?= $i18n_messages['spanish'] ?></span>
+                    <span class="lang-native">Español</span>
+                    <?= $currentLanguage === 'es' ? '<svg class="lang-checkmark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : '' ?>
+                </button>
+                <button type="button" class="lang-option" data-lang="en" <?= $currentLanguage === 'en' ? 'data-active="true"' : '' ?>>
+                    <span class="lang-name"><?= $i18n_messages['english'] ?></span>
+                    <span class="lang-native">English</span>
+                    <?= $currentLanguage === 'en' ? '<svg class="lang-checkmark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : '' ?>
+                </button>
+                <button type="button" class="lang-option" data-lang="gl" <?= $currentLanguage === 'gl' ? 'data-active="true"' : '' ?>>
+                    <span class="lang-name"><?= $i18n_messages['galician'] ?></span>
+                    <span class="lang-native">Galego</span>
+                    <?= $currentLanguage === 'gl' ? '<svg class="lang-checkmark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : '' ?>
+                </button>
             </div>
         </div>
 
@@ -159,40 +201,40 @@ $userEmail = $user['email'] ?? '';
     </main>
 
     <!-- CREACIÓN DE PROYECTO -->
-    <div id="modal-overlay" class="modal-overlay hidden">
+    <div id="modal-overlay" class="modal-overlay">
         <div class="modal-content">
             <button id="close-modal-btn" class="close-button">&times;</button>
 
-            <h2>Crear Nuevo Proyecto</h2>
-            <p>Crea un proyecto para colaborar con tu equipo</p>
+            <h2><?= $i18n_messages['new_project'] ?></h2>
+            <p><?= $i18n_messages['manage_projects_with_team'] ?></p>
 
             <form action="index.php?controller=project&amp;action=add" method="POST">
-                <label for="project-name">Nombre del Proyecto</label>
-                <input type="text" id="project-name" name="project_name" placeholder="Ej: Proyecto de TSW" required>
+                <label for="project-name"><?= $i18n_messages['enter_project_name'] ?></label>
+                <input type="text" id="project-name" name="project_name" placeholder="<?= $i18n_messages['project_placeholder'] ?>" required>
 
                 <!-- Error con el nombre del proyecto -->
                 <?php if (isset($errors["name"])): ?>
                     <p class="error"><?= $errors["name"] ?></p>
                 <?php endif; ?>
 
-                <label for="project-description">Descripción</label>
-                <textarea id="project-description" name="project_description" placeholder="Describe el objetivo del proyecto..." rows="10"></textarea>
+                <label for="project-description"><?= $i18n_messages['enter_project_description'] ?></label>
+                <textarea id="project-description" name="project_description" placeholder="<?= $i18n_messages['description_placeholder'] ?>" rows="10"></textarea>
 
                 <div class="modal-actions">
-                    <button type="button" id="cancel-btn" class="btn btn-secondary">Cancelar</button>
-                    <button type="submit" class="btn btn-primary">Crear Proyecto</button>
+                    <button type="button" id="cancel-btn" class="btn btn-secondary"><?= $i18n_messages['cancel'] ?></button>
+                    <button type="submit" class="btn btn-primary"><?= $i18n_messages['new_project'] ?></button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- ACTUALIAR PERFIL -->
-    <div id="profile-modal" class="modal-overlay hidden profile-modal-overlay">
+    <div id="profile-modal" class="modal-overlay profile-modal-overlay">
         <div class="modal-content profile-content">
             <button id="close-profile-modal-btn" class="close-button" aria-label="Cerrar">&times;</button>
 
-            <h2 class="profile-title">Mi Perfil</h2>
-            <p class="profile-subtitle">Gestiona tu información personal y preferencias</p>
+            <h2 class="profile-title"><?= $i18n_messages['profile'] ?></h2>
+            <p class="profile-subtitle"><?= $i18n_messages['manage_personal_info'] ?></p>
 
             <!-- Targeta con información actual -->
             <div class="user-info-card">
@@ -211,7 +253,7 @@ $userEmail = $user['email'] ?? '';
                         <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
                         <circle cx="12" cy="7" r="4"></circle>
                     </svg>
-                    Alias (sin espacios)</label>
+                    <?= $i18n_messages['alias_no_spaces'] ?></label>
                 <div class="input-group">
                     <input type="text" id="alias-input" name="username" value="<?= htmlspecialchars($userName) ?>" required class="profile-input has-icon">
                 </div>
@@ -221,12 +263,14 @@ $userEmail = $user['email'] ?? '';
                     <p class="errorRegister"><?= $errors["username"] ?></p>
                 <?php endif; ?>
 
-                <label for="email-input" class="form-label">Email</label>
-                <div class="input-group">
+                <label for="email-input" class="form-label">
                     <svg class="input-icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
                         <polyline points="22,6 12,13 2,6"></polyline>
                     </svg>
+                    Email
+                </label>
+                <div class="input-group">
                     <input type="email" id="email-input" name="email" value="<?= htmlspecialchars($userEmail) ?>" required class="profile-input has-icon">
                 </div>
 
@@ -235,14 +279,16 @@ $userEmail = $user['email'] ?? '';
                     <p class="errorRegister"><?= $errors["email"] ?></p>
                 <?php endif; ?>
 
-                <h3 class="password-change-title">Cambiar Contraseña (opcional)</h3>
+                <h3 class="password-change-title"><?= $i18n_messages['change_password_optional'] ?></h3>
 
-                <label for="current-password" class="form-label">Contraseña Actual</label>
-                <div class="input-group">
+                <label for="current-password" class="form-label">
                     <svg class="input-icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                         <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                     </svg>
+                    <?= $i18n_messages['current_password'] ?>
+                </label>
+                <div class="input-group">
                     <input type="password" id="current-password" name="current_password" placeholder="Tu contraseña actual" class="profile-input has-icon">
                 </div>
 
@@ -253,25 +299,30 @@ $userEmail = $user['email'] ?? '';
                      <p class="errorRegister"><?= $view->getVariable("new_password_ver_failed") ?></p>
                 <?php endif; ?>
 
-                <label for="new-password" class="form-label">Nueva Contraseña</label>
-                <input type="password" id="new-password" name="new_password" placeholder="Mínimo 6 caracteres" class="profile-input">
+                <label for="new-password" class="form-label"><?= $i18n_messages['new_password'] ?></label>
+                <input type="password" id="new-password" name="new_password" placeholder="<?= $i18n_messages['min_6_characters'] ?>" class="profile-input">
 
                 <!-- Mostrador de error de validación de contraseña -->
                 <?php if (isset($errors["current_password_incorrect"])): ?>
                     <p class="errorRegister"><?= $errors["current_password_incorrect"] ?></p>
                 <?php endif; ?>
 
-                <label for="confirm-password" class="form-label">Confirmar Nueva Contraseña</label>
-                <input type="password" id="confirm-password" name="confirm_password" placeholder="Repite la nueva contraseña" class="profile-input">
+                <label for="confirm-password" class="form-label"><?= $i18n_messages['confirm_password'] ?></label>
+                <input type="password" id="confirm-password" name="confirm_password" placeholder="<?= $i18n_messages['repeat_new_password'] ?>" class="profile-input">
 
-                <div class="modal-actions" style="justify-content: flex-start; margin-top: 30px;">
-                    <button type="button" id="cancel-profile-btn" class="btn btn-secondary">Cancelar</button>
-                    <button type="submit" name="button_change_User" class="btn btn-primary">Guardar Cambios</button>
+                <div class="modal-actions">
+                    <button type="button" id="cancel-profile-btn" class="btn btn-secondary"><?= $i18n_messages['cancel'] ?></button>
+                    <button type="submit" name="button_change_User" class="btn btn-primary"><?= $i18n_messages['save_changes'] ?></button>
                 </div>
             </form>
         </div>
     </div>
 
     <script src="js/dashboard.js"></script>
+    <script>
+        function changeLanguage(lang) {
+            window.location.href = 'index.php?controller=language&action=change&lang=' + lang;
+        }
+    </script>
 </body>
 </html>

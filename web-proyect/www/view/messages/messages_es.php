@@ -68,5 +68,31 @@ $i18n_messages = array(
     // Mensajes de confirmación / advertencia
     'delete_project_warning' => 'Esta acción no se puede deshacer. El proyecto y todas sus tareas serán eliminados permanentemente.',
     'delete_task_warning' => 'Esta acción no se puede deshacer. La tarea será eliminada permanentemente.',
+    
+    // Selector de idioma
+    'language' => 'Idioma',
+    'spanish' => 'Español',
+    'english' => 'English',
+    'galician' => 'Galego',
+    'tasks' => 'tareas',
+    
+    // Perfil adicionales
+    'manage_personal_info' => 'Gestiona tu información personal y preferencias',
+    'alias_no_spaces' => 'Alias (sin espacios)',
+    'change_password_optional' => 'Cambiar Contraseña (opcional)',
+    'min_6_characters' => 'Mínimo 6 caracteres',
+    'repeat_new_password' => 'Repite la nueva contraseña',
+    
+    // Modales de tareas
+    'edit_task_title' => 'Editar Tarea',
+    'modify_task_fields' => 'Modifica los campos de la tarea',
+    'create_new_task_title' => 'Crear Nueva Tarea',
+    'add_new_task' => 'Añade una nueva tarea al proyecto',
+    'add_user_project' => 'Añadir Usuario al Proyecto',
+    'introduce_user_email' => 'Introduce el email del usuario que quieres añadir',
+    'user_email' => 'Email del usuario',
+    'add_user_btn' => 'Añadir Usuario',
+    'pending_status' => 'Pendiente',
+    'resolved_status' => 'Resuelta',
 );
 ?>

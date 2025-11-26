@@ -2,83 +2,150 @@
 // CONTROL DE MODALES Y EVENTOS
 // ====================================================================
 
-// --- Modal de "Nuevo Proyecto" (ID: modal-overlay) ---
+function changeLanguage(lang) {
+    window.location.href = 'index.php?controller=language&action=change&lang=' + lang;
+}
 
-// Botones que abren el modal de "Nuevo Proyecto" (puede haber varios CTA)
-const openModalBtns = document.querySelectorAll('.open-new-project');
+document.addEventListener('DOMContentLoaded', () => {
+    // --- Language Selector ---
+    const langSelector = document.querySelector('.language-selector');
+    const langBtnToggle = document.querySelector('.language-selector .lang-btn-toggle');
+    const langOptions = document.querySelectorAll('.language-selector .lang-option');
 
-// CORRECTO: Usamos el ID 'modal-overlay' que acabas de proporcionar
-const modalOverlay = document.getElementById('modal-overlay');
-
-// CORRECTO: Usamos los IDs que están DENTRO del modal
-const closeModalBtn = document.getElementById('close-modal-btn'); 
-const cancelBtn = document.getElementById('cancel-btn');
-
-
-function openModal() {
-    // Si el modal está definido, lo activamos
-    if (modalOverlay) {
-        modalOverlay.classList.remove('hidden'); // Necesario si le pones 'hidden' por defecto
-        modalOverlay.classList.add('active');
+    if (langBtnToggle) {
+        langBtnToggle.addEventListener('click', () => {
+            langSelector.classList.toggle('active');
+        });
     }
-}
 
-function closeModal() {
-    if (modalOverlay) {
-        modalOverlay.classList.remove('active');
-        modalOverlay.classList.add('hidden'); // Ocultar el modal al cerrar
-    }
-}
-
-// Añadiendo verificación robusta: adjunta evento a todos los CTA
-if (openModalBtns && openModalBtns.length) {
-    openModalBtns.forEach(btn => btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        openModal();
-    }));
-}
-if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
-if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
-
-// Cerrar al hacer clic fuera del modal (en el overlay)
-if (modalOverlay) {
-    modalOverlay.addEventListener('click', (event) => {
-        // Asegura que solo cierra si el clic es en el propio fondo (overlay)
-        if (event.target === modalOverlay) closeModal();
+    langOptions.forEach(option => {
+        option.addEventListener('click', () => {
+            const lang = option.getAttribute('data-lang');
+            changeLanguage(lang);
+        });
     });
-}
+
+    document.addEventListener('click', (e) => {
+        if (langSelector && !langSelector.contains(e.target)) {
+            langSelector.classList.remove('active');
+        }
+    });
+
+    // --- Modal de "Nuevo Proyecto" (ID: modal-overlay) ---
+
+    // Botones que abren el modal de "Nuevo Proyecto" (puede haber varios CTA)
+    const openModalBtns = document.querySelectorAll('.open-new-project');
+
+    // CORRECTO: Usamos el ID 'modal-overlay' que acabas de proporcionar
+    const modalOverlay = document.getElementById('modal-overlay');
+
+    // CORRECTO: Usamos los IDs que están DENTRO del modal
+    const closeModalBtn = document.getElementById('close-modal-btn'); 
+    const cancelBtn = document.getElementById('cancel-btn');
 
 
-// --- Modal de "Perfil" (ID: profile-modal) ---
-
-// CORRECTO: Usamos el ID 'profile-modal' que acabas de proporcionar
-const profileModal = document.getElementById('profile-modal'); 
-
-// CORRECTO: Usamos el selector de la cabecera (header)
-const openProfileModalBtn = document.querySelector('.js-open-profile-modal');
-
-// CORRECTO: Usamos el ID del botón de cierre DENTRO del modal
-const closeProfileModalBtn = document.getElementById('close-profile-modal-btn');
-
-
-const openProfileModal = () => {
-    if (profileModal) {
-        profileModal.classList.remove('hidden');
-        profileModal.classList.add('active');
+    function openModal() {
+        // Si el modal está definido, lo activamos
+        if (modalOverlay) {
+            modalOverlay.classList.add('active');
+        }
     }
-};
 
-const closeProfileModal = () => {
-    if (profileModal) {
-        profileModal.classList.add('hidden');
-        profileModal.classList.remove('active');
+    function closeModal() {
+        if (modalOverlay) {
+            modalOverlay.classList.remove('active');
+        }
     }
-};
 
-// ✅ Verificaciones robustas
-if (openProfileModalBtn) openProfileModalBtn.addEventListener('click', openProfileModal);
-if (closeProfileModalBtn) closeProfileModalBtn.addEventListener('click', closeProfileModal);
+    // Añadiendo verificación robusta: adjunta evento a todos los CTA
+    if (openModalBtns && openModalBtns.length) {
+        openModalBtns.forEach(btn => btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            openModal();
+        }));
+    }
+    if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+    if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+
+    // Cerrar al hacer clic fuera del modal (en el overlay)
+    if (modalOverlay) {
+        modalOverlay.addEventListener('click', (event) => {
+            // Asegura que solo cierra si el clic es en el propio fondo (overlay)
+            if (event.target === modalOverlay) closeModal();
+        });
+    }
 
 
+    // --- Modal de "Perfil" (ID: profile-modal) ---
+
+    // CORRECTO: Usamos el ID 'profile-modal' que acabas de proporcionar
+    const profileModal = document.getElementById('profile-modal'); 
+
+    // CORRECTO: Usamos el selector de la cabecera (header)
+    const openProfileModalBtn = document.querySelector('.js-open-profile-modal');
+
+    // CORRECTO: Usamos el ID del botón de cierre DENTRO del modal
+    const closeProfileModalBtn = document.getElementById('close-profile-modal-btn');
+
+    // Botón de cancelar en el modal de perfil
+    const cancelProfileBtn = document.getElementById('cancel-profile-btn');
 
 
+    const openProfileModal = () => {
+        if (profileModal) {
+            profileModal.classList.add('active');
+        }
+    };
+
+    const closeProfileModal = () => {
+        if (profileModal) {
+            profileModal.classList.remove('active');
+        }
+    };
+
+    // ✅ Verificaciones robustas
+    if (openProfileModalBtn) openProfileModalBtn.addEventListener('click', openProfileModal);
+    if (closeProfileModalBtn) closeProfileModalBtn.addEventListener('click', closeProfileModal);
+    
+    // Botón cancelar
+    if (cancelProfileBtn) {
+        cancelProfileBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            closeProfileModal();
+        });
+    }
+    
+    // Prevenir que el formulario se envíe cuando se hace clic en el botón cancelar
+    const profileForm = document.getElementById('profile-form');
+    if (profileForm) {
+        profileForm.addEventListener('submit', function(e) {
+            // Solo enviar si el botón pulsado es el submit, no el cancelar
+            if (e.submitter && e.submitter.id === 'cancel-profile-btn') {
+                e.preventDefault();
+            }
+        });
+    }
+
+    // Cerrar modal de perfil al hacer clic en el overlay
+    if (profileModal) {
+        profileModal.addEventListener('click', (event) => {
+            // Solo cierra si el clic es directamente en el overlay (no en elementos hijos)
+            if (event.target === profileModal) {
+                closeProfileModal();
+            }
+        });
+    }
+
+    // --- Project Card Navigation ---
+    const projectCards = document.querySelectorAll('.project-card');
+    projectCards.forEach(card => {
+        card.addEventListener('click', (e) => {
+            const projectLink = card.querySelector('.project-title-link');
+            if (projectLink && e.target !== projectLink && !e.target.closest('a')) {
+                window.location.href = projectLink.href;
+            }
+        });
+        card.style.cursor = 'pointer';
+    });
+});

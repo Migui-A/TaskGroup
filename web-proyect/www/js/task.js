@@ -136,6 +136,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (openModalBtn) openModalBtn.addEventListener('click', openModal);
     if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
     if (cancelModalBtn) cancelModalBtn.addEventListener('click', closeModal);
+    
+    // Cerrar modal al hacer clic en el overlay
+    if (createTaskModal) {
+        createTaskModal.addEventListener('click', (event) => {
+            if (event.target === createTaskModal) closeModal();
+        });
+    }
 
     // --- Modal: AÑADIR USUARIO ---
     const addUserModal = document.getElementById('add-user-modal');
@@ -149,6 +156,13 @@ document.addEventListener('DOMContentLoaded', () => {
     openUserModalBtns.forEach(btn => btn.addEventListener('click', openUserModal));
     if (closeUserModalBtn) closeUserModalBtn.addEventListener('click', closeUserModal);
     if (cancelUserModalBtn) cancelUserModalBtn.addEventListener('click', closeUserModal);
+    
+    // Cerrar modal al hacer clic en el overlay
+    if (addUserModal) {
+        addUserModal.addEventListener('click', (event) => {
+            if (event.target === addUserModal) closeUserModal();
+        });
+    }
 
 
     // --- Modal: EDITAR TAREA ---
@@ -190,6 +204,13 @@ document.addEventListener('DOMContentLoaded', () => {
     openEditModalBtns.forEach(btn => btn.addEventListener('click', openEditModal));
     if (closeEditModalBtn) closeEditModalBtn.addEventListener('click', closeEditModal);
     if (cancelEditModalBtn) cancelEditModalBtn.addEventListener('click', closeEditModal);
+    
+    // Cerrar modal al hacer clic en el overlay
+    if (editTaskModal) {
+        editTaskModal.addEventListener('click', (event) => {
+            if (event.target === editTaskModal) closeEditModal();
+        });
+    }
 
 
     // --- Modal: ELIMINAR PROYECTO ---
@@ -205,6 +226,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (openDeleteModalBtn) openDeleteModalBtn.addEventListener('click', openDeleteModal);
     if (closeDeleteModalBtn) closeDeleteModalBtn.addEventListener('click', closeDeleteModal);
     if (cancelDeleteModalBtn) cancelDeleteModalBtn.addEventListener('click', closeDeleteModal);
+    
+    // Cerrar modal al hacer clic en el overlay
+    if (deleteProjectModal) {
+        deleteProjectModal.addEventListener('click', (event) => {
+            if (event.target === deleteProjectModal) closeDeleteModal();
+        });
+    }
 
 
     // --- Modal: ELIMINAR TAREA ---
@@ -272,6 +300,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // Confirma la eliminación
     if (confirmTaskDeleteBtn) {
         confirmTaskDeleteBtn.addEventListener('click', sendDeleteRequest);
+    }
+    
+    // Cerrar modal al hacer clic en el overlay
+    if (deleteTaskModal) {
+        deleteTaskModal.addEventListener('click', (event) => {
+            if (event.target === deleteTaskModal) closeDeleteTaskModal();
+        });
     }
 
 });

@@ -9,8 +9,90 @@
  * Authors: Miguel Ángel Seara Losada & David Simón Novóa
  */
 
-$i18n_messages = array
-(
+$i18n_messages = array(
+    // Index / Login
+    'welcome' => 'Welcome',
+    'login_or_register' => 'Log in or create an account to get started',
+    'login' => 'Log In',
+    'register' => 'Sign Up',
+    'alias' => 'Username',
+    'password' => 'Password',
+    'email' => 'Email',
+    'collaborative_task_management' => 'Collaborative task management for teams',
 
+    // Dashboard
+    'my_projects' => 'My Projects',
+    'your_projects' => 'Your Projects',
+    'manage_projects_with_team' => 'Manage and collaborate on projects with your team',
+    'new_project' => 'New Project',
+    'progress' => 'Progress',
+    'members' => 'members',
+    'created' => 'Created',
+    
+    // Task / Project Detail
+    'project_detail' => 'Project Detail',
+    'project_summary' => 'Project Summary',
+    'total_tasks' => 'Total Tasks',
+    'pending' => 'Pending',
+    'resolved' => 'Resolved',
+    'add_user' => 'Add User',
+    'new_task' => 'New Task',
+    'delete_project' => 'Delete Project',
+    'delete_task' => 'Delete Task',
+    'edit_task' => 'Edit Task',
+    'project_statistics' => 'Member Statistics',
+    'member_since' => 'Member since',
+    
+    // Profile
+    'profile' => 'My Profile',
+    'save_changes' => 'Save Changes',
+    'cancel' => 'Cancel',
+    'current_password' => 'Current Password',
+    'new_password' => 'New Password',
+    'confirm_password' => 'Confirm New Password',
+    'change_password_optional' => 'Change Password (optional)',
+
+    // Forms / Validations
+    'enter_project_name' => 'Project Name',
+    'enter_project_description' => 'Description',
+    'project_placeholder' => 'E.g.: TSW Project',
+    'description_placeholder' => 'Describe the project objective...',
+    'task_name' => 'Task Name',
+    'task_user' => 'Assigned User',
+    'task_status' => 'Status',
+    'task_pending' => 'Pending',
+    'task_resolved' => 'Resolved',
+    'task_placeholder' => 'E.g.: Design user interface',
+    'user_email_placeholder' => 'user@email.com',
+    
+    // Confirmation / Warning messages
+    'delete_project_warning' => 'This action cannot be undone. The project and all its tasks will be permanently deleted.',
+    'delete_task_warning' => 'This action cannot be undone. The task will be permanently deleted.',
+    
+    // Language selector
+    'language' => 'Language',
+    'spanish' => 'Español',
+    'english' => 'English',
+    'galician' => 'Galego',
+    'tasks' => 'tasks',
+    
+    // Profile additional
+    'manage_personal_info' => 'Manage your personal information and preferences',
+    'alias_no_spaces' => 'Alias (no spaces)',
+    'change_password_optional' => 'Change Password (optional)',
+    'min_6_characters' => 'Minimum 6 characters',
+    'repeat_new_password' => 'Repeat new password',
+    
+    // Task modals
+    'edit_task_title' => 'Edit Task',
+    'modify_task_fields' => 'Modify task fields',
+    'create_new_task_title' => 'Create New Task',
+    'add_new_task' => 'Add a new task to the project',
+    'add_user_project' => 'Add User to Project',
+    'introduce_user_email' => 'Enter the email of the user you want to add',
+    'user_email' => 'User email',
+    'add_user_btn' => 'Add User',
+    'pending_status' => 'Pending',
+    'resolved_status' => 'Resolved',
 )
 ?>
