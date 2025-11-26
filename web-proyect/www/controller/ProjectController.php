@@ -132,12 +132,26 @@ class ProjectController extends BaseController {
         $dbMembers = $this->membershipDAO->usersInProject($projectId);
         foreach ($dbMembers as $m) {
             $alias = $this->userDAO->getUsername($m);
-            $count = 0;
+            $completedCount = 0;
+            $totalUserTasks = 0;
+            
             foreach ($dbTasks as $t) {
-                if ($m == (int) $t['id_user'] && $t['state'] === 1) $count++;
+                if ($m == (int) $t['id_user']) {
+                    $totalUserTasks++;
+                    if ($t['state'] === 1) {
+                        $completedCount++;
+                    }
+                }
             }
-            $percent = $totalTasks>0 ? round(($count*100)/$totalTasks) : 0;
-            $members[] = ['id' => $m, 'alias' => $alias, 'percent' => $percent, 'tasks_completed' => $count];
+            
+            $memberPercent = $totalUserTasks > 0 ? round(($completedCount * 100) / $totalUserTasks) : 0;
+            $members[] = [
+                'id' => $m, 
+                'alias' => $alias, 
+                'percent' => $memberPercent, 
+                'tasks_completed' => $completedCount,
+                'total_tasks' => $totalUserTasks
+            ];
         }
         $this->view->setVariable('members', $members);
 

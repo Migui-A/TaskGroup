@@ -1,6 +1,6 @@
 <?php
 
-require_once(__DIR__ ."/../../core/DBConnection.php");
+require_once(__DIR__ . "/../../core/DBConnection.php");
 
 
 /**
@@ -20,7 +20,8 @@ require_once(__DIR__ ."/../../core/DBConnection.php");
  * Authors: Miguel Ángel Seara Losada & David Simón Novóa
  */
 
-class StatsDAO {
+class StatsDAO
+{
 
     /**
      * Instancia de la DB
@@ -31,7 +32,8 @@ class StatsDAO {
     /**
      * Constructor del User DAO
      */
-    public function __construct() {
+    public function __construct()
+    {
         $this->db = DBConnection::getInstance();
     }
 
@@ -40,10 +42,11 @@ class StatsDAO {
      * @param mixed $id_proyect Identificador asociado al proyecto
      * @return void
      */
-    public function create($id_proyect) {
+    public function create($id_proyect)
+    {
         $prepared_statement = $this->db->prepare("INSERT INTO stats (id_project, num_tasks_completed, num_tasks_pending)
         VALUES (?, 0, 0)");
-        $prepared_statement->execute(array( $id_proyect));
+        $prepared_statement->execute(array($id_proyect));
     }
 
     /**
@@ -51,31 +54,47 @@ class StatsDAO {
      * @param mixed $id_project Identificador del proyecto a buscar las estadisitcas
      * @return mixed Array asociado a la consulta con los pares 'clave':'valor' encontrados
      */
-    public function get($id_project) {
+    public function get($id_project)
+    {
         $prepared_statement = $this->db->prepare("SELECT * FROM stats WHERE id_project = ?");
-        $prepared_statement->execute(array( $id_project));
+        $prepared_statement->execute(array($id_project));
         return $prepared_statement->fetch(PDO::FETCH_ASSOC);
     }
 
+    // En StatsDAO.php
+
+    // --- FUNCIÓN A CORREGIR ---
     /**
      * Añade a las estadisticas una tarea pendiente
-     * @param mixed $id_project Identificador del proyecto asignado
-     * @return void
      */
-    public function updateAddTaskPending($id_project) {
-        $prepared_statement = $this->db->prepare("UPDATE stats SET num_tasks_pending = num_tasks_pending + 1 WHERE 
-        id_project = ?");
+    public function updateAddTaskPending($id_project)
+    {
+        // 💡 SOLUCIÓN: Consulta limpia en una sola línea lógica
+        $prepared_statement = $this->db->prepare("UPDATE stats SET num_tasks_pending = num_tasks_pending + 1 WHERE id_project = ?");
         $prepared_statement->execute(array($id_project));
     }
 
+    // --- FUNCIÓN A CORREGIR ---
     /**
      * Añade a las estadisticas una tarea completada
+     */
+    public function updateAddTaskComplete($id_project)
+    {
+        // 💡 SOLUCIÓN: Consulta limpia en una sola línea lógica
+        $prepared_statement = $this->db->prepare("UPDATE stats SET num_tasks_completed = num_tasks_completed + 1 WHERE id_project = ?");
+        $prepared_statement->execute(array($id_project));
+    }
+
+
+    /**
+     * Elimina a las estadisticas una tarea pendiente
      * @param mixed $id_project Identificador del proyecto asignado
      * @return void
      */
-    public function updateAddTaskComplete($id_project) {
-        $prepared_statement = $this->db->prepare("UPDATE stats SET num_tasks_completed = num_tasks_completed + 1 WHERE 
-        id_project = ?");
+    public function updateDeleteTaskPending($id_project)
+    {
+        $prepared_statement = $this->db->prepare("UPDATE stats SET num_tasks_pending = GREATEST(num_tasks_pending - 1, 0) 
+        WHERE id_project = ?");
         $prepared_statement->execute(array($id_project));
     }
 
@@ -84,18 +103,8 @@ class StatsDAO {
      * @param mixed $id_project Identificador del proyecto asignado
      * @return void
      */
-    public function updateDeleteTaskPending($id_project) {
-        $prepared_statement = $this->db->prepare("UPDATE stats SET num_tasks_pending = GREATEST(num_tasks_pending - 1, 0) 
-        WHERE id_project = ?");
-        $prepared_statement->execute(array( $id_project));
-    }
-
-    /**
-     * Elimina a las estadisticas una tarea pendiente
-     * @param mixed $id_project Identificador del proyecto asignado
-     * @return void
-     */
-    public function updateDeleteTaskComplete($id_project) {
+    public function updateDeleteTaskComplete($id_project)
+    {
         $prepared_statement = $this->db->prepare("UPDATE stats SET num_tasks_completed = GREATEST(num_tasks_completed - 1, 0) 
         WHERE id_project = ?");
         $prepared_statement->execute(array($id_project));
@@ -106,7 +115,8 @@ class StatsDAO {
      * @param mixed $id_project Identificador del proyecto asociado
      * @return void
      */
-    public function delete($id_project) {
+    public function delete($id_project)
+    {
         $prepared_statement = $this->db->prepare("DELETE FROM stats WHERE id_project = ?");
         $prepared_statement->execute(array($id_project));
     }

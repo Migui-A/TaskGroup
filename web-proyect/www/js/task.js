@@ -1,225 +1,277 @@
-// --- Modal: CREAR TAREA ---
-const createTaskModal = document.getElementById('create-task-modal');
-const closeModalBtn = document.getElementById('modal-close-btn');
-const cancelModalBtn = document.getElementById('modal-cancel-btn');
-const openModalBtn = document.querySelector('.js-open-create-task-modal');
+document.addEventListener('DOMContentLoaded', () => {
 
-const openModal = () => createTaskModal.classList.remove('hidden');
-const closeModal = () => createTaskModal.classList.add('hidden');
+    // --- Variables y Selectores Reutilizables ---
+    const pendingTaskList = document.getElementById('pending-tasks-list');
+    const resolvedTaskList = document.getElementById('resolved-tasks-list');
 
-if (openModalBtn) openModalBtn.addEventListener('click', openModal);
-if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
-if (cancelModalBtn) cancelModalBtn.addEventListener('click', closeModal);
+    // --- Lógica de Filtro de Tareas: Alternar entre Pendientes y Resueltas ---
 
-// --- Modal: AÑADIR USUARIO ---
-const addUserModal = document.getElementById('add-user-modal');
-const closeUserModalBtn = document.getElementById('user-modal-close-btn');
-const cancelUserModalBtn = document.getElementById('user-modal-cancel-btn');
-const openUserModalBtns = document.querySelectorAll('.js-open-add-user-modal');
+    // Elementos de los botones (TABS)
+    const btnFilterPending = document.getElementById('btn-filter-pending');
+    const btnFilterResolved = document.getElementById('btn-filter-resolved');
 
-const openUserModal = () => addUserModal.classList.remove('hidden');
-const closeUserModal = () => addUserModal.classList.add('hidden');
+    /**
+     * Función genérica para alternar entre dos pestañas/filtros y sus contenidos.
+     */
+    const switchFilter = (tabToActivate, tabToDeactivate, listToShow, listToHide) => {
+        // 1. Manejo de las clases 'active' en los botones
+        tabToDeactivate.classList.remove('active');
+        tabToActivate.classList.add('active');
 
-openUserModalBtns.forEach(btn => btn.addEventListener('click', openUserModal));
-closeUserModalBtn.addEventListener('click', closeUserModal);
-cancelUserModalBtn.addEventListener('click', closeUserModal);
+        // 2. Manejo de la clase 'hidden' en las listas
+        listToHide.classList.add('hidden');
+        listToShow.classList.remove('hidden');
+    };
 
-// modificar estado
-// task.js
 
-// ... (todo el código JavaScript que ya tengas para modales y demás) ...
+    // Asignación de Eventos del Filtro
+    if (btnFilterPending && btnFilterResolved && pendingTaskList && resolvedTaskList) {
 
-// --- Lógica para el Checkbox de Alternar Estado (toggleState) ---
+        // Al hacer click en PENDIENTES
+        btnFilterPending.addEventListener('click', () => {
+            switchFilter(btnFilterPending, btnFilterResolved, pendingTaskList, resolvedTaskList);
+        });
 
-document.querySelectorAll('.task-checkbox').forEach(checkbox => {
-    checkbox.addEventListener('change', function() {
-        // En tu estructura HTML, el ID de la tarea está en el contenedor padre (task-item)
-        // Buscamos el elemento padre con la clase 'task-item' y obtenemos su data-task-id
-        const taskItemElement = this.closest('.task-item');
-        
-        if (!taskItemElement) {
-            console.error("No se encontró el elemento padre .task-item.");
-            return;
-        }
+        // Al hacer click en RESUELTAS
+        btnFilterResolved.addEventListener('click', () => {
+            switchFilter(btnFilterResolved, btnFilterPending, resolvedTaskList, pendingTaskList);
+        });
+    }
 
-        const taskId = taskItemElement.getAttribute('data-task-id');
-        
-        if (!taskId) {
-            console.error("El ID de la tarea no está disponible.");
-            return;
-        }
+    // ----------------------------------------------------------------------------------
+    // --- LÓGICA DE CHECKBOX: MODIFICAR ESTADO DE LA TAREA (ASÍNCRONO) ---
+    // ----------------------------------------------------------------------------------
 
-        // 1. Crear un formulario dinámico para enviar la solicitud POST
-        const form = document.createElement('form');
-        form.method = 'POST';
-        // 2. Apuntar a la nueva acción del controlador
-        form.action = 'index.php?controller=task&action=toggleState';
-        
-        // 3. Crear el campo oculto con el ID de la tarea
-        const idInput = document.createElement('input');
-        idInput.type = 'hidden';
-        idInput.name = 'id_task';
-        idInput.value = taskId;
-        
-        // 4. Añadir input y enviar
-        form.appendChild(idInput);
-        document.body.appendChild(form); // Necesario para que .submit() funcione en algunos navegadores
-        
-        // Opcional: Deshabilitar el checkbox mientras se envía para evitar clics múltiples
-        this.disabled = true; 
-        
-        form.submit(); // Disparar la acción que llama al TaskController::toggleState()
+    document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', function () {
+            const taskItemElement = this.closest('.task-item');
+            const taskId = taskItemElement ? taskItemElement.getAttribute('data-task-id') : null;
+
+            if (!taskId) {
+                console.error("El ID de la tarea no está disponible en el elemento padre.");
+                return;
+            }
+
+            // Determina el nuevo estado: 1 (Resuelta) si está marcado, 0 (Pendiente) si está desmarcado
+            const newState = this.checked ? 1 : 0;
+
+            // Llamada a la función asíncrona para actualizar
+            updateTaskStatus(taskId, newState, this);
+        });
     });
+
+    /**
+     * Envía la solicitud de actualización al servidor (FETCH) y maneja el movimiento visual.
+     */
+    async function updateTaskStatus(taskId, newState, checkboxElement) {
+        const url = `index.php?controller=task&action=toggleState`;
+        const taskItem = checkboxElement.closest('.task-item');
+
+        // Deshabilita el checkbox mientras se procesa la solicitud
+        checkboxElement.disabled = true;
+
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                // Asegúrate de que PHP reciba 'id_task' y 'state'
+                body: `id_task=${taskId}&state=${newState}`,
+            });
+
+            if (!response.ok) {
+                throw new Error(`Error HTTP: ${response.status}`);
+            }
+
+            const result = await response.json();
+
+            if (result.success !== true) {
+                throw new Error(result.message || 'La actualización falló en el servidor.');
+            }
+
+            // ÉXITO: Hacemos el movimiento visual
+            if (newState === 1) { // Mover a Resueltas
+                taskItem.classList.add('resolved-item');
+                // Lo movemos a la lista de Resueltas
+                resolvedTaskList.prepend(taskItem);
+            } else { // Mover a Pendientes
+                taskItem.classList.remove('resolved-item');
+                // Lo movemos a la lista de Pendientes
+                pendingTaskList.prepend(taskItem);
+            }
+
+            // Recargar la página después de 500ms para actualizar estadísticas
+            setTimeout(() => {
+                location.reload();
+            }, 500);
+
+        } catch (error) {
+            console.error('Fallo al actualizar el estado de la tarea:', error.message);
+            alert('No se pudo actualizar el estado de la tarea. Inténtalo de nuevo.');
+
+            // FALLO: Revertir el estado del checkbox
+            checkboxElement.checked = !checkboxElement.checked;
+
+        } finally {
+            // Vuelve a habilitar el checkbox
+            checkboxElement.disabled = false;
+        }
+    }
+
+
+    // ----------------------------------------------------------------------------------
+    // --- LÓGICA DE MODALES ---
+    // ----------------------------------------------------------------------------------
+
+    // --- Modal: CREAR TAREA ---
+    const createTaskModal = document.getElementById('create-task-modal');
+    const closeModalBtn = document.getElementById('modal-close-btn');
+    const cancelModalBtn = document.getElementById('modal-cancel-btn');
+    const openModalBtn = document.querySelector('.js-open-create-task-modal');
+
+    const openModal = () => createTaskModal.classList.remove('hidden');
+    const closeModal = () => createTaskModal.classList.add('hidden');
+
+    if (openModalBtn) openModalBtn.addEventListener('click', openModal);
+    if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+    if (cancelModalBtn) cancelModalBtn.addEventListener('click', closeModal);
+
+    // --- Modal: AÑADIR USUARIO ---
+    const addUserModal = document.getElementById('add-user-modal');
+    const closeUserModalBtn = document.getElementById('user-modal-close-btn');
+    const cancelUserModalBtn = document.getElementById('user-modal-cancel-btn');
+    const openUserModalBtns = document.querySelectorAll('.js-open-add-user-modal');
+
+    const openUserModal = () => addUserModal.classList.remove('hidden');
+    const closeUserModal = () => addUserModal.classList.add('hidden');
+
+    openUserModalBtns.forEach(btn => btn.addEventListener('click', openUserModal));
+    if (closeUserModalBtn) closeUserModalBtn.addEventListener('click', closeUserModal);
+    if (cancelUserModalBtn) cancelUserModalBtn.addEventListener('click', closeUserModal);
+
+
+    // --- Modal: EDITAR TAREA ---
+    const editTaskModal = document.getElementById('edit-task-modal');
+    const openEditModalBtns = document.querySelectorAll('.js-open-edit-task-modal');
+    const closeEditModalBtn = document.getElementById('edit-modal-close-btn');
+    const cancelEditModalBtn = document.getElementById('edit-modal-cancel-btn');
+
+    const editTaskIdInput = document.getElementById('edit-task-id');
+    const editTaskNameInput = document.getElementById('edit-task-name');
+    // const editTaskUserInput = document.getElementById('edit-task-user'); // No se usa en el JS, solo en PHP
+    // const editTaskStatusInput = document.getElementById('edit-task-status'); // No se usa en el JS, solo en PHP
+
+    const closeEditModal = () => editTaskModal.classList.add('hidden');
+
+    const openEditModal = (e) => {
+        const taskItem = e.currentTarget.closest('.task-item');
+        const taskId = taskItem.getAttribute('data-task-id');
+        const taskTitle = taskItem.querySelector('.task-title').textContent;
+        const taskState = taskItem.classList.contains('resolved-item') ? "1" : "0";
+
+        if (editTaskIdInput) {
+            editTaskIdInput.value = taskId;
+        }
+        if (editTaskNameInput) {
+            editTaskNameInput.value = taskTitle;
+        }
+
+        // 🔹 Rellenar estado correctamente
+        const editTaskStatusInput = document.getElementById('edit-task-status');
+        if (editTaskStatusInput) {
+            editTaskStatusInput.value = taskState;
+        }
+
+        editTaskModal.classList.remove('hidden');
+    };
+
+
+    openEditModalBtns.forEach(btn => btn.addEventListener('click', openEditModal));
+    if (closeEditModalBtn) closeEditModalBtn.addEventListener('click', closeEditModal);
+    if (cancelEditModalBtn) cancelEditModalBtn.addEventListener('click', closeEditModal);
+
+
+    // --- Modal: ELIMINAR PROYECTO ---
+    const deleteProjectModal = document.getElementById('delete-project-modal');
+    const openDeleteModalBtn = document.querySelector('.js-open-delete-project-modal');
+    const closeDeleteModalBtn = document.getElementById('delete-modal-close-btn');
+    const cancelDeleteModalBtn = document.getElementById('delete-modal-cancel-btn');
+    // const confirmDeleteBtn = document.getElementById('confirm-delete-btn'); // No se usa aquí
+
+    const openDeleteModal = () => deleteProjectModal.classList.remove('hidden');
+    const closeDeleteModal = () => deleteProjectModal.classList.add('hidden');
+
+    if (openDeleteModalBtn) openDeleteModalBtn.addEventListener('click', openDeleteModal);
+    if (closeDeleteModalBtn) closeDeleteModalBtn.addEventListener('click', closeDeleteModal);
+    if (cancelDeleteModalBtn) cancelDeleteModalBtn.addEventListener('click', closeDeleteModal);
+
+
+    // --- Modal: ELIMINAR TAREA ---
+    const deleteTaskModal = document.getElementById('delete-task-modal');
+    const openDeleteTaskModalBtns = document.querySelectorAll('.js-open-delete-task-modal');
+    const deleteTaskCloseBtn = document.getElementById('delete-task-modal-close-btn');
+    const deleteTaskCancelBtn = document.getElementById('delete-task-modal-cancel-btn');
+
+    // Elementos necesarios para el envío del formulario
+    const deleteTaskForm = document.getElementById('delete-task-form');
+    const deleteTaskIDInput = document.getElementById('delete-task-id-input');
+    const confirmTaskDeleteBtn = document.getElementById('confirm-task-delete-btn');
+
+
+    // 1. Abre el modal e inyecta el ID de la tarea
+    const openDeleteTaskModal = (e) => {
+        const taskItem = e.currentTarget.closest('.task-item');
+        const taskId = taskItem.getAttribute('data-task-id');
+
+        if (deleteTaskIDInput && taskId) {
+            deleteTaskIDInput.value = taskId;
+            deleteTaskModal.classList.remove('hidden');
+        } else {
+            console.error("No se pudo obtener el ID de la tarea o el input no existe.");
+        }
+    };
+
+    // 2. Cierra el modal
+    const closeDeleteTaskModal = () => {
+        deleteTaskModal.classList.add('hidden');
+        if (deleteTaskIDInput) {
+            deleteTaskIDInput.value = '';
+        }
+    };
+
+    // 3. Envía el formulario al controlador (Acción de Confirmar)
+    const sendDeleteRequest = () => {
+        if (deleteTaskIDInput.value && deleteTaskForm) {
+            // Configuramos la acción del formulario y el método
+            deleteTaskForm.method = 'POST';
+            deleteTaskForm.action = 'index.php?controller=task&action=delete';
+
+            // Enviamos el formulario
+            deleteTaskForm.submit();
+        } else {
+            console.error("ID de tarea faltante o formulario no encontrado. No se puede eliminar.");
+            closeDeleteTaskModal();
+        }
+    };
+
+
+    // --- Asignación de Eventos del Modal de Borrado de Tarea ---
+
+    // Abre modal (para cada ícono de papelera)
+    openDeleteTaskModalBtns.forEach(btn => btn.addEventListener('click', openDeleteTaskModal));
+
+    // Cierra modal
+    if (deleteTaskCloseBtn) {
+        deleteTaskCloseBtn.addEventListener('click', closeDeleteTaskModal);
+    }
+    if (deleteTaskCancelBtn) {
+        deleteTaskCancelBtn.addEventListener('click', closeDeleteTaskModal);
+    }
+
+    // Confirma la eliminación
+    if (confirmTaskDeleteBtn) {
+        confirmTaskDeleteBtn.addEventListener('click', sendDeleteRequest);
+    }
+
 });
-
-
-
-// --- Modal: EDITAR TAREA ---
-const editTaskModal = document.getElementById('edit-task-modal');
-const openEditModalBtns = document.querySelectorAll('.js-open-edit-task-modal');
-const closeEditModalBtn = document.getElementById('edit-modal-close-btn');
-const cancelEditModalBtn = document.getElementById('edit-modal-cancel-btn');
-
-// Elemento oculto que debe recibir el ID
-const editTaskIdInput = document.getElementById('edit-task-id'); 
-// Campos a precargar (opcional, pero útil para la UX)
-const editTaskNameInput = document.getElementById('edit-task-name');
-const editTaskUserInput = document.getElementById('edit-task-user');
-const editTaskStatusInput = document.getElementById('edit-task-status');
-
-
-const closeEditModal = () => editTaskModal.classList.add('hidden');
-
-// Modificamos la función para que reciba el evento del click (e)
-const openEditModal = (e) => {
-    // 1. Obtener el elemento contenedor de la tarea (task-item)
-    // El icono de edición está dentro de task-actions, que a su vez está dentro de task-item
-    const taskItem = e.currentTarget.closest('.task-item');
-    
-    // 2. Obtener el ID de la tarea desde el atributo data-task-id
-    const taskId = taskItem.getAttribute('data-task-id');
-    
-    // 3. Obtener los datos actuales de la tarea para precargar el modal (mejora UX)
-    const taskTitle = taskItem.querySelector('.task-title').textContent;
-    
-    // Nota: Para precargar usuario y estado, necesitarías tener esos datos disponibles 
-    // en atributos data-user y data-state en el elemento .task-item, 
-    // o hacer una petición AJAX al servidor para obtenerlos.
-    
-    // 4. INYECTAR el ID en el campo oculto del formulario
-    if (editTaskIdInput) {
-        editTaskIdInput.value = taskId;
-    }
-
-    // 5. Precargar el nombre (si se necesita)
-    if (editTaskNameInput) {
-        editTaskNameInput.value = taskTitle;
-    }
-    
-    // 6. Mostrar el modal
-    editTaskModal.classList.remove('hidden');
-};
-
-// Asignamos la nueva función 'openEditModal' a los botones
-openEditModalBtns.forEach(btn => btn.addEventListener('click', openEditModal));
-closeEditModalBtn.addEventListener('click', closeEditModal);
-cancelEditModalBtn.addEventListener('click', closeEditModal);
-
-
-
-// --- Modal: ELIMINAR PROYECTO ---
-const deleteProjectModal = document.getElementById('delete-project-modal');
-const openDeleteModalBtn = document.querySelector('.js-open-delete-project-modal');
-const closeDeleteModalBtn = document.getElementById('delete-modal-close-btn');
-const cancelDeleteModalBtn = document.getElementById('delete-modal-cancel-btn');
-const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
-
-const openDeleteModal = () => deleteProjectModal.classList.remove('hidden');
-const closeDeleteModal = () => deleteProjectModal.classList.add('hidden');
-
-if (openDeleteModalBtn) openDeleteModalBtn.addEventListener('click', openDeleteModal);
-if (closeDeleteModalBtn) closeDeleteModalBtn.addEventListener('click', closeDeleteModal);
-if (cancelDeleteModalBtn) cancelDeleteModalBtn.addEventListener('click', closeDeleteModal);
-
-
-// task.js
-
-// --- Variables y Selectores ---
-const deleteTaskModal = document.getElementById('delete-task-modal');
-const openDeleteTaskModalBtns = document.querySelectorAll('.js-open-delete-task-modal');
-const deleteTaskCloseBtn = document.getElementById('delete-task-modal-close-btn');
-const deleteTaskCancelBtn = document.getElementById('delete-task-modal-cancel-btn');
-
-// Elementos necesarios para el envío del formulario
-const deleteTaskForm = document.getElementById('delete-task-form');
-const deleteTaskIDInput = document.getElementById('delete-task-id-input');
-const confirmTaskDeleteBtn = document.getElementById('confirm-task-delete-btn');
-
-
-// --- Funciones del Modal de Borrado ---
-
-// 1. Abre el modal e inyecta el ID de la tarea
-const openDeleteTaskModal = (e) => {
-    // Busca el contenedor de la tarea para obtener el data-task-id
-    const taskItem = e.currentTarget.closest('.task-item');
-    const taskId = taskItem.getAttribute('data-task-id');
-    
-    // Inyecta el ID en el input oculto del modal
-    if (deleteTaskIDInput && taskId) {
-        deleteTaskIDInput.value = taskId;
-        deleteTaskModal.classList.remove('hidden');
-    } else {
-        console.error("No se pudo obtener el ID de la tarea o el input no existe.");
-    }
-};
-
-// 2. Cierra el modal
-const closeDeleteTaskModal = () => {
-    deleteTaskModal.classList.add('hidden');
-    // Limpiamos el ID por seguridad
-    if (deleteTaskIDInput) {
-        deleteTaskIDInput.value = '';
-    }
-};
-
-// 3. Envía el formulario al controlador (Acción de Confirmar)
-const sendDeleteRequest = () => {
-    if (deleteTaskIDInput.value) {
-        // Configuramos la acción del formulario y el método
-        deleteTaskForm.method = 'POST';
-        deleteTaskForm.action = 'index.php?controller=task&action=delete';
-        
-        // Enviamos el formulario
-        deleteTaskForm.submit();
-    } else {
-        console.error("ID de tarea faltante. No se puede eliminar.");
-        closeDeleteTaskModal();
-    }
-};
-
-
-// --- Asignación de Eventos ---
-
-// Abre modal (para cada ícono de papelera)
-openDeleteTaskModalBtns.forEach(btn => btn.addEventListener('click', openDeleteTaskModal));
-
-// Cierra modal
-if (deleteTaskCloseBtn) {
-    deleteTaskCloseBtn.addEventListener('click', closeDeleteTaskModal);
-}
-if (deleteTaskCancelBtn) {
-    deleteTaskCancelBtn.addEventListener('click', closeDeleteTaskModal);
-}
-// Cierre al hacer clic fuera del modal (opcional, si tienes un listener para overlay)
-deleteTaskModal.addEventListener('click', (e) => {
-    if (e.target.id === 'delete-task-modal') {
-        closeDeleteTaskModal();
-    }
-});
-
-// Confirma la eliminación
-if (confirmTaskDeleteBtn) {
-    confirmTaskDeleteBtn.addEventListener('click', sendDeleteRequest);
-}
-
-

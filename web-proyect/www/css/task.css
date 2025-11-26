@@ -106,6 +106,22 @@ h1, h2, p, ul, li { margin: 0; padding: 0; list-style: none; }
 .delete-confirm-btn { background-color: var(--color-delete-red); color: white; }
 
 /* ========================================================= */
+/* =========== CLASE UTILITARIA PARA OCULTAR ELEMENTOS ===== */
+/* ========================================================= */
+
+.hidden {
+    /* El !important es crucial para sobrescribir cualquier display: flex/block/etc */
+    display: none !important; 
+}
+
+/* Opcional: Define explícitamente el display de las listas visibles */
+.task-list-group {
+    display: flex; /* O el tipo de display que usa tu lista de tareas (flex, grid, block) */
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* ========================================================= */
 /* =========== ESTILOS PARA ICONOS (NUEVO) ================= */
 /* ========================================================= */
 .material-symbols-outlined {

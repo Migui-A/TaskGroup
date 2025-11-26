@@ -96,34 +96,84 @@ $projId = $project['id'] ?? '';
                 </div>
             </section>
 
-            <!-- Selecion de tipos de tarea -->
             <div class="task-filters">
-                <button class="filter-btn active"><?= htmlspecialchars($i18n_messages['pending'] ?? 'Pendientes') ?>
-                    (<?= (int) $stats['num_tasks_pending'] ?>)</button>
-                <button class="filter-btn"><?= htmlspecialchars($i18n_messages['resolved'] ?? 'Resueltas') ?>
-                    (<?= (int) $stats['num_tasks_completed'] ?>)</button>
+                <button id="btn-filter-pending" class="filter-btn active">
+                    <?= htmlspecialchars($i18n_messages['pending'] ?? 'Pendientes') ?>
+                    (<?= (int) $stats['num_tasks_pending'] ?>)
+                </button>
+                <button id="btn-filter-resolved" class="filter-btn">
+                    <?= htmlspecialchars($i18n_messages['resolved'] ?? 'Resueltas') ?>
+                    (<?= (int) $stats['num_tasks_completed'] ?>)
+                </button>
             </div>
 
-            <section class="task-list">
-                <?php foreach ($tasks as $task): ?>
-                    <div class="task-item <?= ($task['state'] ?? '') == 'resolved' ? 'resolved-item' : '' ?>"
-                        data-task-id="<?= htmlspecialchars($task['id']) ?>">
-                        <div class="task-left">
-                            <input type="checkbox" class="task-checkbox" data-task-id="<?= htmlspecialchars($task['id']) ?>"
-                                <?= ($task['state'] ?? '') == 'resolved' ? 'checked' : '' ?>
-                                aria-label="Marcar como resuelta: <?= htmlspecialchars($task['name']) ?>">
-                            <div class="task-details"><span
-                                    class="task-title"><?= htmlspecialchars($task['name']) ?></span><span
-                                    class="task-meta"><span
-                                        class="avatar-sm avatar-ju"><?= strtoupper(substr($task['assigned_alias'] ?? '??', 0, 2)) ?></span>
-                                    <?= htmlspecialchars($task['assigned_alias'] ?? '') ?></span></div>
-                        </div>
-                        <div class="task-actions">
-                            <span class="material-symbols-outlined edit-icon js-open-edit-task-modal">edit</span>
-                            <span class="material-symbols-outlined trash-icon js-open-delete-task-modal">delete</span>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
+            <section class="task-lists-container">
+
+                <div id="pending-tasks-list" class="task-list-group">
+                    <?php
+                    // 🚨 Itera sobre todas las tareas y muestra SOLO las PENDIENTES (state 0 o no 'resolved')
+                    foreach ($tasks as $task):
+                        // Comprobamos si el estado NO es 'resolved' (asumiendo que si no es 'resolved', es pendiente o 0)
+                        $isPending = (isset($task['state']) && ($task['state'] === 0 || $task['state'] === '0' || $task['state'] !== 'resolved'));
+
+                        // Si tu base de datos usa BIT o TINYINT(1) para el estado, intval($task['state']) === 0 es más seguro.
+                        if (intval($task['state'] ?? 0) === 0):
+                            ?>
+                            <div class="task-item" data-task-id="<?= htmlspecialchars($task['id']) ?>">
+                                <div class="task-left">
+                                    <input type="checkbox" class="task-checkbox"
+                                        data-task-id="<?= htmlspecialchars($task['id']) ?>"
+                                        aria-label="Marcar como resuelta: <?= htmlspecialchars($task['name']) ?>">
+                                    <div class="task-details">
+                                        <span class="task-title"><?= htmlspecialchars($task['name']) ?></span>
+                                        <span class="task-meta">
+                                            <span
+                                                class="avatar-sm avatar-ju"><?= strtoupper(substr($task['assigned_alias'] ?? '??', 0, 2)) ?></span>
+                                            <?= htmlspecialchars($task['assigned_alias'] ?? '') ?>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="task-actions">
+                                    <span class="material-symbols-outlined edit-icon js-open-edit-task-modal">edit</span>
+                                    <span class="material-symbols-outlined trash-icon js-open-delete-task-modal">delete</span>
+                                </div>
+                            </div>
+                            <?php
+                        endif;
+                    endforeach;
+                    ?>
+                </div>
+
+                <div id="resolved-tasks-list" class="task-list-group hidden">
+                    <?php
+                    // Itera sobre todas las tareas y muestra SOLO las RESUELTAS (state 1 o 'resolved')
+                    foreach ($tasks as $task):
+                        if (intval($task['state'] ?? 0) === 1): // Si es 1 (Resuelta)
+                            ?>
+                            <div class="task-item resolved-item" data-task-id="<?= htmlspecialchars($task['id']) ?>">
+                                <div class="task-left">
+                                    <input type="checkbox" class="task-checkbox"
+                                        data-task-id="<?= htmlspecialchars($task['id']) ?>" checked
+                                        aria-label="Marcar como pendiente: <?= htmlspecialchars($task['name']) ?>">
+                                    <div class="task-details">
+                                        <span class="task-title"><?= htmlspecialchars($task['name']) ?></span>
+                                        <span class="task-meta">
+                                            <span
+                                                class="avatar-sm avatar-ju"><?= strtoupper(substr($task['assigned_alias'] ?? '??', 0, 2)) ?></span>
+                                            <?= htmlspecialchars($task['assigned_alias'] ?? '') ?>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="task-actions">
+                                    <span class="material-symbols-outlined edit-icon js-open-edit-task-modal">edit</span>
+                                    <span class="material-symbols-outlined trash-icon js-open-delete-task-modal">delete</span>
+                                </div>
+                            </div>
+                            <?php
+                        endif;
+                    endforeach;
+                    ?>
+                </div>
             </section>
         </div>
 
@@ -131,7 +181,8 @@ $projId = $project['id'] ?? '';
             <section class="card members-card">
                 <h2><?= htmlspecialchars($i18n_messages['team_members'] ?? 'Miembros del Equipo') ?></h2>
                 <p class="member-count"><?= count($members) ?>
-                    <?= htmlspecialchars($i18n_messages['members'] ?? 'miembros') ?></p>
+                    <?= htmlspecialchars($i18n_messages['members'] ?? 'miembros') ?>
+                </p>
                 <ul class="member-list">
                     <?php foreach ($members as $m): ?>
                         <li class="member-item"><span
@@ -152,12 +203,12 @@ $projId = $project['id'] ?? '';
             <section class="card stats-card">
                 <h2><?= htmlspecialchars($i18n_messages['statistics_per_member'] ?? 'Estadísticas por Miembro') ?></h2>
                 <?php foreach ($members as $m): ?>
-                    <?php $memberPercent = htmlspecialchars($m['percent']) /* placeholder if no per-member stats */ ?>
+                    <?php $memberPercent = htmlspecialchars($m['percent']) ?>
                     <div class="member-stats-item"><span class="member-name"><?= htmlspecialchars($m['alias']) ?></span>
                         <div class="progress-bar-small-container">
                             <div class="progress-bar-small" style="width: <?= $memberPercent ?>%;"></div>
                         </div><span
-                            class="stats-count"><?= htmlspecialchars($m['tasks_completed']) ?>/<?= htmlspecialchars($stats['total_tasks']) ?></span>
+                            class="stats-count"><?= htmlspecialchars($m['tasks_completed']) ?>/<?= htmlspecialchars($m['total_tasks']) ?></span>
                     </div>
                 <?php endforeach; ?>
             </section>
@@ -188,8 +239,8 @@ $projId = $project['id'] ?? '';
                 </div>
                 <div class="form-group"><label for="edit-task-status">Estado</label><select id="edit-task-status"
                         name="edit-task-status">
-                        <option value="pending">Pendiente</option>
-                        <option value="resolved">Resuelta</option>
+                        <option value="0">Pendiente</option>
+                        <option value="1">Resuelta</option>
                     </select></div>
                 <div class="modal-actions"><button type="button" id="edit-modal-cancel-btn"
                         class="modal-btn btn-secondary">Cancelar</button><button type="submit"
@@ -214,7 +265,8 @@ $projId = $project['id'] ?? '';
                     <select id="task-user" name="task-user">
                         <?php foreach ($members as $m): ?>
                             <option name="task-user" value="<?= htmlspecialchars($m['alias']) ?>">
-                                <?= htmlspecialchars($m['alias']) ?> </option>
+                                <?= htmlspecialchars($m['alias']) ?>
+                            </option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -274,22 +326,21 @@ $projId = $project['id'] ?? '';
         <div class="modal-content">
             <div class="modal-header">
                 <h2>¿Eliminar tarea?</h2>
-                <button id="delete-task-modal-close-btn" class="modal-close-btn"
-                    aria-label="Cerrar">&times;</button>
+                <button id="delete-task-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
             </div>
             <p class="modal-subtitle">Esta acción no se puede deshacer. La tarea será eliminada permanentemente.</p>
-            
-            <form id="delete-task-form"> 
-                
+
+            <form id="delete-task-form">
+
                 <input type="hidden" name="id_task" id="delete-task-id-input" value="">
-                
+
                 <input type="hidden" name="delete_task" value="1">
 
                 <div class="modal-actions" style="margin-top: 24px;">
                     <button type="button" id="delete-task-modal-cancel-btn"
                         class="modal-btn btn-secondary">Cancelar</button>
-                    <button type="button" id="confirm-task-delete-btn" 
-                        class="modal-btn delete-confirm-btn">Eliminar Tarea</button>
+                    <button type="button" id="confirm-task-delete-btn" class="modal-btn delete-confirm-btn">Eliminar
+                        Tarea</button>
                 </div>
             </form>
         </div>

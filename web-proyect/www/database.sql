@@ -95,7 +95,7 @@ DROP TABLE IF EXISTS project;
   id_project            INTEGER NOT NULL,
   id_user               INTEGER NOT NULL,
   name                  VARCHAR(150) NOT NULL,
-  state                 BIT NOT NULL,
+  state                 TINYINT(1) NOT NULL,
 
   PRIMARY KEY (id),
   FOREIGN KEY (id_project) REFERENCES project(id) ON DELETE CASCADE, -- relación ASIGNADO 1:N entre task y usuario
