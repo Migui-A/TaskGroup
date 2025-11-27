@@ -61,14 +61,43 @@ li {
     text-decoration: none;
     font-weight: 500;
     margin-bottom: 10px;
-    display: flex;
+    
+    /* CAMBIO CLAVE: Usa inline-flex para que el enlace solo ocupe el ancho de su contenido */
+    display: inline-flex; 
+    
     align-items: center;
+    gap: 4px; /* Añadimos separación entre el icono y el texto si no estaba definido */
+    
+    /* Añadir padding y border-radius para un fondo de hover estético */
+    padding: 4px 8px; 
+    border-radius: 6px;
+    transition: background-color 0.2s; /* Para una transición suave */
+}
+
+.back-link:hover {
+    /* Fondo de hover que ahora solo cubrirá el contenido + padding */
+    background-color: rgba(56, 161, 105, 0.1); /* Un verde semitransparente */
+}
+
+.back-link:hover {
+    background-color: #e5e7eb;
+}
+
+.project-info {
+    /* El flex-shrink: 1 (valor por defecto) permite que se encoja.
+       Añadimos 'min-width: 0' para asegurar que se pueda reducir más allá
+       del tamaño de su contenido si es necesario. */
+    flex-grow: 1; 
+    flex-shrink: 1; /* Permitir que se encoja */
+    min-width: 0;   /* Permite que el contenido interno (subtitle) se trunque si es necesario */
+    margin-right: 20px; /* Separación de los botones */
 }
 
 .project-name {
     font-size: 18px;
     font-weight: 600;
     color: var(--color-text-dark);
+    min-width: none;
 }
 
 .project-subtitle {
@@ -81,6 +110,7 @@ li {
     display: flex;
     gap: 10px;
     align-items: center;
+    flex-shrink: 0;
 }
 
 .action-btn {
@@ -317,34 +347,48 @@ li {
 
 .task-filters {
     display: flex;
-    background-color: var(--color-card-bg);
-    border-radius: 8px;
+    max-width: 100%;
+    /* justify-content: space-between; (Ya lo tienes, lo conservamos) */
+    
+    background-color: #ececf0; /* Fondo blanco, como en la imagen 2 */
+    border-radius: 8px; /* Menos redondeado (similar a la card general) */
+    padding: 3px; /* Pequeño padding interno */
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); /* Sombra sutil como en la imagen 2 */
+    
     margin-top: 30px;
     margin-bottom: 20px;
-    padding: 3px;
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    max-width: 360px;
+    /* max-width: 360px; <-- Asegúrate de que esta línea esté eliminada si quieres 100% de ancho */
 }
 
 .filter-btn {
     flex-grow: 1;
     background-color: transparent;
     border: none;
-    padding: 8px 15px;
-    border-radius: 6px;
-    font-size: 13px;
+    
+    padding: 10px 15px; /* Ajustamos el padding para el tamaño */
+    font-size: 14px;
     font-weight: 500;
-    color: var(--color-text-medium);
+    color: var(--color-text-dark);
     cursor: pointer;
     transition: all 0.2s;
     white-space: nowrap;
+    
+    border-radius: 6px; /* Ajustamos el redondeo */
+    display: flex; /* Lo mantenemos para flex-grow, pero eliminamos el gap */
+    justify-content: center; 
+    align-items: center;
+    gap: 0; /* Aseguramos que no haya separación extra si se usa flex */
 }
 
 .filter-btn.active {
-    background-color: var(--color-bg-light);
+    background-color: var(--color-bg-light); /* Fondo claro (casi blanco) */
     color: var(--color-text-dark);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    border: 1px solid var(--color-border);
+    
+    /* Mantenemos la sombra, pero la ajustamos para que se vea más como la imagen 2 */
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); 
+    
+    /* ELIMINAMOS el border: 1px solid var(--color-border); */
+    border: none;
 }
 
 .task-list {
@@ -361,6 +405,12 @@ li {
     padding: 15px 20px;
     border-radius: 8px;
     border: 1px solid var(--color-border);
+}
+
+.task-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    border-color: var(--color-primary-green);
 }
 
 .task-left {

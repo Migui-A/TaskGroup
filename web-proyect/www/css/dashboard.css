@@ -190,12 +190,20 @@ h1, h2, p {
     font-weight: 400;
 }
 
+/* Estado Normal */
 .logout-btn {
     background: none;
-    border: none;
+    border: none; /* Mantenemos el border: none si realmente no quieres borde */
+    
+    /* CAMBIO CLAVE 1: Define un borde de 5px transparente */
+    border: 5px solid transparent; 
+    
+    padding-left: 8px; /* Eliminamos el padding-left para usar solo el padding implícito del borde */
+    /* El padding-left: 5px; que tenías en el estado normal, lo quitamos y lo reemplazamos por el borde */
+    
+    border-radius: 10px;
     color: var(--color-text-light);
     cursor: pointer;
-    padding: 0;
     line-height: 1;
 }
 
@@ -207,11 +215,15 @@ h1, h2, p {
     transition: color 0.2s;
 }
 
-.logout-btn:hover{
-    padding-left: 5px;
-    border: var(--color-progress-bar-bg) 5px solid;
-    border-radius: 10px;
+/* Estado Hover */
+.logout-btn:hover {
+    /* CAMBIO CLAVE 2: Mantenemos el mismo grosor de borde (5px) */
+    border: 5px solid var(--color-progress-bar-bg);
+    padding-left: 8px;
+    
+    /* Nota: padding-left: 5px; de tu hover anterior ya no es necesario, ya que usamos el borde para el espacio */
     background-color: var(--color-progress-bar-bg);
+    border-radius: 10px;
 }
 
 .logout-btn:hover svg {
@@ -693,10 +705,15 @@ h1, h2, p {
     top: 15px;
     right: 15px;
     background: none;
-    border: none;
+    border: 1px solid transparent;
+    border-radius: 10px;
     font-size: 24px;
     cursor: pointer;
     color: var(--color-text-light);
+}
+
+.close-button:hover {
+    background: var(--color-progress-bar-bg);
 }
 
 .profile-modal-overlay #profile-form .modal-actions {
