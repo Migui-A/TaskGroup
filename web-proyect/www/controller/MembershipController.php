@@ -134,6 +134,7 @@ class MembershipController extends BaseController {
 
         // Si es un envio POST con el email
         if (isset($_POST["email"])) {
+            $errors = [];
             $id = $this->userDAO->obtainFromEmail($_POST["email"]);     // Obtenemos el ID a partir del email
             if ($id !== null) {     // Si ese id existe
                 if (!$this->membershipDAO->isUserInProject($_SESSION["currentproject"], $id)) { // Si usuario no esta ya en el proyecto
@@ -144,10 +145,12 @@ class MembershipController extends BaseController {
                     $this->view->redirect("project", "task");
                 
                 } else {        // Si ya está dentro del proyecto
-                    $this->view->setVariable("user_already_project", "The user " + $_POST["email"] + " is already in the project");
+                    $errors["user_already_project"] = "The user " . $_POST["email"] . " is already in the project";
+                    $this->view->setVariable("errors", $errors, true);
                 }
             } else {        // Si no se encontró al usuario con el email
-                $this->view->setVariable("user_not_found","The email " . $_POST["email"] . " is not associated with an user");
+                $errors["user_not_found"] = "The email " . $_POST["email"] . " is not associated with an user";
+                $this->view->setVariable("errors",$errors, true);
             }
         }
 

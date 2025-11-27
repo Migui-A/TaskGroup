@@ -85,10 +85,10 @@ class TaskController extends BaseController
 
                 } catch (ValidationException $ve) {
                     $errors = $ve->getErrors();
-                    $this->view->setVariable("errors", $errors);
+                    $this->view->setVariable("errors", $errors, true);
                 }
             } else {
-                $this->view->setVariable("user_not_this_project", "This user not be in the project");
+                $this->view->setVariable("user_not_this_project", "This user not be in the project", true);
             }
         }
 
@@ -153,10 +153,9 @@ class TaskController extends BaseController
                     $this->view->redirect("project", "task");
             } catch (ValidationException $ve) {
                 $errors = $ve->getErrors();
-                $this->view->setVariable("errors", $errors);
-                throw new Exception("Validation error: " . implode(", ", $errors));
+                $this->view->setVariable("errors", $errors, true);
             } catch (Exception $e) {
-                $this->view->setVariable("errors", ["general" => $e->getMessage()]);
+                $this->view->setVariable("errors", $e->getMessage(), true);
                 throw new Exception($e->getMessage());
             }
         }

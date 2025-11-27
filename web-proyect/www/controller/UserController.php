@@ -101,7 +101,7 @@ class UserController extends BaseController {
 
                     $atribute = "";
                     $regex = preg_replace('/_unique$/i', $indexName, $atribute);    // Obtenemos atributo fallo (username/email)
-                    $this->view->setVariable($atribute, "Value to " . $atribute + " '" . $duplicateValue + "' is not disponible. Please choose other.");
+                    $this->view->setVariable($atribute, "Value to " . $atribute . " '" . $duplicateValue . "' is not disponible. Please choose other.");
                 }
             }
         }
@@ -142,11 +142,13 @@ class UserController extends BaseController {
                     if ($_POST["new_password"] === $_POST["confirm_password"]) {    // Confirmación de nueva contraseña
                         $userUpdate->setPassword($_POST["new_password"]);
                     } else {    // Si la confirmación fallo
-                       $this->view->setVariable("new_password_ver_failed", "The password to confirm is incorrect");
+                        $errors["new_password_ver_failed"] = "The password to confirm is incorrect";
+                       $this->view->setVariable("errors", $errors, true);
                        $passwordError = true;                                    
                     }
                 } else {        // Si al comprobar la contraseña actual, se introduzco incorrectamente
-                    $this->view->setVariable("current_password_incorrect", "The password is incorrect");
+                    $errors["current_password_incorrect"] = "The password is incorrect";
+                    $this->view->setVariable("errors", $errors, true);
                     $passwordError = true;
                 }
            } else {         // Si no se quiere cambiar contraseña se deja como está
@@ -164,7 +166,7 @@ class UserController extends BaseController {
 
                 } catch (ValidationException $ve) {             // Si fallan las validaciones
                    $errors = $ve->getErrors();
-                   $this->view->setVariable("errors", $errors);
+                   $this->view->setVariable("errors", $errors, true);
                } catch (PDOException $pdoe) {                   // Si fallan el alias o/y correo por duplicados
                     $msg = $pdoe->errorInfo[2] ?? $pdoe->getMessage();
                     if (preg_match("/Duplicate entry '([^']*)' for key '([^']+)'/i", $msg, $m)) {
@@ -173,7 +175,8 @@ class UserController extends BaseController {
 
                         $atribute = "";
                         $regex = preg_replace('/_unique$/i', $indexName, $atribute);
-                        $this->view->setVariable($atribute, "Value to " . $atribute + " '" . $duplicateValue + "' is not disponible. Please choose other.");
+                        $errors [$atribute] = "Value to " . $atribute . " '" . $duplicateValue . "' is not disponible. Please choose other.";
+                        $this->view->setVariable("errors", $errors, true);
                     }
                 }
            }

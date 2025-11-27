@@ -26,6 +26,8 @@ $tasks = $view->getVariable('tasks', []);
 $members = $view->getVariable('members', []);
 $stats = $view->getVariable('stats', ['total_tasks' => 0, 'num_tasks_pending' => 0, 'num_tasks_completed' => 0, 'percent' => 0]);
 $errors = $view->getVariable("errors", []);
+$openModal = $view->getVariable("open_modal", null);
+$old = $view->getVariable("old", []);
 // Datos del proyecto
 $projName = $project['name'] ?? ($project->title ?? 'Proyecto');
 $projDesc = $project['description'] ?? '';
@@ -232,10 +234,10 @@ $projId = $project['id'] ?? '';
             <p class="modal-subtitle"><?= $i18n_messages['modify_task_fields'] ?></p>
             <form id="edit-task-form" action="index.php?controller=task&amp;action=edit" method="POST">
 
-                <input type="hidden" id="edit-task-id" name="id_task" value="">
+                <input type="hidden" id="edit-task-id" name="id_task" value="<?= htmlspecialchars($old['id_task'] ?? '') ?>">
 
                 <div class="form-group"><label for="edit-task-name"><?= $i18n_messages['task_name'] ?></label><input
-                        type="text" id="edit-task-name" name="edit-task-name" required></div>
+                        type="text" id="edit-task-name" name="edit-task-name" required value="<?= htmlspecialchars($old['edit-task-name'] ?? '') ?>"></div>
 
                  <!-- Mostrar error de nombre demasiado largo-->
                 <?php if (isset($errors["name"])): ?>
@@ -245,7 +247,7 @@ $projId = $project['id'] ?? '';
                 <div class="form-group"><label for="edit-task-user"><?= $i18n_messages['task_user'] ?></label>
                     <select id="edit-task-user" name="edit-task-user">
                         <?php foreach ($members as $m): ?>
-                            <option value="<?= htmlspecialchars($m['id']) ?>"> <?= htmlspecialchars($m['alias']) ?>
+                            <option value="<?= htmlspecialchars($m['id']) ?>" <?= (isset($old['edit-task-user']) && ((string)$old['edit-task-user'] === (string)$m['id'])) ? 'selected' : '' ?>> <?= htmlspecialchars($m['alias']) ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -276,7 +278,7 @@ $projId = $project['id'] ?? '';
                 <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
                 <div class="form-group"><label for="task-name"><?= $i18n_messages['task_name'] ?></label><input
                         type="text" id="task-name" name="task-name"
-                        placeholder="<?= $i18n_messages['task_placeholder'] ?>" required></div>
+                        placeholder="<?= $i18n_messages['task_placeholder'] ?>" required value="<?= htmlspecialchars($old['task-name'] ?? '') ?>"></div>
                         
                 <!-- Mostrar error de nombre demasiado largo-->
                 <?php if (isset($errors["name"])): ?>
@@ -286,7 +288,7 @@ $projId = $project['id'] ?? '';
                 <div class="form-group"><label for="task-user"><?= $i18n_messages['task_user'] ?></label>
                     <select id="task-user" name="task-user">
                         <?php foreach ($members as $m): ?>
-                            <option name="task-user" value="<?= htmlspecialchars($m['alias']) ?>">
+                            <option name="task-user" value="<?= htmlspecialchars($m['alias']) ?>" <?= (isset($old['task-user']) && $old['task-user'] === $m['alias']) ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($m['alias']) ?>
                             </option>
                         <?php endforeach; ?>
@@ -311,11 +313,13 @@ $projId = $project['id'] ?? '';
                 <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
                 <div class="form-group"><label for="user-email"><?= $i18n_messages['user_email'] ?></label><input
                         type="email" id="user-email" name="email"
-                        placeholder="<?= $i18n_messages['user_email_placeholder'] ?>" required></div>
+                        placeholder="<?= $i18n_messages['user_email_placeholder'] ?>" required value="<?= htmlspecialchars($old['email'] ?? '') ?>"></div>
 
                 <!-- Mostrar error de correo no existente-->
-                <?php if (isset($errors["email"])): ?>
-                    <p class="errorRegister"><?= $errors["email"] ?></p>
+                <?php if (isset($errors["user_already_project"])): ?>
+                    <p class="errorRegister"><?= $errors["user_already_project"] ?></p>
+                <?php elseif (isset($errors["user_not_found"])): ?>
+                    <p class="errorRegister"><?= $errors["user_not_found"] ?></p>
                 <?php endif; ?>
 
                 <div class="modal-actions"><button type="button" id="user-modal-cancel-btn"

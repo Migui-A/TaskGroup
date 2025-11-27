@@ -101,13 +101,13 @@ class Project {
         // VARCHAR(150) NOT NULL
         $this->setName(trim($this->name));
         if ($this->name === NULL || strlen($this->name) <= 0 || strlen($this->name) > 150) {
-            $errors["name"] = "name length not valid";
+            $errors["name"] = "Name length not valid";
         }
 
         // VARCHAR(500) NOT NULL
         $this->setDescription(trim($this->getDescription()));
         if ($this->description === NULL || strlen($this->description) > 500) {
-            $errors["description"] = "description length not valid";
+            $errors["description"] = "Description length not valid";
         }
 
         if (count($errors) > 0) {       // Si hay errores, se lanza una excepción con ellos

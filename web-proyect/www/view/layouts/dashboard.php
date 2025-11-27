@@ -29,6 +29,8 @@ $projects = $view->getVariable("projects", []);
 $userName = $user['name'] ?? '';
 $userEmail = $user['email'] ?? '';
 $errors = $view->getVariable("errors", []);   // Obtenemos array de errores
+$openModal = $view->getVariable('open_modal', null);
+$old = $view->getVariable('old', []);
 
 ?>
 
@@ -245,7 +247,7 @@ $errors = $view->getVariable("errors", []);   // Obtenemos array de errores
             <form action="index.php?controller=project&amp;action=add" method="POST">
                 <label for="project-name"><?= $i18n_messages['enter_project_name'] ?></label>
                 <input type="text" id="project-name" name="project_name"
-                    placeholder="<?= $i18n_messages['project_placeholder'] ?>" required>
+                    placeholder="<?= $i18n_messages['project_placeholder'] ?>" required value="<?= htmlspecialchars($old['project_name'] ?? '') ?>">
 
                 <!-- Error con el nombre del proyecto -->
                 <?php if (isset($errors["name"])): ?>
@@ -254,7 +256,7 @@ $errors = $view->getVariable("errors", []);   // Obtenemos array de errores
 
                 <label for="project-description"><?= $i18n_messages['enter_project_description'] ?></label>
                 <textarea id="project-description" name="project_description"
-                    placeholder="<?= $i18n_messages['description_placeholder'] ?>" rows="10"></textarea>
+                    placeholder="<?= $i18n_messages['description_placeholder'] ?>" rows="10"><?= htmlspecialchars($old['project_description'] ?? '') ?></textarea>
 
                 <?php if (isset($errors["description"])): ?>
                     <p class="error"><?= $errors["description"] ?></p>
@@ -342,22 +344,22 @@ $errors = $view->getVariable("errors", []);   // Obtenemos array de errores
                 <!-- Mostrador de error de contraseña -->
                 <?php if (isset($errors["password"])): ?>
                     <p class="errorRegister"><?= $errors["password"] ?></p>
-                <?php elseif (strlen($errorPass = $view->getVariable("new_password_ver_failed")) > 0): ?>
-                    <p class="errorRegister"><?= $errorPass ?></p>
+                <?php elseif (isset($errors["current_password_incorrect"])): ?>
+                    <p class="errorRegister"><?= $errors["current_password_incorrect"] ?></p>
                 <?php endif; ?>
 
                 <label for="new-password" class="form-label"><?= $i18n_messages['new_password'] ?></label>
                 <input type="password" id="new-password" name="new_password"
                     placeholder="<?= $i18n_messages['min_6_characters'] ?>" class="profile-input">
 
-                <!-- Mostrador de error de validación de contraseña -->
-                <?php if (($errorPass = $view->getVariable("current_password_incorrect")) > 0): ?>
-                    <p class="errorRegister"><?= $errorPass ?></p>
-                <?php endif; ?>
-
                 <label for="confirm-password" class="form-label"><?= $i18n_messages['confirm_password'] ?></label>
                 <input type="password" id="confirm-password" name="confirm_password"
                     placeholder="<?= $i18n_messages['repeat_new_password'] ?>" class="profile-input">
+
+                <!-- Mostrador de error de validación de contraseña -->
+                <?php if ((isset($errors["new_password_ver_failed"]))): ?>
+                    <p class="errorRegister"><?= $errors["new_password_ver_failed"] ?></p>
+                <?php endif; ?>
 
                 <div class="modal-actions">
                     <button type="button" id="cancel-profile-btn"

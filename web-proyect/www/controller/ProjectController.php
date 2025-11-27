@@ -197,7 +197,7 @@ class ProjectController extends BaseController {
                 
             } catch (ValidationException $ve) {     // Si saltan las validaciones
                 $errors = $ve->getErrors();
-                $this->view->setVariable("errors", $errors);
+                $this->view->setVariable("errors", $errors, true);
             } catch (PDOException $pdoe) {               // Si falla la inserción en la BBDD
                 $msg = $pdoe->errorInfo[2] ?? $pdoe->getMessage();
             }
@@ -230,7 +230,7 @@ class ProjectController extends BaseController {
             $this->projectDAO->delete($_SESSION["currentproject"]);     // Borramos el proyecto
 
             unset($_SESSION["currentproject"]);     // Eliminamos la variable del ID del proyecto (solo la pusimos al entrar en el formulario)
-            $this->view->setVariable("delete_project","Project delete succesfully");
+            $this->view->setVariable("delete_project","Project delete succesfully", true);
             $this->view->redirect("membership", "dashboard");
             
             // redirrecionar al dashboard
