@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const langSelector = document.querySelector('.language-selector');
     const langBtnToggle = document.querySelector('.language-selector .lang-btn-toggle');
     const langOptions = document.querySelectorAll('.language-selector .lang-option');
+    const langBtnText = document.querySelector('#lang-btn-text');
 
     if (langBtnToggle) {
         langBtnToggle.addEventListener('click', () => {
@@ -21,6 +22,12 @@ document.addEventListener('DOMContentLoaded', () => {
     langOptions.forEach(option => {
         option.addEventListener('click', () => {
             const lang = option.getAttribute('data-lang');
+            const langName = option.querySelector('.lang-name').textContent;
+            
+            if (langBtnText) {
+                langBtnText.textContent = langName;
+            }
+            
             changeLanguage(lang);
         });
     });

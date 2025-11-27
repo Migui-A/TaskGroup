@@ -101,10 +101,24 @@ li {
     border-color: var(--color-border);
 }
 
+.delete-btn:hover {
+    background-color: #e9a7a750;
+    border-color: var(--color-delete-red);
+    color: var(--color-delete-red);
+    justify-content: center; 
+}
+
 .add-user-btn {
     color: var(--color-primary-green);
     background-color: transparent;
     border-color: var(--color-border);
+}
+
+.add-user-btn:hover {
+    background-color: #bce8cc50;
+    border-color: var(--color-primary-green);
+    color: var(--color-primary-green);
+    justify-content: center; 
 }
 
 .new-task-btn {
@@ -444,6 +458,22 @@ li {
     width: 100%;
     background-color: transparent;
     border: 1px dashed var(--color-primary-green);
+    color: var(--color-text-medium);
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.add-user-small-btn:hover {
+    background-color: #bce8cc50;
+    border: 1px solid var(--color-primary-green);
     color: var(--color-primary-green);
     padding: 10px;
     border-radius: 6px;
@@ -598,10 +628,23 @@ li {
     width: 100%;
     padding: 10px;
     border: 1px solid var(--color-border);
-    border-radius: 6px;
+    border-radius: 6px; /* Esquinas redondeadas del campo de selección */
     font-family: 'Inter', sans-serif;
     font-size: 14px;
     box-sizing: border-box;
+    /* Añado estilos de apariencia limpia */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    /* Necesitas un icono o flecha personalizada aquí, como se explicó antes. */
+}
+
+.form-group select:focus {
+    /* Resalta el borde al enfocar */
+    border-color: var(--color-primary-green);
+    /* Sombra sutil para profundidad */
+    box-shadow: 0 0 0 1px var(--color-primary-green);
+    outline: none; 
 }
 
 .modal-actions {
@@ -684,15 +727,30 @@ li {
     /* Sin margen porque no tienen texto */
     cursor: pointer;
     transition: color 0.2s;
-    color: var(--color-text-light);
+    color: var(--color-text-medium);
+    padding : 2px 4px;
+    border: 2px solid transparent; 
+    border-radius: 10px;
+}
+
+.task-actions .trash-icon{
+    color:var(--color-delete-red);
 }
 
 .edit-icon:hover {
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 2px 4px;
     color: var(--color-primary-green);
+    background-color: #e5e7eb;
 }
 
 .trash-icon:hover {
-    color: var(--color-delete-red);
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 2px 4px;
+
+    background-color: #e5e7eb;
 }
 
 /* ========================================================= */
@@ -849,7 +907,6 @@ li {
 
     /* Lista de Tareas: Optimizar el espacio */
     .task-item {
-        flex-direction: column;
         /* Apilar elementos de tarea */
         align-items: flex-start;
         gap: 10px;

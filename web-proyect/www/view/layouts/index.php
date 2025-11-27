@@ -44,7 +44,12 @@ $errors = $view->getVariable("errors");   // Obtenemos array de errores
               <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
               <path d="M2 12h20"></path>
             </svg>
-            <span><?= $i18n_messages['spanish'] ?></span>
+            <span id="lang-btn-text-index">
+                <?php 
+                    $langText = ['es' => $i18n_messages['spanish'], 'en' => $i18n_messages['english'], 'gl' => $i18n_messages['galician']];
+                    echo $langText[$currentLanguage] ?? $i18n_messages['spanish'];
+                ?>
+            </span>
           </button>
           <div class="lang-dropdown">
             <div class="lang-label"><?= $i18n_messages['language'] ?? 'LANGUAGE' ?></div>
@@ -155,8 +160,9 @@ $errors = $view->getVariable("errors");   // Obtenemos array de errores
 
         document.addEventListener('DOMContentLoaded', () => {
             const langSelector = document.querySelector('.language-selector-index');
-            const langBtnToggle = document.querySelector('.lang-btn-toggle');
-            const langOptions = document.querySelectorAll('.lang-option');
+            const langBtnToggle = document.querySelector('.language-selector-index .lang-btn-toggle');
+            const langOptions = document.querySelectorAll('.language-selector-index .lang-option');
+            const langBtnText = document.querySelector('#lang-btn-text-index');
 
             if (langBtnToggle) {
                 langBtnToggle.addEventListener('click', () => {
@@ -167,12 +173,18 @@ $errors = $view->getVariable("errors");   // Obtenemos array de errores
             langOptions.forEach(option => {
                 option.addEventListener('click', () => {
                     const lang = option.getAttribute('data-lang');
+                    const langName = option.querySelector('.lang-name').textContent;
+                    
+                    if (langBtnText) {
+                        langBtnText.textContent = langName;
+                    }
+                    
                     changeLanguage(lang);
                 });
             });
 
             document.addEventListener('click', (e) => {
-                if (!langSelector.contains(e.target)) {
+                if (langSelector && !langSelector.contains(e.target)) {
                     langSelector.classList.remove('active');
                 }
             });

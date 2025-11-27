@@ -22,7 +22,8 @@ $i18n_messages = array(
 
     // Dashboard
     'my_projects' => 'My Projects',
-    'your_projects' => 'Your Projects',
+    'your_projects' => 'Your projects',
+    'back_projects' => 'Back to Projects',
     'manage_projects_with_team' => 'Manage and collaborate on projects with your team',
     'new_project' => 'New Project',
     'progress' => 'Progress',
@@ -40,8 +41,9 @@ $i18n_messages = array(
     'delete_project' => 'Delete Project',
     'delete_task' => 'Delete Task',
     'edit_task' => 'Edit Task',
-    'project_statistics' => 'Member Statistics',
+    'statistics_per_member' => 'Member Statistics',
     'member_since' => 'Member since',
+    'team_members' => 'Team Members',
     
     // Profile
     'profile' => 'My Profile',

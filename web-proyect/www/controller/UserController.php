@@ -123,6 +123,7 @@ class UserController extends BaseController {
         if (isset($_POST["button_change_User"])) {
             $userDB = $this->userDAO->get($_SESSION["currentuser"]);    // Obtenemos usuario a editar
             $userUpdate = new User($_SESSION["currentuser"]);           // Crearemos nuevo usuario con el ID de la sesion
+            $passwordError = false;  // Flag para saber si hay error en contraseña
 
             if (strlen($_POST["username"]) > 0) {       // Si se editó el alias se cambia, si no se deja el que está
                 $userUpdate->setUsername($_POST["username"]);
@@ -141,36 +142,41 @@ class UserController extends BaseController {
                     if ($_POST["new_password"] === $_POST["confirm_password"]) {    // Confirmación de nueva contraseña
                         $userUpdate->setPassword($_POST["new_password"]);
                     } else {    // Si la confirmación fallo
-                       $this->view->setVariable("new_password_ver_failed", "The password to confirm is incorrect");                                    
+                       $this->view->setVariable("new_password_ver_failed", "The password to confirm is incorrect");
+                       $passwordError = true;                                    
                     }
                 } else {        // Si al comprobar la contraseña actual, se introduzco incorrectamente
                     $this->view->setVariable("current_password_incorrect", "The password is incorrect");
+                    $passwordError = true;
                 }
            } else {         // Si no se quiere cambiar contraseña se deja como está
                 $userUpdate->setPassword($userDB["passwd"]);
            }
 
-           try {
-                $userUpdate->checkAttributes();     // Comprueba los atributos y actualiza usuario
-                $this->userDAO->update($userUpdate->getId(), $userUpdate->getUsername(), $userUpdate->getEmail(), $userUpdate->getPassword());
-           
-                // redirrecionamos a la pantalla de task
-                $this->view->redirect("membership", "dashboard");
+           // Solo actualizar si no hay errores de contraseña
+           if (!$passwordError) {
+               try {
+                    $userUpdate->checkAttributes();     // Comprueba los atributos y actualiza usuario
+                    $this->userDAO->update($userUpdate->getId(), $userUpdate->getUsername(), $userUpdate->getEmail(), $userUpdate->getPassword());
+               
+                    // redirrecionamos a la pantalla de task
+                    $this->view->redirect("membership", "dashboard");
 
-            } catch (ValidationException $ve) {             // Si fallan las validaciones
-               $errors = $ve->getErrors();
-               $this->view->setVariable("errors", $errors);
-           } catch (PDOException $pdoe) {                   // Si fallan el alias o/y correo por duplicados
-                $msg = $pdoe->errorInfo[2] ?? $pdoe->getMessage();
-                if (preg_match("/Duplicate entry '([^']*)' for key '([^']+)'/i", $msg, $m)) {
-                    $duplicateValue = $m[1];    // 'juan'
-                    $indexName      = $m[2];    // 'username_unique'
+                } catch (ValidationException $ve) {             // Si fallan las validaciones
+                   $errors = $ve->getErrors();
+                   $this->view->setVariable("errors", $errors);
+               } catch (PDOException $pdoe) {                   // Si fallan el alias o/y correo por duplicados
+                    $msg = $pdoe->errorInfo[2] ?? $pdoe->getMessage();
+                    if (preg_match("/Duplicate entry '([^']*)' for key '([^']+)'/i", $msg, $m)) {
+                        $duplicateValue = $m[1];    // 'juan'
+                        $indexName      = $m[2];    // 'username_unique'
 
-                    $atribute = "";
-                    $regex = preg_replace('/_unique$/i', $indexName, $atribute);
-                    $this->view->setVariable($atribute, "Value to " . $atribute + " '" . $duplicateValue + "' is not disponible. Please choose other.");
+                        $atribute = "";
+                        $regex = preg_replace('/_unique$/i', $indexName, $atribute);
+                        $this->view->setVariable($atribute, "Value to " . $atribute + " '" . $duplicateValue + "' is not disponible. Please choose other.");
+                    }
                 }
-            }
+           }
              
         }
 
