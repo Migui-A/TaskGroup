@@ -28,6 +28,7 @@ $projects = $view->getVariable("projects", []);
 
 $userName = $user['name'] ?? '';
 $userEmail = $user['email'] ?? '';
+$errors = $view->getVariable("errors", []);   // Obtenemos array de errores
 
 ?>
 
@@ -255,6 +256,10 @@ $userEmail = $user['email'] ?? '';
                 <textarea id="project-description" name="project_description"
                     placeholder="<?= $i18n_messages['description_placeholder'] ?>" rows="10"></textarea>
 
+                <?php if (isset($errors["description"])): ?>
+                    <p class="error"><?= $errors["description"] ?></p>
+                <?php endif; ?>
+
                 <div class="modal-actions">
                     <button type="button" id="cancel-btn"
                         class="btn btn-secondary"><?= $i18n_messages['cancel'] ?></button>
@@ -337,8 +342,8 @@ $userEmail = $user['email'] ?? '';
                 <!-- Mostrador de error de contraseña -->
                 <?php if (isset($errors["password"])): ?>
                     <p class="errorRegister"><?= $errors["password"] ?></p>
-                <?php else: ?>
-                    <p class="errorRegister"><?= $view->getVariable("new_password_ver_failed") ?></p>
+                <?php elseif (strlen($errorPass = $view->getVariable("new_password_ver_failed")) > 0): ?>
+                    <p class="errorRegister"><?= $errorPass ?></p>
                 <?php endif; ?>
 
                 <label for="new-password" class="form-label"><?= $i18n_messages['new_password'] ?></label>
@@ -346,8 +351,8 @@ $userEmail = $user['email'] ?? '';
                     placeholder="<?= $i18n_messages['min_6_characters'] ?>" class="profile-input">
 
                 <!-- Mostrador de error de validación de contraseña -->
-                <?php if (isset($errors["current_password_incorrect"])): ?>
-                    <p class="errorRegister"><?= $errors["current_password_incorrect"] ?></p>
+                <?php if (($errorPass = $view->getVariable("current_password_incorrect")) > 0): ?>
+                    <p class="errorRegister"><?= $errorPass ?></p>
                 <?php endif; ?>
 
                 <label for="confirm-password" class="form-label"><?= $i18n_messages['confirm_password'] ?></label>

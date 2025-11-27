@@ -105,7 +105,7 @@ class Project {
         }
 
         // VARCHAR(500) NOT NULL
-        $this->setDescription(trim($this->description));
+        $this->setDescription(trim($this->getDescription()));
         if ($this->description === NULL || strlen($this->description) > 500) {
             $errors["description"] = "description length not valid";
         }

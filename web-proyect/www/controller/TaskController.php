@@ -93,7 +93,7 @@ class TaskController extends BaseController
         }
 
         // Mostrar formulario para añadir tarea o lo que sea necesario
-        $this->view->render("layouts", "task");
+        $this->view->redirect("project", "task");
 
     }
 
@@ -161,7 +161,7 @@ class TaskController extends BaseController
             }
         }
 
-        $this->view->render("layouts", "task");
+        $this->view->redirect("project", "task");
     }
 
     /**

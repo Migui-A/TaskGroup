@@ -25,7 +25,7 @@ $project = $view->getVariable('project', []);
 $tasks = $view->getVariable('tasks', []);
 $members = $view->getVariable('members', []);
 $stats = $view->getVariable('stats', ['total_tasks' => 0, 'num_tasks_pending' => 0, 'num_tasks_completed' => 0, 'percent' => 0]);
-
+$errors = $view->getVariable("errors", []);
 // Datos del proyecto
 $projName = $project['name'] ?? ($project->title ?? 'Proyecto');
 $projDesc = $project['description'] ?? '';
@@ -236,6 +236,12 @@ $projId = $project['id'] ?? '';
 
                 <div class="form-group"><label for="edit-task-name"><?= $i18n_messages['task_name'] ?></label><input
                         type="text" id="edit-task-name" name="edit-task-name" required></div>
+
+                 <!-- Mostrar error de nombre demasiado largo-->
+                <?php if (isset($errors["name"])): ?>
+                    <p class="errorRegister"><?= $errors["name"] ?></p>
+                <?php endif; ?>
+
                 <div class="form-group"><label for="edit-task-user"><?= $i18n_messages['task_user'] ?></label>
                     <select id="edit-task-user" name="edit-task-user">
                         <?php foreach ($members as $m): ?>
@@ -271,6 +277,12 @@ $projId = $project['id'] ?? '';
                 <div class="form-group"><label for="task-name"><?= $i18n_messages['task_name'] ?></label><input
                         type="text" id="task-name" name="task-name"
                         placeholder="<?= $i18n_messages['task_placeholder'] ?>" required></div>
+                        
+                <!-- Mostrar error de nombre demasiado largo-->
+                <?php if (isset($errors["name"])): ?>
+                    <p class="errorRegister"><?= $errors["name"] ?></p>
+                <?php endif; ?>
+
                 <div class="form-group"><label for="task-user"><?= $i18n_messages['task_user'] ?></label>
                     <select id="task-user" name="task-user">
                         <?php foreach ($members as $m): ?>
@@ -303,7 +315,7 @@ $projId = $project['id'] ?? '';
 
                 <!-- Mostrar error de correo no existente-->
                 <?php if (isset($errors["email"])): ?>
-                    <p class="errorRegister"><?= $errors["current_password_incorrect"] ?></p>
+                    <p class="errorRegister"><?= $errors["email"] ?></p>
                 <?php endif; ?>
 
                 <div class="modal-actions"><button type="button" id="user-modal-cancel-btn"
