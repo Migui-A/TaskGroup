@@ -28,11 +28,12 @@
 
 body {
   background: linear-gradient(to bottom right, var(--taskgroup-bg-light), var(--taskgroup-bg-dark));
-  min-height: 100vh;
+  height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
   color: var(--text-dark);
+  overflow: auto;
 }
 
 /* =============================== */
@@ -41,11 +42,15 @@ body {
 .container {
   text-align: center;
   position: relative;
+  width: 100%;
+  max-width: 100%;
+  padding: 0 20px;
+  box-sizing: border-box;
 }
 
 /* ---------- Logo y descripción ---------- */
 .logo {
-  margin-bottom: 2rem;
+  margin-bottom: 0.8rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -54,11 +59,11 @@ body {
 
 /* Contenedor del ícono SVG - Solución para el icono */
 .icon-taskgroup {
-  width: 70px;
-  height: 70px;
-  margin-bottom: 0.7rem; 
+  width: 55px;
+  height: 55px;
+  margin-bottom: 0.4rem; 
   background-color: var(--taskgroup-green); /* Fondo verde */
-  border-radius: 1.25rem;
+  border-radius: 1rem;
   position: relative;
   /* Centrar el SVG dentro del contenedor */
   display: flex; 
@@ -67,7 +72,7 @@ body {
   /* Eliminar la simulación de box-shadow */
   box-shadow: none; 
   transform: scale(0.85); 
-  padding: 10px; /* Pequeño padding interno para el SVG */
+  padding: 8px; /* Pequeño padding interno para el SVG */
 }
 
 /* Estilo para el SVG (el icono real) */
@@ -83,15 +88,17 @@ body {
 }
 
 .logo h1 {
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   font-weight: 700;
-  margin-top: 1rem;
+  margin-top: 0.4rem;
+  margin-bottom: 0.2rem;
 }
 
 .logo p {
   color: var(--text-muted);
-  font-size: 0.95rem;
+  font-size: 0.8rem;
   font-weight: 500;
+  margin-bottom: 0;
 }
 
 /* ---------- Tarjeta principal ---------- */
@@ -99,21 +106,22 @@ body {
   background-color: var(--card-bg);
   border-radius: 1rem;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-  padding: 2.2rem 2rem;
+  padding: 1.6rem 1.6rem;
   width: 360px;
+  max-width: 100%;
   margin: 0 auto;
 }
 
 .card h2 {
-  font-size: 1.4rem;
-  margin-bottom: 0.3rem;
+  font-size: 1.2rem;
+  margin-bottom: 0.2rem;
   font-weight: 700;
 }
 
 .card p {
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   color: var(--text-muted);
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
 }
 
 /* ---------- Pestañas ---------- */
@@ -121,7 +129,7 @@ body {
   display: flex;
   background-color: var(--input-bg);
   border-radius: var(--radius);
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   padding: 0.25rem;
 }
 
@@ -157,21 +165,22 @@ body {
 
 label {
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   display: block;
-  margin-top: 0.5rem;
+  margin-top: 0.3rem;
 }
 
 input {
   width: 100%;
-  margin: 0.4rem 0 1.2rem;
-  padding: 0.8rem;
+  margin: 0.3rem 0 0.8rem;
+  padding: 0.7rem;
   border-radius: var(--radius);
   border: 1px solid var(--input-border);
   background-color: var(--input-bg);
   outline: none;
   transition: border-color 0.2s;
   color: var(--text-dark);
+  font-size: 0.9rem;
 }
 
 input::placeholder {
@@ -186,14 +195,14 @@ input:focus {
 /* ---------- Botones ---------- */
 .btn {
   width: 100%;
-  padding: 0.9rem;
+  padding: 0.8rem;
   border: none;
   border-radius: var(--radius);
   cursor: pointer;
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 0.9rem;
   transition: background-color 0.2s;
-  margin-top: 0.5rem;
+  margin-top: 0.3rem;
 }
 
 .btn-primary {
@@ -224,106 +233,15 @@ input:focus {
   font-size: 0.8rem;
 }
 
-/* =============================== */
-/*          Media Queries          */
-/* =============================== */
 
-/* Pantallas medianas (≤768px) */
-@media (max-width: 768px) {
-  body {
-    padding: 40px 20px;
-  }
-
-  .card {
-    width: 420px;
-  }
-
-  .logo {
-    margin-bottom: 1.5rem;
-  }
-
-  .logo h1 {
-    font-size: 1.2rem;
-  }
-
-  .logo p {
-    font-size: 0.9rem;
-  }
-
-  .help-icon {
-    bottom: -2.5rem;
-    right: 0;
-  }
-}
-
-/* Pantallas pequeñas (≤480px) */
-@media (max-width: 480px) {
-  body {
-    align-items: flex-start;
-    min-height: auto;
-    padding: 20px;
-  }
-
-  .container {
-    width: 100%;
-  }
-
-  .card {
-    width: 100%;
-    padding: 1.8rem 1.2rem;
-    border-radius: 0.8rem;
-    box-shadow: none;
-  }
-
-  .card h2 {
-    font-size: 1.3rem;
-  }
-
-  .card p {
-    font-size: 0.85rem;
-  }
-
-  .logo {
-    margin-bottom: 1rem;
-  }
-
-  .icon-taskgroup {
-    width: 60px;
-    height: 60px;
-    transform: scale(0.9);
-  }
-
-  input {
-    padding: 0.7rem;
-    margin: 0.4rem 0 1rem;
-    font-size: 0.9rem;
-  }
-
-  .btn {
-    padding: 0.8rem;
-    font-size: 0.9rem;
-  }
-
-  .tab {
-    padding: 0.6rem;
-    font-size: 0.85rem;
-  }
-
-  .help-icon {
-    display: none;
-  }
-
-  .language-selector-index {
-    top: 10px;
-    right: 10px;
-  }
-}
 
 /* --- Selector de Idioma (Index Page) --- */
 .language-selector-index {
-  position: relative;
+  position: fixed;
+  top: 20px;
+  right: 20px;
   display: inline-block;
-  margin-bottom: 1.5rem;
+  z-index: 1000;
 }
 
 .lang-btn-toggle {
@@ -349,17 +267,18 @@ input:focus {
 .lang-dropdown {
   position: absolute;
   top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
+  right: 0;
   background: white;
   border: 1px solid #e0e0e0;
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  min-width: 240px;
+  width: 240px;
   margin-top: 0.5rem;
   display: none;
   z-index: 1000;
   overflow: hidden;
+  max-height: 300px;
+  overflow-y: auto;
 }
 
 .language-selector-index.active .lang-dropdown {
@@ -424,23 +343,248 @@ input:focus {
   stroke: var(--taskgroup-green);
 }
 
-@media (max-width: 480px) {
+/* =============================== */
+/*          Media Queries          */
+/* =============================== */
+
+/* Pantallas grandes (≤1024px) */
+@media (max-width: 1024px) {
+  body {
+    padding: 40px 20px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 500px;
+  }
+}
+
+/* Pantallas medianas (≤768px) */
+@media (max-width: 768px) {
+  body {
+    padding: 40px 20px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .logo {
+    margin-bottom: 1.5rem;
+  }
+
+  .logo h1 {
+    font-size: 1.2rem;
+  }
+
+  .logo p {
+    font-size: 0.9rem;
+  }
+
+  .help-icon {
+    bottom: -2.5rem;
+    right: 0;
+  }
+
   .language-selector-index {
+    top: 20px;
+    right: 20px;
+  }
+
+  .lang-btn-toggle {
+    font-size: 0.8rem;
+    padding: 0.45rem 0.9rem;
+    gap: 0.4rem;
+  }
+
+  .lang-btn-toggle svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .lang-dropdown {
+    width: 220px;
+    right: 0;
+  }
+}
+
+/* Pantallas pequeñas (≤480px) */
+@media (max-width: 480px) {
+  body {
+    align-items: flex-start;
+    min-height: auto;
+    padding: 20px;
+  }
+
+  .container {
+    width: 100%;
+  }
+
+  .card {
+    width: 100%;
+    padding: 1.8rem 1.2rem;
+    border-radius: 0.8rem;
+    box-shadow: none;
+  }
+
+  .card h2 {
+    font-size: 1.3rem;
+  }
+
+  .card p {
+    font-size: 0.85rem;
+  }
+
+  .logo {
     margin-bottom: 1rem;
   }
-  
+
+  .icon-taskgroup {
+    width: 60px;
+    height: 60px;
+    transform: scale(0.9);
+  }
+
+  input {
+    padding: 0.7rem;
+    margin: 0.4rem 0 1rem;
+    font-size: 0.9rem;
+  }
+
+  .btn {
+    padding: 0.8rem;
+    font-size: 0.9rem;
+  }
+
+  .tab {
+    padding: 0.6rem;
+    font-size: 0.85rem;
+  }
+
+  .help-icon {
+    display: none;
+  }
+
+  .language-selector-index {
+    top: 20px;
+    right: 20px;
+  }
+
   .lang-btn-toggle {
     font-size: 0.75rem;
     padding: 0.4rem 0.8rem;
     gap: 0.3rem;
   }
-  
+
   .lang-btn-toggle svg {
     width: 14px;
     height: 14px;
   }
-  
+
   .lang-dropdown {
-    min-width: 200px;
+    width: 200px;
+    right: 0;
+  }
+}
+
+/* Pantallas muy pequeñas (≤390px) */
+@media (max-width: 390px) {
+  .card {
+    width: 100%;
+    padding: 1.6rem 1rem;
+  }
+
+  .card h2 {
+    font-size: 1.2rem;
+  }
+
+  input {
+    padding: 0.65rem;
+    font-size: 0.85rem;
+  }
+
+  .btn {
+    padding: 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .language-selector-index {
+    top: 15px;
+    right: 15px;
+  }
+
+  .lang-btn-toggle {
+    font-size: 0.7rem;
+    padding: 0.35rem 0.7rem;
+  }
+
+  .lang-dropdown {
+    width: 200px;
+    right: 0;
+  }
+}
+
+/* Pantallas extra pequeñas (≤320px) */
+@media (max-width: 320px) {
+  body {
+    padding: 15px;
+  }
+
+  .card {
+    width: 100%;
+    padding: 1.4rem 0.9rem;
+  }
+
+  .logo h1 {
+    font-size: 1.1rem;
+  }
+
+  .logo p {
+    font-size: 0.8rem;
+  }
+
+  .card h2 {
+    font-size: 1.1rem;
+  }
+
+  .card p {
+    font-size: 0.75rem;
+  }
+
+  input {
+    padding: 0.6rem;
+    font-size: 0.8rem;
+    margin: 0.3rem 0 0.8rem;
+  }
+
+  .btn {
+    padding: 0.7rem;
+    font-size: 0.8rem;
+  }
+
+  .tab {
+    padding: 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .language-selector-index {
+    top: 10px;
+    right: 10px;
+  }
+
+  .lang-btn-toggle {
+    font-size: 0.65rem;
+    padding: 0.3rem 0.6rem;
+  }
+
+  .lang-btn-toggle svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .lang-dropdown {
+    width: 180px;
+    right: 0;
   }
 }

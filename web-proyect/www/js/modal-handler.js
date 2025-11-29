@@ -29,10 +29,12 @@ function hideAlert(alertElement) {
 }
 
 function getFormError(formData) {
+    const optionalFields = ['project_id', 'current_password', 'new_password', 'confirm_password', 'delete_task', 'delete_project', 'button_change_User'];
+    
     for (let [key, value] of formData.entries()) {
         if (typeof value === 'string') {
             if (!value.trim() || value.trim() === '') {
-                if (key !== 'project_id' && !key.startsWith('csrf')) {
+                if (!optionalFields.includes(key) && !key.startsWith('csrf')) {
                     return `El campo "${key}" es requerido`;
                 }
             }

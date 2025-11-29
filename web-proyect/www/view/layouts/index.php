@@ -153,43 +153,6 @@ $errors = $view->getVariable("errors");   // Obtenemos array de errores
     </main>
 
     <script src="js/main.js"></script>
-    <script>
-        function changeLanguage(lang) {
-            window.location.href = 'index.php?controller=language&action=change&lang=' + lang;
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const langSelector = document.querySelector('.language-selector-index');
-            const langBtnToggle = document.querySelector('.language-selector-index .lang-btn-toggle');
-            const langOptions = document.querySelectorAll('.language-selector-index .lang-option');
-            const langBtnText = document.querySelector('#lang-btn-text-index');
-
-            if (langBtnToggle) {
-                langBtnToggle.addEventListener('click', () => {
-                    langSelector.classList.toggle('active');
-                });
-            }
-
-            langOptions.forEach(option => {
-                option.addEventListener('click', () => {
-                    const lang = option.getAttribute('data-lang');
-                    const langName = option.querySelector('.lang-name').textContent;
-                    
-                    if (langBtnText) {
-                        langBtnText.textContent = langName;
-                    }
-                    
-                    changeLanguage(lang);
-                });
-            });
-
-            document.addEventListener('click', (e) => {
-                if (langSelector && !langSelector.contains(e.target)) {
-                    langSelector.classList.remove('active');
-                }
-            });
-        });
-    </script>
 
 </body>
 </html>

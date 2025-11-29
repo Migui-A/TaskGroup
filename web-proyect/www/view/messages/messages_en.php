@@ -96,5 +96,12 @@ $i18n_messages = array(
     'add_user_btn' => 'Add User',
     'pending_status' => 'Pending',
     'resolved_status' => 'Resolved',
+    
+    // Error and validation messages
+    'field_required' => 'This field is required',
+    'current_password_incorrect' => 'The current password is incorrect',
+    'passwords_do_not_match' => 'Passwords do not match',
+    'operation_error' => 'Operation error',
+    'operation_success' => 'Operation completed successfully',
 )
 ?>

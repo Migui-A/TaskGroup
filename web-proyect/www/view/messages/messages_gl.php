@@ -96,5 +96,12 @@ $i18n_messages = array(
     'add_user_btn' => 'Engadir Usuario',
     'pending_status' => 'Pendente',
     'resolved_status' => 'Resuelto',
+    
+    // Mensaxes de erro e validación
+    'field_required' => 'Este campo é obrigatorio',
+    'current_password_incorrect' => 'O contrasinal actual é incorrecto',
+    'passwords_do_not_match' => 'Os contrasinais non coinciden',
+    'operation_error' => 'Erro na operación',
+    'operation_success' => 'Operación completada correctamente',
 )
 ?>

@@ -390,41 +390,6 @@ $projId = $project['id'] ?? '';
     </div>
     <script src="js/modal-handler.js"></script>
     <script src="js/task.js"></script>
-    <script>
-        function changeLanguage(lang) {
-            window.location.href = 'index.php?controller=language&action=change&lang=' + lang;
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const langSelectors = document.querySelectorAll('.language-selector');
-
-            langSelectors.forEach(langSelector => {
-                const langBtnToggle = langSelector.querySelector('.lang-btn-toggle');
-                const langOptions = langSelector.querySelectorAll('.lang-option');
-
-                if (langBtnToggle) {
-                    langBtnToggle.addEventListener('click', () => {
-                        langSelector.classList.toggle('active');
-                    });
-                }
-
-                langOptions.forEach(option => {
-                    option.addEventListener('click', () => {
-                        const lang = option.getAttribute('data-lang');
-                        changeLanguage(lang);
-                    });
-                });
-            });
-
-            document.addEventListener('click', (e) => {
-                langSelectors.forEach(langSelector => {
-                    if (!langSelector.contains(e.target)) {
-                        langSelector.classList.remove('active');
-                    }
-                });
-            });
-        });
-    </script>
 </body>
 
 </html>

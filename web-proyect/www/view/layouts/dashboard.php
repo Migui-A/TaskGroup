@@ -78,11 +78,16 @@ $old = $view->getVariable('old', []);
             <div class="app-logo-and-text-group">
                 <div class="logo-icon-dashboard" aria-hidden="true">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-                        <path d="M12.37 8.87988H17.62" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                        <path d="M6.38 8.87988L7.13 9.62988L9.38 7.37988" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                        <path d="M12.37 15.8799H17.62" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                        <path d="M6.38 15.8799L7.13 16.6299L9.38 14.3799" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                        <path d="M9 22H15C20 22 22 20 22 15V9C22 4 20 2 15 2H9C4 2 2 4 2 9V15C2 20 4 22 9 22Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M12.37 8.87988H17.62" stroke="white" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M6.38 8.87988L7.13 9.62988L9.38 7.37988" stroke="white" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M12.37 15.8799H17.62" stroke="white" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M6.38 15.8799L7.13 16.6299L9.38 14.3799" stroke="white" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M9 22H15C20 22 22 20 22 15V9C22 4 20 2 15 2H9C4 2 2 4 2 9V15C2 20 4 22 9 22Z"
+                            stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                 </div>
                 <div class="app-title-stacked-group">
@@ -135,7 +140,8 @@ $old = $view->getVariable('old', []);
 
             <!-- Información usuario -->
             <div class="user-profile js-open-profile-modal">
-                <div class="user-avatar-lg avatar-de"><?= $userName ? strtoupper(substr($userName, 0, 2)) : '??' ?></div>
+                <div class="user-avatar-lg avatar-de"><?= $userName ? strtoupper(substr($userName, 0, 2)) : '??' ?>
+                </div>
                 <div class="user-details">
                     <span class="user-name"><?= htmlspecialchars($userName) ?></span>
                     <span class="user-email"><?= htmlspecialchars($userEmail) ?></span>
@@ -249,7 +255,8 @@ $old = $view->getVariable('old', []);
             <form id="project-form" action="index.php?controller=project&amp;action=add" method="POST">
                 <label for="project-name"><?= $i18n_messages['enter_project_name'] ?></label>
                 <input type="text" id="project-name" name="project_name"
-                    placeholder="<?= $i18n_messages['project_placeholder'] ?>" required value="<?= htmlspecialchars($old['project_name'] ?? '') ?>">
+                    placeholder="<?= $i18n_messages['project_placeholder'] ?>" required
+                    value="<?= htmlspecialchars($old['project_name'] ?? '') ?>">
 
                 <!-- Error con el nombre del proyecto -->
                 <?php if (isset($errors["name"])): ?>
@@ -258,7 +265,8 @@ $old = $view->getVariable('old', []);
 
                 <label for="project-description"><?= $i18n_messages['enter_project_description'] ?></label>
                 <textarea id="project-description" name="project_description"
-                    placeholder="<?= $i18n_messages['description_placeholder'] ?>" rows="10"><?= htmlspecialchars($old['project_description'] ?? '') ?></textarea>
+                    placeholder="<?= $i18n_messages['description_placeholder'] ?>"
+                    rows="10"><?= htmlspecialchars($old['project_description'] ?? '') ?></textarea>
 
                 <?php if (isset($errors["description"])): ?>
                     <p class="error"><?= $errors["description"] ?></p>
@@ -281,11 +289,10 @@ $old = $view->getVariable('old', []);
             <h2 class="profile-title"><?= $i18n_messages['profile'] ?></h2>
             <p class="profile-subtitle"><?= $i18n_messages['manage_personal_info'] ?></p>
 
-            <div id="profile-alert" class="alert-message"></div>
-
             <!-- Targeta con información actual -->
             <div class="user-info-card">
-                <div class="user-avatar-lg avatar-de"><?= $userName ? strtoupper(substr($userName, 0, 2)) : 'DE' ?></div>
+                <div class="user-avatar-lg avatar-de"><?= $userName ? strtoupper(substr($userName, 0, 2)) : 'DE' ?>
+                </div>
                 <div class="user-details-large">
                     <span class="user-name-large"><?= htmlspecialchars($userName) ?></span>
                     <span class="user-email-large"><?= htmlspecialchars($userEmail) ?></span>
@@ -365,6 +372,10 @@ $old = $view->getVariable('old', []);
                     <p class="errorRegister"><?= $errors["new_password_ver_failed"] ?></p>
                 <?php endif; ?>
 
+
+                <div id="profile-alert" class="alert-message"></div>
+
+
                 <div class="modal-actions">
                     <button type="button" id="cancel-profile-btn"
                         class="btn btn-secondary"><?= $i18n_messages['cancel'] ?></button>
@@ -377,11 +388,6 @@ $old = $view->getVariable('old', []);
 
     <script src="js/modal-handler.js"></script>
     <script src="js/dashboard.js"></script>
-    <script>
-        function changeLanguage(lang) {
-            window.location.href = 'index.php?controller=language&action=change&lang=' + lang;
-        }
-    </script>
 </body>
 
 </html>
