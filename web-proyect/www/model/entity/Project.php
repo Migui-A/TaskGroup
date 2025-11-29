@@ -105,9 +105,9 @@ class Project {
             $errors["name"] = i18n("project_name_length_invalid");
         }
 
-        // VARCHAR(500) NOT NULL
+        // VARCHAR(500) - OPTIONAL
         $this->setDescription(trim($this->getDescription()));
-        if ($this->description === NULL || strlen($this->description) > 500) {
+        if ($this->description !== NULL && strlen($this->description) > 500) {
             $errors["description"] = i18n("project_description_length_invalid");
         }
 

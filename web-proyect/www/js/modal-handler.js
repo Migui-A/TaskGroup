@@ -49,7 +49,7 @@ function hideAlert(alertElement) {
 }
 
 function getFormError(formData) {
-    const optionalFields = ['project_id', 'current_password', 'new_password', 'confirm_password', 'delete_task', 'delete_project', 'button_change_User'];
+    const optionalFields = ['project_id', 'project_description', 'current_password', 'new_password', 'confirm_password', 'delete_task', 'delete_project', 'button_change_User'];
     
     for (let [key, value] of formData.entries()) {
         if (typeof value === 'string') {
