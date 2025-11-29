@@ -10,6 +10,7 @@ require_once(__DIR__ . "/../model/dao/StatsDAO.php");
 require_once(__DIR__ . "/../model/entity/Task.php");
 
 require_once(__DIR__ . "/../core/ValidationException.php");
+require_once(__DIR__ . "/../core/I18n.php");
 
 /**
  * Controlador de tareas cuya función es la inserción, edición o borrado de tareas
@@ -87,7 +88,7 @@ class TaskController extends BaseController
                     $this->statsDAO->updateAddTaskPending($task->getId_project());        // Actualizamos estadísticas
 
                     if ($this->isAjax()) {
-                        $this->jsonResponse(true, "Tarea creada correctamente");
+                        $this->jsonResponse(true, i18n('task_created_successfully'));
                     }
 
                     // RENDERIZAR TASK
@@ -102,7 +103,7 @@ class TaskController extends BaseController
                     $this->view->setVariable("errors", $errors, true);
                 }
             } else {
-                $errorMsg = "This user is not in the project";
+                $errorMsg = i18n('user_not_in_project');
                 if ($this->isAjax()) {
                     $this->jsonResponse(false, $errorMsg);
                 }
@@ -181,7 +182,7 @@ class TaskController extends BaseController
                     }
 
                     if ($this->isAjax()) {
-                        $this->jsonResponse(true, "Tarea actualizada correctamente");
+                        $this->jsonResponse(true, i18n('task_updated_successfully'));
                     }
 
                     $this->view->redirect("project", "task");

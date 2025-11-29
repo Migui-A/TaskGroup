@@ -19,6 +19,11 @@ $i18n_messages = array(
     'password' => 'Contraseña',
     'email' => 'Correo electrónico',
     'collaborative_task_management' => 'Gestión colaborativa de tareas en equipo',
+    'login_alias_placeholder' => 'Tu alias',
+    'login_password_placeholder' => 'Tu contraseña',
+    'register_alias_placeholder' => 'Elige un alias',
+    'register_email_placeholder' => 'Añade un correo electrónico',
+    'register_password_placeholder' => 'Crea una contraseña',
 
     // Dashboard
     'my_projects' => 'Mis Proyectos',
@@ -52,6 +57,7 @@ $i18n_messages = array(
     'new_password' => 'Nueva Contraseña',
     'confirm_password' => 'Confirmar Nueva Contraseña',
     'change_password_optional' => 'Cambiar Contraseña (opcional)',
+    'current_password_placeholder' => 'Tu contraseña actual',
 
     // Formularios / validaciones
     'enter_project_name' => 'Nombre del Proyecto',
@@ -102,5 +108,28 @@ $i18n_messages = array(
     'passwords_do_not_match' => 'Las contraseñas no coinciden',
     'operation_error' => 'Error en la operación',
     'operation_success' => 'Operación completada correctamente',
+    'confirm_password_incorrect' => 'La contraseña confirmada es incorrecta',
+    'user_not_in_project' => 'Este usuario no está en el proyecto',
+    'duplicate_value_not_available' => 'El valor ya existe. Por favor, elige otro',
+    'profile_update_error' => 'Error al actualizar el perfil',
+    'project_creation_error' => 'Error al crear el proyecto',
+    'invalid_response_format' => 'Formato de respuesta inválido',
+    'session_expired' => 'Sesión expirada. Por favor, inicia sesión nuevamente',
+    'task_created_successfully' => 'Tarea creada correctamente',
+    'task_updated_successfully' => 'Tarea actualizada correctamente',
+    'project_created_successfully' => 'Proyecto creado correctamente',
+    'user_added_successfully' => 'Usuario añadido al proyecto correctamente',
+    'user_already_in_project' => 'El usuario ya está en el proyecto',
+    'user_email_not_found' => 'El email no está asociado con ningún usuario',
+    
+    // Validación de longitud
+    'username_length_invalid' => 'La longitud del alias no es válida',
+    'username_contains_spaces' => 'El alias no puede contener espacios',
+    'email_not_valid' => 'El email no es válido',
+    'email_length_invalid' => 'La longitud del email no es válida',
+    'password_length_invalid' => 'La longitud de la contraseña no es válida',
+    'project_name_length_invalid' => 'La longitud del nombre del proyecto no es válida',
+    'project_description_length_invalid' => 'La longitud de la descripción no es válida',
+    'task_name_length_invalid' => 'La longitud del nombre de la tarea no es válida',
 );
 ?>

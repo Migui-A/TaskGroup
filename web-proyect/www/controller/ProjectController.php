@@ -9,6 +9,7 @@ require_once(__DIR__."/../model/dao/TaskDAO.php");
 require_once(__DIR__."/../model/dao/UserDAO.php");
 
 require_once(__DIR__."/../core/ValidationException.php");
+require_once(__DIR__."/../core/I18n.php");
 
 require_once(__DIR__."/../model/entity/User.php");
 require_once(__DIR__."/../model/entity/Stats.php");
@@ -197,7 +198,7 @@ class ProjectController extends BaseController {
                 $this->membershipDAO->create($this->currentUser->getId(), $projectID);  // Para el usuario lo linkamos al proyecto creado
 
                 if ($this->isAjax()) {
-                    $this->jsonResponse(true, "Proyecto creado correctamente", ['projectId' => $projectID]);
+                    $this->jsonResponse(true, i18n('project_created_successfully'), ['projectId' => $projectID]);
                 }
                 
                 // REDIRRECIONAR AL NUEVO PROYECTO CREADO
@@ -213,7 +214,7 @@ class ProjectController extends BaseController {
             } catch (PDOException $pdoe) {               // Si falla la inserción en la BBDD
                 $msg = $pdoe->errorInfo[2] ?? $pdoe->getMessage();
                 if ($this->isAjax()) {
-                    $this->jsonResponse(false, "Error al crear el proyecto: " . $msg);
+                    $this->jsonResponse(false, i18n('project_creation_error'));
                 }
             }
         }

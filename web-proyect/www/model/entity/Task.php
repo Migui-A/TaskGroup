@@ -1,6 +1,7 @@
 <?php
 
 require_once(__DIR__."/../../core/ValidationException.php");
+require_once(__DIR__."/../../core/I18n.php");
 
 
 /**
@@ -137,7 +138,7 @@ class Task {
      
         // VARCHAR(150) NOT NULL
         if ($this->name === NULL || strlen($this->name) <= 0 || strlen($this->name) > 150) {
-            $errors["name"] = "name length not valid";
+            $errors["name"] = i18n("task_name_length_invalid");
         }
 
         if (count($errors) > 0) {

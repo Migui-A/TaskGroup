@@ -2,6 +2,7 @@
 
 require_once(__DIR__ ."/../core/ViewManager.php");
 require_once(__DIR__ ."/../core/ValidationException.php");
+require_once(__DIR__ ."/../core/I18n.php");
 
 require_once(__DIR__ ."/../model/dao/UserDAO.php");
 require_once(__DIR__ ."/../model/entity/User.php");
@@ -145,14 +146,14 @@ class UserController extends BaseController {
                     if ($_POST["new_password"] === $_POST["confirm_password"]) {    // Confirmación de nueva contraseña
                         $userUpdate->setPassword($_POST["new_password"]);
                     } else {    // Si la confirmación fallo
-                        $errors["new_password_ver_failed"] = "The password to confirm is incorrect";
+                        $errors["new_password_ver_failed"] = i18n('confirm_password_incorrect');
                         if (!$this->isAjax()) {
                             $this->view->setVariable("errors", $errors, true);
                         }
                        $passwordError = true;                                    
                     }
                 } else {        // Si al comprobar la contraseña actual, se introduzco incorrectamente
-                    $errors["current_password_incorrect"] = "The password is incorrect";
+                    $errors["current_password_incorrect"] = i18n('current_password_incorrect');
                     if (!$this->isAjax()) {
                         $this->view->setVariable("errors", $errors, true);
                     }
@@ -169,7 +170,7 @@ class UserController extends BaseController {
                     $this->userDAO->update($userUpdate->getId(), $userUpdate->getUsername(), $userUpdate->getEmail(), $userUpdate->getPassword());
                
                     if ($this->isAjax()) {
-                        $this->jsonResponse(true, "Perfil actualizado correctamente");
+                        $this->jsonResponse(true, i18n('operation_success'));
                     }
                     
                     // redirrecionamos a la pantalla de task
@@ -185,7 +186,7 @@ class UserController extends BaseController {
                } catch (PDOException $pdoe) {                   // Si fallan el alias o/y correo por duplicados
                     $msg = $pdoe->errorInfo[2] ?? $pdoe->getMessage();
                     if ($this->isAjax()) {
-                        $this->jsonResponse(false, "Error al actualizar el perfil: " . $msg);
+                        $this->jsonResponse(false, i18n('profile_update_error'));
                     }
                     if (preg_match("/Duplicate entry '([^']*)' for key '([^']+)'/i", $msg, $m)) {
                         $duplicateValue = $m[1];    // 'juan'
@@ -193,13 +194,13 @@ class UserController extends BaseController {
 
                         $atribute = "";
                         $regex = preg_replace('/_unique$/i', $indexName, $atribute);
-                        $errors [$atribute] = "Value to " . $atribute . " '" . $duplicateValue . "' is not disponible. Please choose other.";
+                        $errors [$atribute] = i18n('duplicate_value_not_available');
                         $this->view->setVariable("errors", $errors, true);
                     }
                 }
            } else {
                if ($this->isAjax()) {
-                   $this->jsonResponse(false, $errors["new_password_ver_failed"] ?? $errors["current_password_incorrect"] ?? "Error en la contraseña");
+                   $this->jsonResponse(false, $errors["new_password_ver_failed"] ?? $errors["current_password_incorrect"] ?? i18n('operation_error'));
                }
            }
              

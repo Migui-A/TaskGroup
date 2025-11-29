@@ -19,6 +19,11 @@ $i18n_messages = array(
     'password' => 'Password',
     'email' => 'Email',
     'collaborative_task_management' => 'Collaborative task management for teams',
+    'login_alias_placeholder' => 'Your username',
+    'login_password_placeholder' => 'Your password',
+    'register_alias_placeholder' => 'Choose a username',
+    'register_email_placeholder' => 'Enter an email address',
+    'register_password_placeholder' => 'Create a password',
 
     // Dashboard
     'my_projects' => 'My Projects',
@@ -53,6 +58,7 @@ $i18n_messages = array(
     'new_password' => 'New Password',
     'confirm_password' => 'Confirm New Password',
     'change_password_optional' => 'Change Password (optional)',
+    'current_password_placeholder' => 'Your current password',
 
     // Forms / Validations
     'enter_project_name' => 'Project Name',
@@ -103,5 +109,28 @@ $i18n_messages = array(
     'passwords_do_not_match' => 'Passwords do not match',
     'operation_error' => 'Operation error',
     'operation_success' => 'Operation completed successfully',
+    'confirm_password_incorrect' => 'The confirm password is incorrect',
+    'user_not_in_project' => 'This user is not in the project',
+    'duplicate_value_not_available' => 'This value already exists. Please choose another',
+    'profile_update_error' => 'Error updating profile',
+    'project_creation_error' => 'Error creating project',
+    'invalid_response_format' => 'Invalid response format',
+    'session_expired' => 'Session expired. Please log in again',
+    'task_created_successfully' => 'Task created successfully',
+    'task_updated_successfully' => 'Task updated successfully',
+    'project_created_successfully' => 'Project created successfully',
+    'user_added_successfully' => 'User added to project successfully',
+    'user_already_in_project' => 'The user is already in the project',
+    'user_email_not_found' => 'The email is not associated with any user',
+    
+    // Length validation
+    'username_length_invalid' => 'Username length is not valid',
+    'username_contains_spaces' => 'Username cannot contain spaces',
+    'email_not_valid' => 'Email is not valid',
+    'email_length_invalid' => 'Email length is not valid',
+    'password_length_invalid' => 'Password length is not valid',
+    'project_name_length_invalid' => 'Project name length is not valid',
+    'project_description_length_invalid' => 'Project description length is not valid',
+    'task_name_length_invalid' => 'Task name length is not valid',
 )
 ?>

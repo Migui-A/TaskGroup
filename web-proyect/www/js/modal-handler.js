@@ -9,6 +9,26 @@
  * - Cerrar modal solo si el envío es exitoso
  */
 
+window.i18nAlerts = window.i18nAlerts || {
+    field_required: 'Field is required',
+    operation_success: 'Operation completed successfully',
+    operation_error: 'Operation error',
+    current_password_incorrect: 'The current password is incorrect',
+    confirm_password_incorrect: 'The confirm password is incorrect',
+    user_not_in_project: 'This user is not in the project',
+    duplicate_value_not_available: 'This value already exists. Please choose another',
+    profile_update_error: 'Error updating profile',
+    project_creation_error: 'Error creating project',
+    invalid_response_format: 'Invalid response format',
+    session_expired: 'Session expired. Please log in again',
+    task_created_successfully: 'Task created successfully',
+    task_updated_successfully: 'Task updated successfully',
+    project_created_successfully: 'Project created successfully',
+    user_added_successfully: 'User added to project successfully',
+    user_already_in_project: 'The user is already in the project',
+    user_email_not_found: 'The email is not associated with any user'
+};
+
 function showAlert(alertElement, message, type = 'error') {
     if (!alertElement) return;
     
@@ -35,7 +55,7 @@ function getFormError(formData) {
         if (typeof value === 'string') {
             if (!value.trim() || value.trim() === '') {
                 if (!optionalFields.includes(key) && !key.startsWith('csrf')) {
-                    return `El campo "${key}" es requerido`;
+                    return `${window.i18nAlerts.field_required}`;
                 }
             }
         }
@@ -81,7 +101,7 @@ function setupFormHandler(formId, alertId, onSuccess, endpoint) {
             const result = await response.json();
             
             if (result.success) {
-                showAlert(alertElement, result.message || 'Operación completada correctamente', 'success');
+                showAlert(alertElement, result.message || window.i18nAlerts.operation_success, 'success');
                 
                 setTimeout(() => {
                     form.reset();
@@ -89,7 +109,7 @@ function setupFormHandler(formId, alertId, onSuccess, endpoint) {
                     if (onSuccess) onSuccess();
                 }, 1500);
             } else {
-                showAlert(alertElement, result.message || 'Error en la operación', 'error');
+                showAlert(alertElement, result.message || window.i18nAlerts.operation_error, 'error');
             }
         } catch (error) {
             console.error('Error:', error);

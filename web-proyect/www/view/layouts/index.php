@@ -105,10 +105,10 @@ $errors = $view->getVariable("errors");   // Obtenemos array de errores
               action="index.php?controller=user&amp;action=login" method="POST">
 
           <label for="alias"><?= $i18n_messages['alias'] ?></label>
-          <input type="text" id="alias" name="username" placeholder="Tu alias">
+          <input type="text" id="alias" name="username" placeholder="<?= $i18n_messages['login_alias_placeholder'] ?>">
 
           <label for="password"><?= $i18n_messages['password'] ?></label>
-          <input type="password" id="password" name="password" placeholder="Tu contraseña">
+          <input type="password" id="password" name="password" placeholder="<?= $i18n_messages['login_password_placeholder'] ?>">
 
           <!-- Error de inicio de sesión -->
           <?php if (isset($errors["loginFallido"])): ?>
@@ -123,7 +123,7 @@ $errors = $view->getVariable("errors");   // Obtenemos array de errores
               action="index.php?controller=user&amp;action=register" method="POST">
 
           <label for="alias-reg"><?= $i18n_messages['alias'] ?></label>
-          <input type="text" id="alias-reg" name="username" placeholder="Elige un alias">
+          <input type="text" id="alias-reg" name="username" placeholder="<?= $i18n_messages['register_alias_placeholder'] ?>">
           
           <!-- Alias no valido -->
           <?php if (isset($errors["username"])): ?>
@@ -131,7 +131,7 @@ $errors = $view->getVariable("errors");   // Obtenemos array de errores
           <?php endif; ?>
 
           <label for="correo-reg"><?= $i18n_messages['email'] ?></label>
-          <input type="text" id="correo-reg" name="email" placeholder="Añade un correo electrónico">
+          <input type="text" id="correo-reg" name="email" placeholder="<?= $i18n_messages['register_email_placeholder'] ?>">
 
           <!-- Email no valido -->
           <?php if (isset($errors["email"])): ?>
@@ -139,7 +139,7 @@ $errors = $view->getVariable("errors");   // Obtenemos array de errores
           <?php endif; ?>
 
           <label for="password-reg"><?= $i18n_messages['password'] ?></label>
-          <input type="password" id="password-reg" name="password" placeholder="Crea una contraseña">
+          <input type="password" id="password-reg" name="password" placeholder="<?= $i18n_messages['register_password_placeholder'] ?>">
 
           <!-- Contraseña no valida -->
           <?php if (isset($errors["password"])): ?>

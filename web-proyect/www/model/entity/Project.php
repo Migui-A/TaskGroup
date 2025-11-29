@@ -1,6 +1,7 @@
 <?php
 
 require_once(__DIR__."/../../core/ValidationException.php");
+require_once(__DIR__."/../../core/I18n.php");
 
 
 /**
@@ -101,13 +102,13 @@ class Project {
         // VARCHAR(150) NOT NULL
         $this->setName(trim($this->name));
         if ($this->name === NULL || strlen($this->name) <= 0 || strlen($this->name) > 150) {
-            $errors["name"] = "Name length not valid";
+            $errors["name"] = i18n("project_name_length_invalid");
         }
 
         // VARCHAR(500) NOT NULL
         $this->setDescription(trim($this->getDescription()));
         if ($this->description === NULL || strlen($this->description) > 500) {
-            $errors["description"] = "Description length not valid";
+            $errors["description"] = i18n("project_description_length_invalid");
         }
 
         if (count($errors) > 0) {       // Si hay errores, se lanza una excepción con ellos

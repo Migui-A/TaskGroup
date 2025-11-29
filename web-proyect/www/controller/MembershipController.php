@@ -7,6 +7,8 @@ require_once(__DIR__."/../model/dao/StatsDAO.php");
 require_once(__DIR__."/../model/dao/ProjectDAO.php");
 require_once(__DIR__."/../model/dao/UserDAO.php");
 
+require_once(__DIR__."/../core/I18n.php");
+
 require_once(__DIR__."/../model/entity/Project.php");
 require_once(__DIR__."/../model/entity/Stats.php");
 
@@ -147,16 +149,16 @@ class MembershipController extends BaseController {
                     $this->membershipDAO->create($id, $_SESSION["currentproject"]);     // Añadimos relación
                     
                     if ($this->isAjax()) {
-                        $this->jsonResponse(true, "User with email ". $_POST["email"] . " added successfully");
+                        $this->jsonResponse(true, i18n('user_added_successfully'));
                     }
                     
-                    $this->view->setFlash("User with email ". $_POST["email"] . " added succesfully");     // Mostramos mensaje de que se añadio
+                    $this->view->setFlash(i18n('user_added_successfully'));     // Mostramos mensaje de que se añadio
                 
                     // REDIRRECIONAR A TASK
                     $this->view->redirect("project", "task");
                 
                 } else {        // Si ya está dentro del proyecto
-                    $errorMsg = "The user " . $_POST["email"] . " is already in the project";
+                    $errorMsg = i18n('user_already_in_project');
                     if ($this->isAjax()) {
                         $this->jsonResponse(false, $errorMsg);
                     }
@@ -164,7 +166,7 @@ class MembershipController extends BaseController {
                     $this->view->setVariable("errors", $errors, true);
                 }
             } else {        // Si no se encontró al usuario con el email
-                $errorMsg = "The email " . $_POST["email"] . " is not associated with an user";
+                $errorMsg = i18n('user_email_not_found');
                 if ($this->isAjax()) {
                     $this->jsonResponse(false, $errorMsg);
                 }

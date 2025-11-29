@@ -19,6 +19,11 @@ $i18n_messages = array(
     'password' => 'Contrasinal',
     'email' => 'Correo electrónico',
     'collaborative_task_management' => 'Xestión colaborativa de tarefas en equipo',
+    'login_alias_placeholder' => 'O teu alias',
+    'login_password_placeholder' => 'O teu contrasinal',
+    'register_alias_placeholder' => 'Escolle un alias',
+    'register_email_placeholder' => 'Engade un correo electrónico',
+    'register_password_placeholder' => 'Crea un contrasinal',
 
     // Dashboard
     'my_projects' => 'Os meus Proxectos',
@@ -53,6 +58,7 @@ $i18n_messages = array(
     'new_password' => 'Novo Contrasinal',
     'confirm_password' => 'Confirmar Novo Contrasinal',
     'change_password_optional' => 'Cambiar Contrasinal (opcional)',
+    'current_password_placeholder' => 'O teu contrasinal actual',
 
     // Formularios / validaciones
     'enter_project_name' => 'Nome do Proxecto',
@@ -103,5 +109,28 @@ $i18n_messages = array(
     'passwords_do_not_match' => 'Os contrasinais non coinciden',
     'operation_error' => 'Erro na operación',
     'operation_success' => 'Operación completada correctamente',
+    'confirm_password_incorrect' => 'O contrasinal de confirmación é incorrecto',
+    'user_not_in_project' => 'Este usuario non está no proxecto',
+    'duplicate_value_not_available' => 'Este valor xa existe. Por favor, escolle outro',
+    'profile_update_error' => 'Erro ao actualizar o perfil',
+    'project_creation_error' => 'Erro ao crear o proxecto',
+    'invalid_response_format' => 'Formato de resposta inválido',
+    'session_expired' => 'Sesión expirada. Por favor, inicia sesión novamente',
+    'task_created_successfully' => 'Tarefa creada correctamente',
+    'task_updated_successfully' => 'Tarefa actualizada correctamente',
+    'project_created_successfully' => 'Proxecto creado correctamente',
+    'user_added_successfully' => 'Usuario engadido ao proxecto correctamente',
+    'user_already_in_project' => 'O usuario xa está no proxecto',
+    'user_email_not_found' => 'O email non está asociado a ningún usuario',
+    
+    // Validación de lonxitude
+    'username_length_invalid' => 'A lonxitude do alias non é válida',
+    'username_contains_spaces' => 'O alias non pode conter espazos',
+    'email_not_valid' => 'O email non é válido',
+    'email_length_invalid' => 'A lonxitude do email non é válida',
+    'password_length_invalid' => 'A lonxitude do contrasinal non é válida',
+    'project_name_length_invalid' => 'A lonxitude do nome do proxecto non é válida',
+    'project_description_length_invalid' => 'A lonxitude da descrición non é válida',
+    'task_name_length_invalid' => 'A lonxitude do nome da tarefa non é válida',
 )
 ?>
