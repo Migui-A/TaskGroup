@@ -112,6 +112,7 @@ $projId = $project['id'] ?? '';
                 </div>
             </section>
 
+            <!-- Sección de LISTA DE TAREAS -->
             <div class="task-filters">
                 <button id="btn-filter-pending" class="filter-btn active">
                     <?= htmlspecialchars($i18n_messages['pending'] ?? 'Pendientes') ?>
@@ -132,7 +133,7 @@ $projId = $project['id'] ?? '';
                         // Comprobamos si el estado NO es 'resolved' (asumiendo que si no es 'resolved', es pendiente o 0)
                         $isPending = (isset($task['state']) && ($task['state'] === 0 || $task['state'] === '0' || $task['state'] !== 'resolved'));
 
-                        // Si tu base de datos usa BIT o TINYINT(1) para el estado, intval($task['state']) === 0 es más seguro.
+                        // Comprobamos si el estado es 0 (Pendiente)
                         if (intval($task['state'] ?? 0) === 0):
                             ?>
                             <div class="task-item" data-task-id="<?= htmlspecialchars($task['id']) ?>">
@@ -193,6 +194,7 @@ $projId = $project['id'] ?? '';
             </section>
         </div>
 
+        <!-- Miembros del proyecto -->
         <div class="main-right-column">
             <section class="card members-card">
                 <h2><?= htmlspecialchars($i18n_messages['team_members'] ?? 'Miembros del Equipo') ?></h2>
@@ -210,12 +212,14 @@ $projId = $project['id'] ?? '';
                         </li>
                     <?php endforeach; ?>
                 </ul>
+                <!-- Botón de añadir usuario -->
                 <button class="add-user-small-btn js-open-add-user-modal"
                     data-project-id="<?= htmlspecialchars($projId) ?>"><span
                         class="material-symbols-outlined">person_add</span>
                     <?= htmlspecialchars($i18n_messages['add_user'] ?? 'Añadir Usuario') ?></button>
             </section>
 
+            <!-- Estadísticas por miembro -->
             <section class="card stats-card">
                 <h2><?= htmlspecialchars($i18n_messages['statistics_per_member'] ?? 'Estadísticas por Miembro') ?></h2>
                 <?php foreach ($members as $m): ?>
@@ -249,7 +253,7 @@ $projId = $project['id'] ?? '';
                         type="text" id="edit-task-name" name="edit-task-name" required
                         value="<?= htmlspecialchars($old['edit-task-name'] ?? '') ?>"></div>
 
-                <!-- Mostrar error de nombre demasiado largo-->
+                <!-- Mostrar error de nombre -->
                 <?php if (isset($errors["name"])): ?>
                     <p class="errorRegister"><?= $errors["name"] ?></p>
                 <?php endif; ?>

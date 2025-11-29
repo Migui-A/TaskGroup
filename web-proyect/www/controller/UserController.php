@@ -53,15 +53,14 @@ class UserController extends BaseController {
         if(isset($_POST["username"]) && isset($_POST["password"])) {
             $id = $this->userDAO->checkLogin($_POST["username"], $_POST["password"]);   // Comprueba si existe credenciales
             
-            if ($id !== null) { 
-                // CORRECCIÓN 1: Usar "user_id" porque dashboard.php busca $_SESSION['user_id']
+            if ($id !== null) {     // Si obtenemos el ID del usuario (credenciales correctas)
                 $_SESSION["user_id"] = (int) $id; 
-                $_SESSION["currentuser"] = (int) $id; // La dejamos también por si acaso otra parte la usa
+                $_SESSION["currentuser"] = (int) $id; 
 
                 // Redirijimos al dashboard del usuario logueado
                 $this->view->redirect("membership", "dashboard");
 
-            } else {
+            } else {    // Si las credenciales son incorrectas
                 $errors = array();
                 $errors["loginFallido"] = "Credenciales incorrectas. Inténtalo de nuevo.";
                 $this->view->setVariable("errors", $errors);
@@ -107,7 +106,8 @@ class UserController extends BaseController {
             }
         }
 
-		$this->view->render("layouts", "index");      // VOLVER A LA PAGINA DE LOGIN
+        // Volvemos a mostrar el formulario de registro
+		$this->view->render("layouts", "index");      
     }
 
     /**

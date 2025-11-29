@@ -187,14 +187,14 @@ $old = $view->getVariable('old', []);
                     </div>
                 <?php else: ?> <!-- Si tenemos proyectos -->
                     <?php foreach ($projects as $project):      // Para cada proyecto que haya
-                                $projId = isset($project['ID']) ? $project['ID'] : ($project['id'] ?? '');
-                                $projName = $project['name'] ?? ($project['title'] ?? 'Proyecto');
-                                $projDesc = $project['description'] ?? '';
-                                $completed = isset($project['num_tasks_completed']) ? (int) $project['num_tasks_completed'] : (int) ($project['completedTasks'] ?? 0);
-                                $total = isset($project['totalTasks']) ? (int) $project['totalTasks'] : (int) ($project['total_tasks'] ?? 0);
-                                $percent = isset($project['percent']) ? round($project['percent']) : ($total > 0 ? round(($completed * 100) / $total) : 0);
-                                $memberCount = isset($project['numUsers']) ? (int) $project['numUsers'] : (isset($project['members']) ? count($project['members']) : 0);
-                                ?>
+                            $projId = isset($project['ID']) ? $project['ID'] : ($project['id'] ?? '');
+                            $projName = $project['name'] ?? ($project['title'] ?? 'Proyecto');
+                            $projDesc = $project['description'] ?? '';
+                            $completed = isset($project['num_tasks_completed']) ? (int) $project['num_tasks_completed'] : (int) ($project['completedTasks'] ?? 0);
+                            $total = isset($project['totalTasks']) ? (int) $project['totalTasks'] : (int) ($project['total_tasks'] ?? 0);
+                            $percent = isset($project['percent']) ? round($project['percent']) : ($total > 0 ? round(($completed * 100) / $total) : 0);
+                            $memberCount = isset($project['numUsers']) ? (int) $project['numUsers'] : (isset($project['members']) ? count($project['members']) : 0);
+                        ?>
 
                         <!-- Vista de proyecto -->
                         <article class="project-card">
@@ -268,6 +268,7 @@ $old = $view->getVariable('old', []);
                     placeholder="<?= $i18n_messages['description_placeholder'] ?>"
                     rows="10"><?= htmlspecialchars($old['project_description'] ?? '') ?></textarea>
 
+                <!-- Error con la descripción del proyecto -->
                 <?php if (isset($errors["description"])): ?>
                     <p class="error"><?= $errors["description"] ?></p>
                 <?php endif; ?>

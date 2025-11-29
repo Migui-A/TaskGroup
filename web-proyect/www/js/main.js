@@ -46,10 +46,9 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault(); // Evita envío si faltan campos
             alert('Por favor, completa todos los campos para registrarte.');
         }
-        // El PHP se encargará de registrar y redirigir si es exitoso
     });
 
-    // --- Language Selector ---
+    // --- Selector de lenguaje ---
     const langSelector = document.querySelector('.language-selector-index');
     const langBtnToggle = document.querySelector('.language-selector-index .lang-btn-toggle');
     const langOptions = document.querySelectorAll('.language-selector-index .lang-option');

@@ -1,4 +1,13 @@
 <?php
+
+/**
+ * i18n-alerts.php
+ * 
+ * Define mensajes de alerta internacionalizados para su uso en JavaScript.
+ * 
+ * Authors: Miguel Ángel Seara Losada & David Simón Nóvoa
+ */
+
 require_once(__DIR__."/../../core/I18n.php");
 $i18n = I18n::getInstance();
 $i18n_messages = $i18n->getAllMessages();

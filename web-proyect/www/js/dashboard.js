@@ -7,7 +7,7 @@ function changeLanguage(lang) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    // --- Language Selector ---
+    // --- Selector de lenguaje ---
     const langSelector = document.querySelector('.language-selector');
     const langBtnToggle = document.querySelector('.language-selector .lang-btn-toggle');
     const langOptions = document.querySelectorAll('.language-selector .lang-option');
@@ -40,13 +40,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Modal de "Nuevo Proyecto" (ID: modal-overlay) ---
 
-    // Botones que abren el modal de "Nuevo Proyecto" (puede haber varios CTA)
+    // Botones que abren el modal de "Nuevo Proyecto" 
     const openModalBtns = document.querySelectorAll('.open-new-project');
 
-    // CORRECTO: Usamos el ID 'modal-overlay' que acabas de proporcionar
     const modalOverlay = document.getElementById('modal-overlay');
 
-    // CORRECTO: Usamos los IDs que están DENTRO del modal
     const closeModalBtn = document.getElementById('close-modal-btn'); 
     const cancelBtn = document.getElementById('cancel-btn');
 
@@ -64,7 +62,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Añadiendo verificación robusta: adjunta evento a todos los CTA
     if (openModalBtns && openModalBtns.length) {
         openModalBtns.forEach(btn => btn.addEventListener('click', (e) => {
             e.preventDefault();
@@ -85,13 +82,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Modal de "Perfil" (ID: profile-modal) ---
 
-    // CORRECTO: Usamos el ID 'profile-modal' que acabas de proporcionar
     const profileModal = document.getElementById('profile-modal'); 
 
-    // CORRECTO: Usamos el selector de la cabecera (header)
     const openProfileModalBtn = document.querySelector('.js-open-profile-modal');
 
-    // CORRECTO: Usamos el ID del botón de cierre DENTRO del modal
     const closeProfileModalBtn = document.getElementById('close-profile-modal-btn');
 
     // Botón de cancelar en el modal de perfil
@@ -110,7 +104,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // ✅ Verificaciones robustas
     if (openProfileModalBtn) openProfileModalBtn.addEventListener('click', openProfileModal);
     if (closeProfileModalBtn) closeProfileModalBtn.addEventListener('click', closeProfileModal);
     

@@ -32,7 +32,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // --- Variables y Selectores Reutilizables ---
     const pendingTaskList = document.getElementById('pending-tasks-list');
     const resolvedTaskList = document.getElementById('resolved-tasks-list');
 
@@ -46,11 +45,11 @@ document.addEventListener('DOMContentLoaded', () => {
      * Función genérica para alternar entre dos pestañas/filtros y sus contenidos.
      */
     const switchFilter = (tabToActivate, tabToDeactivate, listToShow, listToHide) => {
-        // 1. Manejo de las clases 'active' en los botones
+        // Manejo de las clases 'active' en los botones
         tabToDeactivate.classList.remove('active');
         tabToActivate.classList.add('active');
 
-        // 2. Manejo de la clase 'hidden' en las listas
+        // Manejo de la clase 'hidden' en las listas
         listToHide.classList.add('hidden');
         listToShow.classList.remove('hidden');
     };
@@ -205,8 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const editTaskIdInput = document.getElementById('edit-task-id');
     const editTaskNameInput = document.getElementById('edit-task-name');
-    // const editTaskUserInput = document.getElementById('edit-task-user'); // No se usa en el JS, solo en PHP
-    // const editTaskStatusInput = document.getElementById('edit-task-status'); // No se usa en el JS, solo en PHP
+
 
     const closeEditModal = () => editTaskModal.classList.add('hidden');
 
@@ -250,7 +248,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const openDeleteModalBtn = document.querySelector('.js-open-delete-project-modal');
     const closeDeleteModalBtn = document.getElementById('delete-modal-close-btn');
     const cancelDeleteModalBtn = document.getElementById('delete-modal-cancel-btn');
-    // const confirmDeleteBtn = document.getElementById('confirm-delete-btn'); // No se usa aquí
 
     const openDeleteModal = () => deleteProjectModal.classList.remove('hidden');
     const closeDeleteModal = () => deleteProjectModal.classList.add('hidden');
@@ -279,7 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const confirmTaskDeleteBtn = document.getElementById('confirm-task-delete-btn');
 
 
-    // 1. Abre el modal e inyecta el ID de la tarea
+    // Abre el modal e inyecta el ID de la tarea
     const openDeleteTaskModal = (e) => {
         const taskItem = e.currentTarget.closest('.task-item');
         const taskId = taskItem.getAttribute('data-task-id');
@@ -292,7 +289,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // 2. Cierra el modal
+    // Cierra el modal
     const closeDeleteTaskModal = () => {
         deleteTaskModal.classList.add('hidden');
         if (deleteTaskIDInput) {
@@ -300,7 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // 3. Envía el formulario al controlador (Acción de Confirmar)
+    // Envía el formulario al controlador (Acción de Confirmar)
     const sendDeleteRequest = () => {
         if (deleteTaskIDInput.value && deleteTaskForm) {
             // Configuramos la acción del formulario y el método
@@ -347,7 +344,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'create-task-alert',
         () => {
             closeModal();
-            setTimeout(() => location.reload(), 1500);
+            setTimeout(() => location.reload(), 1000);
         },
         'index.php?controller=task&action=add'
     );
@@ -358,7 +355,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'edit-task-alert',
         () => {
             closeEditModal();
-            setTimeout(() => location.reload(), 1500);
+            setTimeout(() => location.reload(), 1000);
         },
         'index.php?controller=task&action=edit'
     );
@@ -369,7 +366,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'add-user-alert',
         () => {
             closeUserModal();
-            setTimeout(() => location.reload(), 1500);
+            setTimeout(() => location.reload(), 1000);
         },
         'index.php?controller=membership&action=add'
     );

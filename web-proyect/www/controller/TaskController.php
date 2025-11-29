@@ -13,11 +13,13 @@ require_once(__DIR__ . "/../core/ValidationException.php");
 require_once(__DIR__ . "/../core/I18n.php");
 
 /**
+ * TaskController.php
+ * 
  * Controlador de tareas cuya función es la inserción, edición o borrado de tareas
- * * Authors: Miguel Ángel Seara Losada & David Simón Nóvoa
+ * 
+ * Authors: Miguel Ángel Seara Losada & David Simón Nóvoa
  */
-class TaskController extends BaseController
-{
+class TaskController extends BaseController{
 
     /**
      * Instancia del DAO para las tareas
@@ -46,8 +48,7 @@ class TaskController extends BaseController
     /**
      * Constructor del Task Controller
      */
-    public function __construct()
-    {
+    public function __construct(){
         parent::__construct();
         $this->taskDAO = new TaskDAO();
         $this->userDAO = new UserDAO();
@@ -59,8 +60,7 @@ class TaskController extends BaseController
      * Añade una nueva tarea al proyecto vinculado si es un envio POST. Si es GET, muestra formulario para añadir tarea
      * @return void
      */
-    public function add()
-    {
+    public function add(){
         // Si no está logueado
         if (!isset($_SESSION["currentuser"])) {
             if ($this->isAjax()) {
@@ -69,6 +69,7 @@ class TaskController extends BaseController
             throw new Exception("Not in session. Add a new task requires login");
         }
 
+        // Si no hay proyecto en sesión
         if (!isset($_SESSION["currentproject"])) {
             if ($this->isAjax()) {
                 $this->jsonResponse(false, "An error ocurred in the project access");
@@ -91,10 +92,10 @@ class TaskController extends BaseController
                         $this->jsonResponse(true, i18n('task_created_successfully'));
                     }
 
-                    // RENDERIZAR TASK
+                    // redirrecionamos a task
                     $this->view->redirect("project", "task");
 
-                } catch (ValidationException $ve) {
+                } catch (ValidationException $ve) {     // Si hay errores de validación
                     $errors = $ve->getErrors();
                     $errorMsg = implode(", ", array_values($errors));
                     if ($this->isAjax()) {
@@ -102,7 +103,7 @@ class TaskController extends BaseController
                     }
                     $this->view->setVariable("errors", $errors, true);
                 }
-            } else {
+            } else {            // Si el usuario no está en el proyecto
                 $errorMsg = i18n('user_not_in_project');
                 if ($this->isAjax()) {
                     $this->jsonResponse(false, $errorMsg);
@@ -111,7 +112,7 @@ class TaskController extends BaseController
             }
         }
 
-        // Mostrar formulario para añadir tarea o lo que sea necesario
+        // Mostrar formulario para añadir tarea
         if ($this->isAjax()) {
             $this->jsonResponse(false, "No se recibieron los datos del formulario");
         }
@@ -123,8 +124,7 @@ class TaskController extends BaseController
      * Editamos una tarea existente en un proyecto si es POST. Si es GET, mostramos formulario de edición
      * @return void
      */
-    public function edit()
-    {
+    public function edit() {
         // Si no está logueado
         if (!isset($_SESSION["currentuser"])) {
             if ($this->isAjax()) {
@@ -153,7 +153,7 @@ class TaskController extends BaseController
         if (isset($_POST["id_task"]) && isset($_POST["edit-task-name"]) && isset($_POST["edit-task-user"]) && isset($_POST["edit-task-status"])) {
             
             try {
-                $taskToUpdate = $this->taskDAO->get($_POST["id_task"], $_SESSION["currentproject"]);
+                $taskToUpdate = $this->taskDAO->get($_POST["id_task"], $_SESSION["currentproject"]);    // Obtenemos la tarea a actualizar
                 
                 $stateBefore = intval($taskToUpdate["state"]) === 1 ? true : false; // obtenemos el estado anterior de la tarea
 
@@ -165,7 +165,7 @@ class TaskController extends BaseController
                 $task->checkAttributes();   // Comprobamos atributos
 
                 $this->taskDAO->edit( $task->getId(), $task->getId_project(), $task->getId_user(),
-                        $task->getName(), $task->isState() ? 1 : 0);
+                        $task->getName(), $task->isState() ? 1 : 0);        // Editamos la tarea
 
                     // Actualiamos estadisticas en el caso de que haya cambiado de estado
                     if ($stateBefore !== $stateAfter) {
@@ -185,8 +185,10 @@ class TaskController extends BaseController
                         $this->jsonResponse(true, i18n('task_updated_successfully'));
                     }
 
+                    // redirrecionamos a task
                     $this->view->redirect("project", "task");
-            } catch (ValidationException $ve) {
+
+            } catch (ValidationException $ve) {     // Si hay errores de validación
                 $errors = $ve->getErrors();
                 $errorMsg = implode(", ", array_values($errors));
                 if ($this->isAjax()) {
@@ -202,6 +204,7 @@ class TaskController extends BaseController
             }
         }
 
+        // Mostramos formulario para editar tarea
         if ($this->isAjax()) {
             $this->jsonResponse(false, "No se recibieron todos los datos del formulario");
         }
@@ -217,9 +220,13 @@ class TaskController extends BaseController
         if (!isset($_SESSION["currentuser"])) {
             throw new Exception("Not in session. Delete a task requires login");
         }
+
+        // Si no hay proyecto en sesión
         if (!isset($_SESSION["currentproject"])) {
             throw new Exception("An error ocurred in the project access");
         }
+
+        // En caso de que no haya una tarea dada o seleccionada
         if (!isset($_POST["id_task"])) {
             throw new Exception("ID task not bringed in session");
         }
@@ -240,12 +247,12 @@ class TaskController extends BaseController
                 $this->statsDAO->updateDeleteTaskComplete($id_project); // Decrementa Completadas
             }
             
-            // RENDERIZAR TASK
+            // redirrecionamos a task
             $this->view->redirect("project", "task");
 
         }
 
-        // Mostrar el formulario para borrar (si no es POST o falta delete_task)
+        // Mostrar el formulario para borrar para el GET
         $this->view->render("layouts", "task");
 
     }
@@ -254,9 +261,8 @@ class TaskController extends BaseController
      * Alterna el estado de una tarea entre pendiente (0) y resuelta (1) (usado por el checkbox).
      * * @return void
      */
-    public function toggleState()
-    {
-        // 1. Establece la cabecera para devolver JSON
+    public function toggleState(){
+        // Establece la cabecera para devolver JSON
         header('Content-Type: application/json');
 
         // Verificar que el usuario esté logueado
@@ -264,6 +270,7 @@ class TaskController extends BaseController
             throw new Exception("Not in session. Delete a task requires login");
         }
 
+        // Verificar que haya un proyecto en sesión
         if (!isset($_SESSION["currentproject"])) {
             throw new Exception("An error ocurred in the project access");
         }
@@ -290,10 +297,10 @@ class TaskController extends BaseController
             $stateBefore = intval($taskBefore["state"]); // 0 o 1
             $newStateInt = intval($newState); // 0 o 1
 
-            // 2. Ejecutar la actualización en la base de datos
+            // Ejecutar la actualización en la base de datos
             $this->taskDAO->toggleState($taskId, $newStateInt);
 
-            // 3. Actualizar estadísticas solo si el estado ha cambiado
+            // Actualizar estadísticas solo si el estado ha cambiado
             if ($stateBefore !== $newStateInt) {
                 if ($newStateInt === 1) {
                     // Transición: Pendiente (0) -> Resuelta (1)
@@ -306,12 +313,10 @@ class TaskController extends BaseController
                 }
             }
 
-            // 4. Devuelve JSON de éxito
+            // Devuelve JSON de éxito
             echo json_encode(['success' => true]);
 
         } catch (Exception $e) {
-            // Devuelve el error real para debugging
-            error_log("Error en toggleState: " . $e->getMessage());
             echo json_encode(['success' => false, 'error' => 'Error de BBDD al actualizar: ' . $e->getMessage()]);
         }
     }

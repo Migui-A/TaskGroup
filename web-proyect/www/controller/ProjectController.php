@@ -17,7 +17,10 @@ require_once(__DIR__."/../model/entity/Project.php");
 
 
 /**
- * Controlador de que manejará la pagina dashboard para visualizar y añadira/borrará proyectos en base a las acciones que se tomen.
+ * ProjectController.php
+ * 
+ * Controlador de que manejará la pagina dashboard para visualizar y añadira/borrará proyectos en base a las acciones que se 
+ * tomen.
  * 
  *  Authors: Miguel Ángel Seara Losada & Dacid Simón Nóvoa
  */
@@ -67,7 +70,7 @@ class ProjectController extends BaseController {
     }
 
     /**
-     * Envia los elementos necesarios para task.php (el HTML+PHP)
+     * Envia los elementos necesarios para task.php 
      * @return void
      */
     public function task () {
@@ -76,14 +79,14 @@ class ProjectController extends BaseController {
             throw new Exception("Not in session. To access of thsi poyect please login");  
         }
 
-        // Prefer GET param if present, otherwise fallback to session.
+        // Comprobamos si se ha enviado el ID del proyecto por GET o si ya está en sesión
         if (isset($_GET['currentproject'])) {
             $projectId = (int)$_GET['currentproject'];
             $_SESSION['currentproject'] = $projectId;
         } elseif (isset($_SESSION['currentproject'])) {
             $projectId = (int)$_SESSION['currentproject'];
         } else {
-            throw new Exception("Project ID not specified");
+            throw new Exception("Project ID not specified");    // Si no es ninguno de los dos, error
         }
 
 
@@ -102,7 +105,7 @@ class ProjectController extends BaseController {
         // ------------------------------- Envio de estadisticas del proyecto ----------------------------------
 
 
-        $dbStats = $this->statsDAO->get($projectId);
+        $dbStats = $this->statsDAO->get($projectId);        // Obtenemos estadisticas
         $totalTasks = ((int)$dbStats['num_tasks_completed']) + ((int)$dbStats['num_tasks_pending']);
         $percent = $totalTasks>0 ? round(((int)$dbStats['num_tasks_completed']*100)/$totalTasks) : 0;
         $stats = [
@@ -118,35 +121,36 @@ class ProjectController extends BaseController {
 
 
         $tasksToView = [];
-        $dbTasks = $this->taskDAO->getTasksProject($projectId);
-        foreach ($dbTasks as $t) {
+        $dbTasks = $this->taskDAO->getTasksProject($projectId);     // Obtenemos una lisa de tareas
+        foreach ($dbTasks as $t) {      // Para cada tarea
             $tasksToView[] = [
                 'id' => $t['id'],
                 'name' => $t['name'],
                 'state' => $t['state'],
-                'assigned_alias' => $this->userDAO->getUsername((int)$t['id_user']),
+                'assigned_alias' => $this->userDAO->getUsername((int)$t['id_user'])     // Obtenemos el alias del usuario asignado
             ];
         }
         $this->view->setVariable('tasks', $tasksToView);
 
         // ---------------------------------- Envio de miembros del proyecto -----------------------------------
+
         $members = [];
-        $dbMembers = $this->membershipDAO->usersInProject($projectId);
-        foreach ($dbMembers as $m) {
-            $alias = $this->userDAO->getUsername($m);
+        $dbMembers = $this->membershipDAO->usersInProject($projectId);      // Obtenemos una lista de usuario vinculados
+        foreach ($dbMembers as $m) {        // Para cada miembro
+            $alias = $this->userDAO->getUsername($m);       // Obtenemos alias
             $completedCount = 0;
             $totalUserTasks = 0;
             
-            foreach ($dbTasks as $t) {
+            foreach ($dbTasks as $t) {      // Recorremos las tareas para ver cuantas tiene asignadas este usuario
                 if ($m == (int) $t['id_user']) {
                     $totalUserTasks++;
-                    if ($t['state'] === 1) {
+                    if ($t['state'] === 1) {        // Si la tarea está completada
                         $completedCount++;
                     }
                 }
             }
             
-            $memberPercent = $totalUserTasks > 0 ? round(($completedCount * 100) / $totalUserTasks) : 0;
+            $memberPercent = $totalUserTasks > 0 ? round(($completedCount * 100) / $totalUserTasks) : 0;    // Calculamos porcentaje de tareas completadas por el usuario
             $members[] = [
                 'id' => $m, 
                 'alias' => $alias, 
@@ -163,11 +167,12 @@ class ProjectController extends BaseController {
     }
 
     /**
-     * Leave current project (unset session variable) and go back to dashboard
+     * Abandona el proyecto actual y redirige al dashboard
+     * @return void
      */
     public function leave() {
-        if (isset($_SESSION['currentproject'])) unset($_SESSION['currentproject']);
-        $this->view->redirect('membership', 'dashboard');
+        if (isset($_SESSION['currentproject'])) unset($_SESSION['currentproject']);     // Eliminamos el identificador del proyecto
+        $this->view->redirect('membership', 'dashboard');   // Redirrecionamos al dashboard
     }
 
     /**
@@ -237,6 +242,7 @@ class ProjectController extends BaseController {
             throw new Exception("Not in session. To access of this poyect please login");        
         }
 
+        // Si no hay proyecto en sesión
         if (!isset($_SESSION["currentproject"])) {
             throw new Exception("An error ocurred in the project access");        
         }

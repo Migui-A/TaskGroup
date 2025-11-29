@@ -1,4 +1,4 @@
-    <?php
+<?php
 
     require_once(__DIR__ ."/../core/ViewManager.php");
     require_once(__DIR__ ."/../model/entity/User.php");
@@ -8,7 +8,7 @@
      * 
      * BaseController es la clase base que van a heredar todos los controladores.
      * 
-     * Contendrá una instancia de ViewModel que será accesible a todos los controladores hijos, junto una 
+     * Contendrá una instancia de ViewManager que será accesible a todos los controladores hijos, junto una 
      * instancia del usuario que se conecta.
      * 
      * Authors: Miguel Ángel Seara Losada & David Simón Novóa
@@ -41,10 +41,21 @@
             }
         }
 
+        /**
+         * Determina si la petición actual es una petición AJAX
+         * @return bool True si es una petición AJAX, false en caso contrario
+         */
         protected function isAjax() {
             return !empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
         }
 
+        /**
+         * Crea una respuesta JSON a enviar
+         * @param mixed $success Estado de exito o fracaso
+         * @param mixed $message Mensaje acompañanante al estado
+         * @param mixed $data Datos opcionales que se quieran enviar
+         * @return never
+         */
         protected function jsonResponse($success, $message, $data = null) {
             header('Content-Type: application/json');
             echo json_encode([
@@ -56,4 +67,4 @@
         }
     }
 
-    ?>
+?>

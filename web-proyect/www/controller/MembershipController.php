@@ -13,6 +13,8 @@ require_once(__DIR__."/../model/entity/Project.php");
 require_once(__DIR__."/../model/entity/Stats.php");
 
 /**
+ * MembershipController.php
+ * 
  * Controlador de memberships, cuya función será la el envio de datos necesarios al dashboard, junto añadir usuarios a un proyecto
  * a través de su correo
  * 
@@ -88,7 +90,7 @@ class MembershipController extends BaseController {
 
                 // Creamos una sublista con los datos del proyecto
                 $projects [] = [
-                    'ID' => $projectID,         // NO MOSTRAR EN PHPs
+                    'ID' => $projectID,         
                     'name' => $project["name"],
                     'description' => $project['description'],
                     'numUsers' => sizeof($usersInProject), 
@@ -100,7 +102,7 @@ class MembershipController extends BaseController {
 
         }
 
-        // Enviamos en la variable `projects` (dashboard espera esta variable)
+        // Enviamos la lista de proyectos
         $this->view->setVariable("projects", $projects);
 
         // ------------------------- Envio de cuenta iniciada ----------------------------------
@@ -114,7 +116,7 @@ class MembershipController extends BaseController {
 
         $this->view->setVariable("user", $user);        // Enviamos información usuario
 
-        // Renderizamos el dashboard usando la vista de layouts
+        // Renderizamos el dashboard 
         $this->view->render("layouts", "dashboard");
 
     }
@@ -154,7 +156,7 @@ class MembershipController extends BaseController {
                     
                     $this->view->setFlash(i18n('user_added_successfully'));     // Mostramos mensaje de que se añadio
                 
-                    // REDIRRECIONAR A TASK
+                    // redirrecionamos a task
                     $this->view->redirect("project", "task");
                 
                 } else {        // Si ya está dentro del proyecto
