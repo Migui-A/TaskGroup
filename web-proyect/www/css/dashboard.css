@@ -1372,6 +1372,10 @@ h1, h2, p {
         font-size: 11px;
     }
 
+    .header-group.right-group {
+        gap: 5px;
+    }
+
     .user-profile {
         padding: 3px 5px 3px 3px;
         gap: 5px;
