@@ -88,7 +88,7 @@ $i18n_messages = array(
     'manage_personal_info' => 'Manage your personal information and preferences',
     'alias_no_spaces' => 'Alias (no spaces)',
     'change_password_optional' => 'Change Password (optional)',
-    'min_6_characters' => 'Minimum 6 characters',
+    'new_password' => 'Insert new password',
     'repeat_new_password' => 'Repeat new password',
     
     // Task modals

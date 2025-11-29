@@ -361,7 +361,7 @@ $old = $view->getVariable('old', []);
 
                 <label for="new-password" class="form-label"><?= $i18n_messages['new_password'] ?></label>
                 <input type="password" id="new-password" name="new_password"
-                    placeholder="<?= $i18n_messages['min_6_characters'] ?>" class="profile-input">
+                    placeholder="<?= $i18n_messages['new_password'] ?>" class="profile-input">
 
                 <label for="confirm-password" class="form-label"><?= $i18n_messages['confirm_password'] ?></label>
                 <input type="password" id="confirm-password" name="confirm_password"

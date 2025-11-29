@@ -87,7 +87,7 @@ $i18n_messages = array(
     'manage_personal_info' => 'Gestiona tu información personal y preferencias',
     'alias_no_spaces' => 'Alias (sin espacios)',
     'change_password_optional' => 'Cambiar Contraseña (opcional)',
-    'min_6_characters' => 'Mínimo 6 caracteres',
+    'new_password' => 'Inserte nueva contraseña',
     'repeat_new_password' => 'Repite la nueva contraseña',
     
     // Modales de tareas
