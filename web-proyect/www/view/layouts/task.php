@@ -65,18 +65,25 @@ $projId = $project['id'] ?? '';
 
             <div class="project-actions">
                 <button class="action-btn delete-btn js-open-delete-project-modal"
-                    data-project-id="<?= htmlspecialchars($projId) ?>"><span
-                        class="material-symbols-outlined">delete</span>
-                    <?= htmlspecialchars($i18n_messages['delete_project'] ?? 'Eliminar Proyecto') ?></button>
+                    data-project-id="<?= htmlspecialchars($projId) ?>">
+                    <span class="material-symbols-outlined">delete</span>
+                    <span class="btn-text"><?= htmlspecialchars($i18n_messages['delete_project'] ?? 'Eliminar Proyecto') ?></span>
+                </button>
+
                 <button class="action-btn add-user-btn js-open-add-user-modal"
-                    data-project-id="<?= htmlspecialchars($projId) ?>"><span
-                        class="material-symbols-outlined">person_add</span>
-                    <?= htmlspecialchars($i18n_messages['add_user'] ?? 'Añadir Usuario') ?></button>
+                    data-project-id="<?= htmlspecialchars($projId) ?>">
+                    <span class="material-symbols-outlined">person_add</span>
+                    <span
+                        class="btn-text"><?= htmlspecialchars($i18n_messages['add_user'] ?? 'Añadir Usuario') ?></span>
+                </button>
+
                 <button class="action-btn new-task-btn js-open-create-task-modal"
-                    data-project-id="<?= htmlspecialchars($projId) ?>"><span
-                        class="material-symbols-outlined">add</span>
-                    <?= htmlspecialchars($i18n_messages['new_task'] ?? 'Nueva Tarea') ?></button>
+                    data-project-id="<?= htmlspecialchars($projId) ?>">
+                    <span class="material-symbols-outlined">add</span>
+                    <span class="btn-text"><?= htmlspecialchars($i18n_messages['new_task'] ?? 'Nueva Tarea') ?></span>
+                </button>
             </div>
+
         </div>
     </header>
 
@@ -232,14 +239,17 @@ $projId = $project['id'] ?? '';
                     class="modal-close-btn" aria-label="Cerrar">&times;</button>
             </div>
             <p class="modal-subtitle"><?= $i18n_messages['modify_task_fields'] ?></p>
+            <div id="edit-task-alert" class="alert-message"></div>
             <form id="edit-task-form" action="index.php?controller=task&amp;action=edit" method="POST">
 
-                <input type="hidden" id="edit-task-id" name="id_task" value="<?= htmlspecialchars($old['id_task'] ?? '') ?>">
+                <input type="hidden" id="edit-task-id" name="id_task"
+                    value="<?= htmlspecialchars($old['id_task'] ?? '') ?>">
 
                 <div class="form-group"><label for="edit-task-name"><?= $i18n_messages['task_name'] ?></label><input
-                        type="text" id="edit-task-name" name="edit-task-name" required value="<?= htmlspecialchars($old['edit-task-name'] ?? '') ?>"></div>
+                        type="text" id="edit-task-name" name="edit-task-name" required
+                        value="<?= htmlspecialchars($old['edit-task-name'] ?? '') ?>"></div>
 
-                 <!-- Mostrar error de nombre demasiado largo-->
+                <!-- Mostrar error de nombre demasiado largo-->
                 <?php if (isset($errors["name"])): ?>
                     <p class="errorRegister"><?= $errors["name"] ?></p>
                 <?php endif; ?>
@@ -247,7 +257,8 @@ $projId = $project['id'] ?? '';
                 <div class="form-group"><label for="edit-task-user"><?= $i18n_messages['task_user'] ?></label>
                     <select id="edit-task-user" name="edit-task-user">
                         <?php foreach ($members as $m): ?>
-                            <option value="<?= htmlspecialchars($m['id']) ?>" <?= (isset($old['edit-task-user']) && ((string)$old['edit-task-user'] === (string)$m['id'])) ? 'selected' : '' ?>> <?= htmlspecialchars($m['alias']) ?>
+                            <option value="<?= htmlspecialchars($m['id']) ?>" <?= (isset($old['edit-task-user']) && ((string) $old['edit-task-user'] === (string) $m['id'])) ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($m['alias']) ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -274,12 +285,14 @@ $projId = $project['id'] ?? '';
                     class="modal-close-btn" aria-label="Cerrar">&times;</button>
             </div>
             <p class="modal-subtitle"><?= $i18n_messages['add_new_task'] ?></p>
+            <div id="create-task-alert" class="alert-message"></div>
             <form id="create-task-form" method="POST" action="index.php?controller=task&amp;action=add">
                 <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
                 <div class="form-group"><label for="task-name"><?= $i18n_messages['task_name'] ?></label><input
                         type="text" id="task-name" name="task-name"
-                        placeholder="<?= $i18n_messages['task_placeholder'] ?>" required value="<?= htmlspecialchars($old['task-name'] ?? '') ?>"></div>
-                        
+                        placeholder="<?= $i18n_messages['task_placeholder'] ?>" required
+                        value="<?= htmlspecialchars($old['task-name'] ?? '') ?>"></div>
+
                 <!-- Mostrar error de nombre demasiado largo-->
                 <?php if (isset($errors["name"])): ?>
                     <p class="errorRegister"><?= $errors["name"] ?></p>
@@ -288,7 +301,8 @@ $projId = $project['id'] ?? '';
                 <div class="form-group"><label for="task-user"><?= $i18n_messages['task_user'] ?></label>
                     <select id="task-user" name="task-user">
                         <?php foreach ($members as $m): ?>
-                            <option name="task-user" value="<?= htmlspecialchars($m['alias']) ?>" <?= (isset($old['task-user']) && $old['task-user'] === $m['alias']) ? 'selected' : '' ?>>
+                            <option name="task-user" value="<?= htmlspecialchars($m['alias']) ?>"
+                                <?= (isset($old['task-user']) && $old['task-user'] === $m['alias']) ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($m['alias']) ?>
                             </option>
                         <?php endforeach; ?>
@@ -309,11 +323,13 @@ $projId = $project['id'] ?? '';
                     class="modal-close-btn" aria-label="Cerrar">&times;</button>
             </div>
             <p class="modal-subtitle"><?= $i18n_messages['introduce_user_email'] ?></p>
+            <div id="add-user-alert" class="alert-message"></div>
             <form id="add-user-form" method="POST" action="index.php?controller=membership&action=add">
                 <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
                 <div class="form-group"><label for="user-email"><?= $i18n_messages['user_email'] ?></label><input
                         type="email" id="user-email" name="email"
-                        placeholder="<?= $i18n_messages['user_email_placeholder'] ?>" required value="<?= htmlspecialchars($old['email'] ?? '') ?>"></div>
+                        placeholder="<?= $i18n_messages['user_email_placeholder'] ?>" required
+                        value="<?= htmlspecialchars($old['email'] ?? '') ?>"></div>
 
                 <!-- Mostrar error de correo no existente-->
                 <?php if (isset($errors["user_already_project"])): ?>
@@ -372,6 +388,7 @@ $projId = $project['id'] ?? '';
             </form>
         </div>
     </div>
+    <script src="js/modal-handler.js"></script>
     <script src="js/task.js"></script>
     <script>
         function changeLanguage(lang) {

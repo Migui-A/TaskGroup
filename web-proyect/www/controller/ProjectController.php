@@ -12,6 +12,7 @@ require_once(__DIR__."/../core/ValidationException.php");
 
 require_once(__DIR__."/../model/entity/User.php");
 require_once(__DIR__."/../model/entity/Stats.php");
+require_once(__DIR__."/../model/entity/Project.php");
 
 
 /**
@@ -175,6 +176,9 @@ class ProjectController extends BaseController {
     public function add () {
         // Si no está logueado
         if (!isset($_SESSION["currentuser"])) {
+            if ($this->isAjax()) {
+                $this->jsonResponse(false, "Not in session. To access in TaskGroup please login");
+            }
             throw new Exception("Not in session. To access in TaskGroup please login");
         }
 
@@ -192,18 +196,32 @@ class ProjectController extends BaseController {
                 $this->statsDAO->create($projectID);    // Añadimos unas estadisticas iniciales
                 $this->membershipDAO->create($this->currentUser->getId(), $projectID);  // Para el usuario lo linkamos al proyecto creado
 
+                if ($this->isAjax()) {
+                    $this->jsonResponse(true, "Proyecto creado correctamente", ['projectId' => $projectID]);
+                }
+                
                 // REDIRRECIONAR AL NUEVO PROYECTO CREADO
                 $this->view->redirect("project", "task", "currentproject=" . urlencode($projectID));
                 
             } catch (ValidationException $ve) {     // Si saltan las validaciones
                 $errors = $ve->getErrors();
+                $errorMsg = implode(", ", array_values($errors));
+                if ($this->isAjax()) {
+                    $this->jsonResponse(false, $errorMsg);
+                }
                 $this->view->setVariable("errors", $errors, true);
             } catch (PDOException $pdoe) {               // Si falla la inserción en la BBDD
                 $msg = $pdoe->errorInfo[2] ?? $pdoe->getMessage();
+                if ($this->isAjax()) {
+                    $this->jsonResponse(false, "Error al crear el proyecto: " . $msg);
+                }
             }
         }
 
         // MOSTRAR FORMULARIO/MODAL PARA CREAR PROYECTO
+        if ($this->isAjax()) {
+            $this->jsonResponse(false, "No se recibieron los datos del formulario");
+        }
         $this->view->redirect("membership", "dashboard");
 
     }

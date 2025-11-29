@@ -182,7 +182,9 @@
             <h2>Crear Nuevo Proyecto</h2>
             <p>Crea un proyecto para colaborar con tu equipo</p>
 
-            <form action="crear_proyecto.php" method="POST">
+            <div id="project-alert" class="alert-message"></div>
+
+            <form id="project-form" action="crear_proyecto.php" method="POST">
                 <label for="project-name">Nombre del Proyecto</label>
                 <input type="text" id="project-name" name="project_name" placeholder="Ej: Proyecto de TSW" required>
 
@@ -204,6 +206,8 @@
 
             <h2 class="profile-title">Mi Perfil</h2>
             <p class="profile-subtitle">Gestiona tu información personal y preferencias</p>
+
+            <div id="profile-alert" class="alert-message"></div>
 
             <div class="user-info-card">
                 <div class="user-avatar-lg avatar-de">DE</div>
@@ -267,6 +271,7 @@
             </form>
         </div>
     </div>
+    <script src="../../js/modal-handler.js"></script>
     <script src="../../js/dashboard.js"></script>
 
 </body>

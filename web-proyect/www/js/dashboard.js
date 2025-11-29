@@ -144,6 +144,28 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // --- Manejador del Formulario de Nuevo Proyecto ---
+    setupFormHandler(
+        'project-form',
+        'project-alert',
+        () => {
+            closeModal();
+            setTimeout(() => location.reload(), 1500);
+        },
+        'index.php?controller=project&action=add'
+    );
+
+    // --- Manejador del Formulario de Perfil ---
+    setupFormHandler(
+        'profile-form',
+        'profile-alert',
+        () => {
+            closeProfileModal();
+            setTimeout(() => location.reload(), 1500);
+        },
+        'index.php?controller=user&action=edit'
+    );
+
     // --- Project Card Navigation ---
     const projectCards = document.querySelectorAll('.project-card');
     projectCards.forEach(card => {

@@ -62,10 +62,16 @@ class TaskController extends BaseController
     {
         // Si no está logueado
         if (!isset($_SESSION["currentuser"])) {
+            if ($this->isAjax()) {
+                $this->jsonResponse(false, "Not in session. Add a new task requires login");
+            }
             throw new Exception("Not in session. Add a new task requires login");
         }
 
         if (!isset($_SESSION["currentproject"])) {
+            if ($this->isAjax()) {
+                $this->jsonResponse(false, "An error ocurred in the project access");
+            }
             throw new Exception("An error ocurred in the project access");
         }
 
@@ -80,19 +86,34 @@ class TaskController extends BaseController
                     $this->taskDAO->create($task->getId_project(), $task->getId_user(), $task->getName());  // Añadimos la tarea
                     $this->statsDAO->updateAddTaskPending($task->getId_project());        // Actualizamos estadísticas
 
+                    if ($this->isAjax()) {
+                        $this->jsonResponse(true, "Tarea creada correctamente");
+                    }
+
                     // RENDERIZAR TASK
                     $this->view->redirect("project", "task");
 
                 } catch (ValidationException $ve) {
                     $errors = $ve->getErrors();
+                    $errorMsg = implode(", ", array_values($errors));
+                    if ($this->isAjax()) {
+                        $this->jsonResponse(false, $errorMsg);
+                    }
                     $this->view->setVariable("errors", $errors, true);
                 }
             } else {
-                $this->view->setVariable("user_not_this_project", "This user not be in the project", true);
+                $errorMsg = "This user is not in the project";
+                if ($this->isAjax()) {
+                    $this->jsonResponse(false, $errorMsg);
+                }
+                $this->view->setVariable("user_not_this_project", $errorMsg, true);
             }
         }
 
         // Mostrar formulario para añadir tarea o lo que sea necesario
+        if ($this->isAjax()) {
+            $this->jsonResponse(false, "No se recibieron los datos del formulario");
+        }
         $this->view->redirect("project", "task");
 
     }
@@ -105,16 +126,25 @@ class TaskController extends BaseController
     {
         // Si no está logueado
         if (!isset($_SESSION["currentuser"])) {
+            if ($this->isAjax()) {
+                $this->jsonResponse(false, "Not in session. Edit a task requires login");
+            }
             throw new Exception("Not in session. Edit a task requires login");
         }
 
         // Si no hay proyecto en sesión
         if (!isset($_SESSION["currentproject"])) {
+            if ($this->isAjax()) {
+                $this->jsonResponse(false, "An error ocurred in the project access");
+            }
             throw new Exception("An error ocurred in the project access");
         }
 
         // En caso de que no haya una tarea dada o seleccionada (ID de tarea)
         if (!isset($_POST["id_task"])) {
+            if ($this->isAjax()) {
+                $this->jsonResponse(false, "ID task not provided");
+            }
             throw new Exception("ID task not bringed in session");
         }
 
@@ -150,16 +180,30 @@ class TaskController extends BaseController
                         }
                     }
 
+                    if ($this->isAjax()) {
+                        $this->jsonResponse(true, "Tarea actualizada correctamente");
+                    }
+
                     $this->view->redirect("project", "task");
             } catch (ValidationException $ve) {
                 $errors = $ve->getErrors();
+                $errorMsg = implode(", ", array_values($errors));
+                if ($this->isAjax()) {
+                    $this->jsonResponse(false, $errorMsg);
+                }
                 $this->view->setVariable("errors", $errors, true);
             } catch (Exception $e) {
+                if ($this->isAjax()) {
+                    $this->jsonResponse(false, "Error: " . $e->getMessage());
+                }
                 $this->view->setVariable("errors", $e->getMessage(), true);
                 throw new Exception($e->getMessage());
             }
         }
 
+        if ($this->isAjax()) {
+            $this->jsonResponse(false, "No se recibieron todos los datos del formulario");
+        }
         $this->view->redirect("project", "task");
     }
 

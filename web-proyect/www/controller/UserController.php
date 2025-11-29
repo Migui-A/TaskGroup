@@ -116,39 +116,46 @@ class UserController extends BaseController {
     public function edit () {
         // Si no hay cuenta iniciada
         if(!isset($_SESSION["currentuser"])) {
+            if ($this->isAjax()) {
+                $this->jsonResponse(false, "Not in session. Edit a profile requires login");
+            }
             throw new Exception("Not in session. Edit a profile requires login");  
         }
 
-        // Si se ha pulsado boton de enviar a editar
-        if (isset($_POST["button_change_User"])) {
+        // Si se ha pulsado boton de enviar a editar o es una petición AJAX
+        if (isset($_POST["button_change_User"]) || isset($_POST["username"]) || isset($_POST["email"])) {
             $userDB = $this->userDAO->get($_SESSION["currentuser"]);    // Obtenemos usuario a editar
             $userUpdate = new User($_SESSION["currentuser"]);           // Crearemos nuevo usuario con el ID de la sesion
             $passwordError = false;  // Flag para saber si hay error en contraseña
 
-            if (strlen($_POST["username"]) > 0) {       // Si se editó el alias se cambia, si no se deja el que está
+            if (strlen($_POST["username"] ?? '') > 0) {       // Si se editó el alias se cambia, si no se deja el que está
                 $userUpdate->setUsername($_POST["username"]);
             } else {
                 $userUpdate->setUsername($userDB["username"]);
             }
 
-            if (strlen($_POST["email"]) > 0) {       // Si se editó el correo se cambia, si no se deja el que está
+            if (strlen($_POST["email"] ?? '') > 0) {       // Si se editó el correo se cambia, si no se deja el que está
                 $userUpdate->setEmail($_POST["email"]);
             } else {
                 $userUpdate->setEmail($userDB["email"]);
             }
 
-           if (strlen($_POST["current_password"]) > 0) {   // Si se quiere editar la contraseña
+           if (strlen($_POST["current_password"] ?? '') > 0) {   // Si se quiere editar la contraseña
                 if ($this->userDAO->checkPasswordUpdate($userUpdate->getId(), $_POST["current_password"])) {    // Comprobamos que introdujo correctamente la contraseña original
                     if ($_POST["new_password"] === $_POST["confirm_password"]) {    // Confirmación de nueva contraseña
                         $userUpdate->setPassword($_POST["new_password"]);
                     } else {    // Si la confirmación fallo
                         $errors["new_password_ver_failed"] = "The password to confirm is incorrect";
-                       $this->view->setVariable("errors", $errors, true);
+                        if (!$this->isAjax()) {
+                            $this->view->setVariable("errors", $errors, true);
+                        }
                        $passwordError = true;                                    
                     }
                 } else {        // Si al comprobar la contraseña actual, se introduzco incorrectamente
                     $errors["current_password_incorrect"] = "The password is incorrect";
-                    $this->view->setVariable("errors", $errors, true);
+                    if (!$this->isAjax()) {
+                        $this->view->setVariable("errors", $errors, true);
+                    }
                     $passwordError = true;
                 }
            } else {         // Si no se quiere cambiar contraseña se deja como está
@@ -161,14 +168,25 @@ class UserController extends BaseController {
                     $userUpdate->checkAttributes();     // Comprueba los atributos y actualiza usuario
                     $this->userDAO->update($userUpdate->getId(), $userUpdate->getUsername(), $userUpdate->getEmail(), $userUpdate->getPassword());
                
+                    if ($this->isAjax()) {
+                        $this->jsonResponse(true, "Perfil actualizado correctamente");
+                    }
+                    
                     // redirrecionamos a la pantalla de task
                     $this->view->redirect("membership", "dashboard");
 
                 } catch (ValidationException $ve) {             // Si fallan las validaciones
                    $errors = $ve->getErrors();
+                   $errorMsg = implode(", ", array_values($errors));
+                   if ($this->isAjax()) {
+                       $this->jsonResponse(false, $errorMsg);
+                   }
                    $this->view->setVariable("errors", $errors, true);
                } catch (PDOException $pdoe) {                   // Si fallan el alias o/y correo por duplicados
                     $msg = $pdoe->errorInfo[2] ?? $pdoe->getMessage();
+                    if ($this->isAjax()) {
+                        $this->jsonResponse(false, "Error al actualizar el perfil: " . $msg);
+                    }
                     if (preg_match("/Duplicate entry '([^']*)' for key '([^']+)'/i", $msg, $m)) {
                         $duplicateValue = $m[1];    // 'juan'
                         $indexName      = $m[2];    // 'username_unique'
@@ -179,11 +197,18 @@ class UserController extends BaseController {
                         $this->view->setVariable("errors", $errors, true);
                     }
                 }
+           } else {
+               if ($this->isAjax()) {
+                   $this->jsonResponse(false, $errors["new_password_ver_failed"] ?? $errors["current_password_incorrect"] ?? "Error en la contraseña");
+               }
            }
              
         }
 
         // MOSTRAR FORMULARIO PARA CAMBIAR CREDENCIALES USUARIO
+        if ($this->isAjax()) {
+            $this->jsonResponse(false, "No se recibieron los datos del formulario");
+        }
         $this->view->redirect("membership", "dashboard");
         
     }

@@ -63,7 +63,7 @@ $i18n_messages = array(
     'task_user' => 'Usuario Asignado',
     'task_status' => 'Estado',
     'task_pending' => 'Pendente',
-    'task_resolved' => 'Resuelto',
+    'task_resolved' => 'Resolto',
     'task_placeholder' => 'Ex: Deseñar interface de usuario',
     'user_email_placeholder' => 'usuario@email.com',
     

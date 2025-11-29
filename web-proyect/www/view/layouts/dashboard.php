@@ -244,7 +244,9 @@ $old = $view->getVariable('old', []);
             <h2><?= $i18n_messages['new_project'] ?></h2>
             <p><?= $i18n_messages['manage_projects_with_team'] ?></p>
 
-            <form action="index.php?controller=project&amp;action=add" method="POST">
+            <div id="project-alert" class="alert-message"></div>
+
+            <form id="project-form" action="index.php?controller=project&amp;action=add" method="POST">
                 <label for="project-name"><?= $i18n_messages['enter_project_name'] ?></label>
                 <input type="text" id="project-name" name="project_name"
                     placeholder="<?= $i18n_messages['project_placeholder'] ?>" required value="<?= htmlspecialchars($old['project_name'] ?? '') ?>">
@@ -278,6 +280,8 @@ $old = $view->getVariable('old', []);
 
             <h2 class="profile-title"><?= $i18n_messages['profile'] ?></h2>
             <p class="profile-subtitle"><?= $i18n_messages['manage_personal_info'] ?></p>
+
+            <div id="profile-alert" class="alert-message"></div>
 
             <!-- Targeta con información actual -->
             <div class="user-info-card">
@@ -371,6 +375,7 @@ $old = $view->getVariable('old', []);
         </div>
     </div>
 
+    <script src="js/modal-handler.js"></script>
     <script src="js/dashboard.js"></script>
     <script>
         function changeLanguage(lang) {

@@ -141,7 +141,9 @@
                     aria-label="Cerrar">&times;</button>
             </div>
             <p class="modal-subtitle">Modifica los campos de la tarea</p>
+            <div id="edit-task-alert" class="alert-message"></div>
             <form id="edit-task-form">
+                <input type="hidden" id="edit-task-id" name="edit-task-id">
                 <div class="form-group"><label for="edit-task-name">Nombre de la Tarea</label><input type="text"
                         id="edit-task-name" name="edit-task-name" value="Investigación de usuarios" required></div>
                 <div class="form-group"><label for="edit-task-user">Usuario Asignado</label><select id="edit-task-user"
@@ -169,6 +171,7 @@
                     aria-label="Cerrar">&times;</button>
             </div>
             <p class="modal-subtitle">Añade una nueva tarea al proyecto (por defecto: pendiente)</p>
+            <div id="create-task-alert" class="alert-message"></div>
             <form id="create-task-form">
                 <div class="form-group"><label for="task-name">Nombre de la Tarea</label><input type="text"
                         id="task-name" name="task-name" placeholder="Ej: Diseñar interfaz de usuario" required></div>
@@ -191,6 +194,7 @@
                     aria-label="Cerrar">&times;</button>
             </div>
             <p class="modal-subtitle">Introduce el email del usuario que quieres añadir</p>
+            <div id="add-user-alert" class="alert-message"></div>
             <form id="add-user-form">
                 <div class="form-group"><label for="user-email">Email del usuario</label><input type="email"
                         id="user-email" name="email" placeholder="usuario@email.com" required></div>
@@ -227,6 +231,7 @@
         </div>
     </div>
 
+    <script src="../../js/modal-handler.js"></script>
     <script src="../../js/task.js"></script>
 
 </body>

@@ -40,6 +40,20 @@
                 $this->currentUser = new User($_SESSION["currentuser"]);
             }
         }
+
+        protected function isAjax() {
+            return !empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+        }
+
+        protected function jsonResponse($success, $message, $data = null) {
+            header('Content-Type: application/json');
+            echo json_encode([
+                'success' => $success,
+                'message' => $message,
+                'data' => $data
+            ]);
+            die();
+        }
     }
 
     ?>

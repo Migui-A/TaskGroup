@@ -847,6 +847,58 @@ h1, h2, p {
 }
 
 /* ==================================================== */
+/* =========== MENSAJES DE ALERTA (Error/Éxito) ========= */
+/* ==================================================== */
+
+.alert-message {
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    font-weight: 500;
+    display: none;
+    animation: slideDown 0.3s ease-in-out;
+}
+
+.alert-message.show {
+    display: block;
+}
+
+.alert-error {
+    background-color: #fee;
+    border: 1px solid #fcc;
+    color: #c33;
+}
+
+.alert-success {
+    background-color: #efe;
+    border: 1px solid #cfc;
+    color: #3c3;
+}
+
+.alert-info {
+    background-color: #eef;
+    border: 1px solid #ccf;
+    color: #33c;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-overlay .modal-content .alert-message {
+    margin-top: 0;
+    margin-bottom: 16px;
+}
+
+/* ==================================================== */
 /* =========== Media Queries para Responsividad ========= */
 /* ==================================================== */
 
@@ -980,5 +1032,749 @@ h1, h2, p {
         margin-left: 0;
         margin-top: 10px;
         align-items: center;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        font-size: 13px;
+    }
+
+    .app-header {
+        padding: 12px 15px;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .app-logo-and-text-group {
+        gap: 8px;
+    }
+
+    .logo-icon-dashboard {
+        width: 32px;
+        height: 32px;
+        margin-right: 0;
+    }
+
+    .app-name-main {
+        font-size: 14px;
+    }
+
+    .app-subtitle {
+        font-size: 12px;
+    }
+
+    .separator {
+        display: none;
+    }
+
+    .nav-item {
+        font-size: 13px;
+        padding: 4px 0;
+    }
+
+    .header-group.right-group {
+        gap: 8px;
+    }
+
+    .user-profile {
+        padding: 4px 6px 4px 4px;
+        gap: 6px;
+    }
+
+    .user-name {
+        font-size: 12px;
+    }
+
+    .user-email {
+        font-size: 11px;
+    }
+
+    .logout-btn {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+    }
+
+    .logout-btn svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .language-selector .lang-btn-toggle {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.75rem;
+    }
+
+    .main-content {
+        padding: 15px 10px;
+    }
+
+    .projects-container {
+        padding: 0;
+    }
+
+    .section-heading {
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .text-group h1 {
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .text-group p {
+        font-size: 14px;
+    }
+
+    .new-project-button {
+        width: 100%;
+        padding: 10px 15px;
+        font-size: 13px;
+        gap: 6px;
+    }
+
+    .new-project-button span {
+        font-size: 18px;
+    }
+
+    .projects-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .project-card {
+        padding: 16px;
+        border-radius: 10px;
+    }
+
+    .project-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-title-row {
+        margin-bottom: 8px;
+        gap: 8px;
+    }
+
+    .project-title {
+        font-size: 16px;
+    }
+
+    .task-summary {
+        font-size: 12px;
+        padding: 3px 8px;
+        gap: 4px;
+    }
+
+    .project-description {
+        font-size: 13px;
+        margin: 0 0 20px 0;
+        min-height: auto;
+    }
+
+    .progress-section {
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+    }
+
+    .progress-label {
+        font-size: 12px;
+    }
+
+    .progress-percentage {
+        font-size: 12px;
+    }
+
+    .progress-bar-bg {
+        height: 8px;
+    }
+
+    .card-footer {
+        margin-top: 12px;
+        gap: 10px;
+    }
+
+    .member-count {
+        font-size: 12px;
+        gap: 4px;
+    }
+
+    .member-avatars-group {
+        gap: 6px;
+    }
+
+    .user-avatar-sm {
+        width: 26px;
+        height: 26px;
+        font-size: 10px;
+    }
+
+    .user-avatar-lg {
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+    }
+
+    .card-creation-date {
+        font-size: 12px;
+        margin-top: 15px;
+        gap: 4px;
+    }
+
+    .icon-svg {
+        width: 12px;
+        height: 12px;
+    }
+
+    .modal-content {
+        max-width: 90%;
+        padding: 16px;
+        border-radius: 8px;
+    }
+
+    .modal-content h2 {
+        font-size: 18px;
+        margin-bottom: 8px;
+    }
+
+    .modal-content p {
+        font-size: 13px;
+        margin-bottom: 16px;
+    }
+
+    .modal-content label {
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .modal-content input,
+    .modal-content textarea {
+        padding: 10px;
+        font-size: 13px;
+        margin-bottom: 12px;
+    }
+
+    .modal-actions {
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 16px;
+    }
+
+    .btn {
+        padding: 10px 16px;
+        font-size: 13px;
+        width: 100%;
+    }
+
+    .close-button {
+        top: 12px;
+        right: 12px;
+        font-size: 20px;
+    }
+
+    .profile-modal-overlay .modal-content {
+        max-width: 90%;
+        padding: 16px;
+    }
+
+    .profile-title {
+        font-size: 20px;
+        margin-bottom: 8px;
+    }
+
+    .profile-subtitle {
+        font-size: 13px;
+        margin-bottom: 16px;
+    }
+
+    .user-info-card {
+        flex-direction: column;
+        padding: 16px;
+        margin-bottom: 24px;
+        gap: 12px;
+        text-align: center;
+    }
+
+    .user-details-large {
+        align-items: center;
+        gap: 0;
+    }
+
+    .user-name-large {
+        font-size: 16px;
+    }
+
+    .user-email-large {
+        font-size: 13px;
+    }
+
+    .user-member-date {
+        font-size: 11px;
+    }
+
+    .member-since {
+        font-size: 12px;
+    }
+
+    .password-change-title {
+        font-size: 14px;
+        margin-top: 24px;
+        margin-bottom: 12px;
+    }
+
+    .input-group {
+        margin-bottom: 16px;
+    }
+
+    .input-icon-svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .profile-modal-overlay #profile-form .modal-actions {
+        justify-content: flex-end;
+        margin-top: 24px;
+    }
+
+    .profile-modal-overlay #profile-form .modal-actions .btn {
+        flex: 0 1 calc(50% - 6px);
+    }
+}
+
+@media (max-width: 390px) {
+    body {
+        font-size: 12.5px;
+    }
+
+    .app-header {
+        padding: 11px 12px;
+        gap: 12px;
+    }
+
+    .app-logo-and-text-group {
+        gap: 7px;
+    }
+
+    .logo-icon-dashboard {
+        width: 30px;
+        height: 30px;
+    }
+
+    .app-name-main {
+        font-size: 13px;
+    }
+
+    .app-subtitle {
+        font-size: 11px;
+    }
+
+    .user-profile {
+        padding: 3px 5px 3px 3px;
+        gap: 5px;
+    }
+
+    .user-name {
+        font-size: 11px;
+    }
+
+    .user-email {
+        font-size: 10px;
+    }
+
+    .logout-btn {
+        width: 26px;
+        height: 26px;
+    }
+
+    .logout-btn svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .language-selector .lang-btn-toggle {
+        padding: 0.35rem 0.7rem;
+        font-size: 0.72rem;
+    }
+
+    .main-content {
+        padding: 13px 9px;
+    }
+
+    .section-heading {
+        gap: 9px;
+        margin-bottom: 18px;
+    }
+
+    .text-group h1 {
+        font-size: 20px;
+    }
+
+    .text-group p {
+        font-size: 13px;
+    }
+
+    .new-project-button {
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+
+    .new-project-button span {
+        font-size: 17px;
+    }
+
+    .projects-grid {
+        gap: 13px;
+    }
+
+    .project-card {
+        padding: 14px;
+    }
+
+    .project-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .project-title {
+        font-size: 15px;
+    }
+
+    .task-summary {
+        font-size: 11px;
+        padding: 2px 7px;
+    }
+
+    .project-description {
+        font-size: 12px;
+        margin: 0 0 18px 0;
+    }
+
+    .progress-label {
+        font-size: 11px;
+    }
+
+    .progress-percentage {
+        font-size: 11px;
+    }
+
+    .progress-bar-bg {
+        height: 7px;
+    }
+
+    .member-count {
+        font-size: 12px;
+    }
+
+    .user-avatar-sm {
+        width: 24px;
+        height: 24px;
+        font-size: 9px;
+    }
+
+    .user-avatar-lg {
+        width: 30px;
+        height: 30px;
+        font-size: 11px;
+    }
+
+    .card-creation-date {
+        font-size: 12px;
+    }
+
+    .icon-svg {
+        width: 11px;
+        height: 11px;
+    }
+
+    .modal-content {
+        max-width: 92%;
+        padding: 14px;
+    }
+
+    .modal-content h2 {
+        font-size: 17px;
+    }
+
+    .modal-content p {
+        font-size: 12px;
+    }
+
+    .modal-content label {
+        font-size: 12px;
+    }
+
+    .modal-content input,
+    .modal-content textarea {
+        padding: 9px;
+        font-size: 12px;
+        margin-bottom: 11px;
+    }
+
+    .modal-actions {
+        gap: 7px;
+        margin-top: 14px;
+    }
+
+    .btn {
+        padding: 9px 14px;
+        font-size: 12px;
+    }
+
+    .profile-title {
+        font-size: 19px;
+    }
+
+    .profile-subtitle {
+        font-size: 12px;
+    }
+
+    .user-info-card {
+        padding: 14px;
+        margin-bottom: 20px;
+        gap: 10px;
+    }
+
+    .user-name-large {
+        font-size: 15px;
+    }
+
+    .user-email-large {
+        font-size: 12px;
+    }
+
+    .password-change-title {
+        font-size: 13px;
+        margin-top: 20px;
+        margin-bottom: 11px;
+    }
+
+    .input-group {
+        margin-bottom: 14px;
+    }
+
+    .input-icon-svg {
+        width: 15px;
+        height: 15px;
+    }
+}
+
+@media (max-width: 320px) {
+    body {
+        font-size: 12px;
+    }
+
+    .app-header {
+        padding: 10px 8px;
+        gap: 10px;
+    }
+
+    .app-logo-and-text-group {
+        gap: 6px;
+    }
+
+    .logo-icon-dashboard {
+        width: 28px;
+        height: 28px;
+    }
+
+    .app-name-main {
+        font-size: 12px;
+    }
+
+    .app-subtitle {
+        font-size: 10px;
+    }
+
+    .user-profile {
+        padding: 3px 4px 3px 3px;
+        gap: 4px;
+    }
+
+    .user-name {
+        display: none;
+    }
+
+    .user-email {
+        display: none;
+    }
+
+    .logout-btn {
+        width: 24px;
+        height: 24px;
+    }
+
+    .logout-btn svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .language-selector .lang-btn-toggle {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.7rem;
+    }
+
+    .main-content {
+        padding: 12px 8px;
+    }
+
+    .section-heading {
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+
+    .text-group h1 {
+        font-size: 18px;
+    }
+
+    .text-group p {
+        font-size: 12px;
+    }
+
+    .new-project-button {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .new-project-button span {
+        font-size: 16px;
+    }
+
+    .projects-grid {
+        gap: 12px;
+    }
+
+    .project-card {
+        padding: 12px;
+    }
+
+    .project-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .project-title {
+        font-size: 14px;
+    }
+
+    .task-summary {
+        font-size: 10px;
+        padding: 2px 6px;
+    }
+
+    .project-description {
+        font-size: 12px;
+        margin: 0 0 15px 0;
+    }
+
+    .progress-label {
+        font-size: 11px;
+    }
+
+    .progress-percentage {
+        font-size: 11px;
+    }
+
+    .progress-bar-bg {
+        height: 6px;
+    }
+
+    .member-count {
+        font-size: 11px;
+    }
+
+    .user-avatar-sm {
+        width: 22px;
+        height: 22px;
+        font-size: 9px;
+    }
+
+    .user-avatar-lg {
+        width: 28px;
+        height: 28px;
+        font-size: 11px;
+    }
+
+    .card-creation-date {
+        font-size: 11px;
+    }
+
+    .icon-svg {
+        width: 10px;
+        height: 10px;
+    }
+
+    .modal-content {
+        max-width: 95%;
+        padding: 12px;
+    }
+
+    .modal-content h2 {
+        font-size: 16px;
+    }
+
+    .modal-content p {
+        font-size: 12px;
+    }
+
+    .modal-content label {
+        font-size: 12px;
+    }
+
+    .modal-content input,
+    .modal-content textarea {
+        padding: 8px;
+        font-size: 12px;
+        margin-bottom: 10px;
+    }
+
+    .modal-actions {
+        gap: 6px;
+        margin-top: 12px;
+    }
+
+    .btn {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .profile-title {
+        font-size: 18px;
+    }
+
+    .profile-subtitle {
+        font-size: 12px;
+    }
+
+    .user-info-card {
+        padding: 12px;
+        margin-bottom: 16px;
+        gap: 8px;
+    }
+
+    .user-name-large {
+        font-size: 14px;
+    }
+
+    .user-email-large {
+        font-size: 11px;
+    }
+
+    .password-change-title {
+        font-size: 13px;
+        margin-top: 16px;
+        margin-bottom: 10px;
+    }
+
+    .input-group {
+        margin-bottom: 12px;
+    }
+
+    .input-icon-svg {
+        width: 14px;
+        height: 14px;
     }
 }

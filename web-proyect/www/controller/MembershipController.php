@@ -124,11 +124,17 @@ class MembershipController extends BaseController {
     public function add () {
         // Si no inicio sesion
         if (!isset($_SESSION["currentuser"])) {
+            if ($this->isAjax()) {
+                $this->jsonResponse(false, "Not in session. Add a new project requires login");
+            }
             throw new Exception("Not in session. Add a new project requires login");
         }
 
         // Si no viene el ID del proyecto
         if (!isset($_SESSION["currentproject"])) {
+            if ($this->isAjax()) {
+                $this->jsonResponse(false, "An error ocurred accesing a project");
+            }
             throw new Exception("An error ocurred accesing an a proyect.");
         }
 
@@ -139,22 +145,38 @@ class MembershipController extends BaseController {
             if ($id !== null) {     // Si ese id existe
                 if (!$this->membershipDAO->isUserInProject($_SESSION["currentproject"], $id)) { // Si usuario no esta ya en el proyecto
                     $this->membershipDAO->create($id, $_SESSION["currentproject"]);     // Añadimos relación
+                    
+                    if ($this->isAjax()) {
+                        $this->jsonResponse(true, "User with email ". $_POST["email"] . " added successfully");
+                    }
+                    
                     $this->view->setFlash("User with email ". $_POST["email"] . " added succesfully");     // Mostramos mensaje de que se añadio
                 
                     // REDIRRECIONAR A TASK
                     $this->view->redirect("project", "task");
                 
                 } else {        // Si ya está dentro del proyecto
-                    $errors["user_already_project"] = "The user " . $_POST["email"] . " is already in the project";
+                    $errorMsg = "The user " . $_POST["email"] . " is already in the project";
+                    if ($this->isAjax()) {
+                        $this->jsonResponse(false, $errorMsg);
+                    }
+                    $errors["user_already_project"] = $errorMsg;
                     $this->view->setVariable("errors", $errors, true);
                 }
             } else {        // Si no se encontró al usuario con el email
-                $errors["user_not_found"] = "The email " . $_POST["email"] . " is not associated with an user";
+                $errorMsg = "The email " . $_POST["email"] . " is not associated with an user";
+                if ($this->isAjax()) {
+                    $this->jsonResponse(false, $errorMsg);
+                }
+                $errors["user_not_found"] = $errorMsg;
                 $this->view->setVariable("errors",$errors, true);
             }
         }
 
         // Mostrar formulario para añadir usuario
+        if ($this->isAjax()) {
+            $this->jsonResponse(false, "No se recibió el email del usuario");
+        }
         $this->view->redirect("project", "task");
 
     }

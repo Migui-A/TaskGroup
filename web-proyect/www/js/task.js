@@ -309,4 +309,37 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // --- Manejador del Formulario de Crear Tarea ---
+    setupFormHandler(
+        'create-task-form',
+        'create-task-alert',
+        () => {
+            closeModal();
+            setTimeout(() => location.reload(), 1500);
+        },
+        'index.php?controller=task&action=add'
+    );
+
+    // --- Manejador del Formulario de Editar Tarea ---
+    setupFormHandler(
+        'edit-task-form',
+        'edit-task-alert',
+        () => {
+            closeEditModal();
+            setTimeout(() => location.reload(), 1500);
+        },
+        'index.php?controller=task&action=edit'
+    );
+
+    // --- Manejador del Formulario de Añadir Usuario ---
+    setupFormHandler(
+        'add-user-form',
+        'add-user-alert',
+        () => {
+            closeUserModal();
+            setTimeout(() => location.reload(), 1500);
+        },
+        'index.php?controller=membership&action=add'
+    );
+
 });
