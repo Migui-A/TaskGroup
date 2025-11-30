@@ -78,7 +78,7 @@ class MembershipDAO {
         $prepared_statement = $this->db->prepare("SELECT id_user FROM PERTENECE_A WHERE id_project = ?");
         $prepared_statement->execute(array($id_project));
         $users = $prepared_statement->fetchAll(PDO::FETCH_ASSOC);
-        return array_map(fn($users) => (int)$users['id_project'], $users);  // Del array, obtenemos los atributos y los convertimos en enteros
+        return array_map(fn($users) => (int)$users['id_user'], $users);  // Del array, obtenemos los atributos y los convertimos en enteros
     }
 
     /**

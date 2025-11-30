@@ -1,23 +1,21 @@
+function changeLanguage(lang) {
+    window.location.href = 'index.php?controller=language&action=change&lang=' + lang;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Obtención de Elementos
     const btnLogin = document.getElementById('btn-login');
     const btnRegister = document.getElementById('btn-register');
     const loginForm = document.getElementById('login-form');
     const registerForm = document.getElementById('register-form');
-    // Nota: Eliminado loginBtn ya que usaremos el evento 'submit' del formulario
 
-    // 2. Función de utilidad para cambiar pestañas/formularios
     const switchTab = (tabToActivate, tabToDeactivate, formToShow, formToHide) => {
-        // Manejo de clases para las pestañas
         tabToDeactivate.classList.remove('active');
         tabToActivate.classList.add('active');
-        
-        // Manejo de clases para los formularios
         formToHide.classList.remove('active');
         formToShow.classList.add('active');
     };
 
-    // 3. --- Event Listeners para el cambio de pestañas ---
+    // Cambio de pestañas
     btnLogin.addEventListener('click', () => {
         switchTab(btnLogin, btnRegister, loginForm, registerForm);
     });
@@ -26,39 +24,58 @@ document.addEventListener('DOMContentLoaded', () => {
         switchTab(btnRegister, btnLogin, registerForm, loginForm);
     });
 
-    // 4. --- Lógica de Inicio de Sesión (Usando 'submit' en el formulario) ---
+    // --- Login ---
+    // Solo validamos campos vacíos antes de enviar, no hacemos redirección manual
     loginForm.addEventListener('submit', (e) => {
-        e.preventDefault(); // Previene el envío por defecto
-
         const alias = document.getElementById('alias').value.trim();
         const password = document.getElementById('password').value.trim();
 
         if (alias === '' || password === '') {
+            e.preventDefault(); // Evita el envío si hay campos vacíos
             alert('Por favor, completa todos los campos.');
-            return;
         }
-
-        console.log("Simulando inicio de sesión...");
-        window.location.href = 'dashboard.html';
+        // Si todo está bien, dejamos que se envíe el formulario al PHP
     });
 
-    // 5. --- Lógica de Registro ---
+    // --- Registro ---
     registerForm.addEventListener('submit', (e) => {
-        e.preventDefault(); // Previene el envío por defecto
-
         const aliasReg = document.getElementById('alias-reg').value.trim();
         const passwordReg = document.getElementById('password-reg').value.trim();
 
         if (aliasReg === '' || passwordReg === '') {
+            e.preventDefault(); // Evita envío si faltan campos
             alert('Por favor, completa todos los campos para registrarte.');
-            return;
         }
+    });
 
-        // 🚨 Simulación de registro (reemplazar con lógica de backend real)
-        console.log("Simulando registro...");
-        alert('Registro exitoso. Ahora puedes iniciar sesión.');
-        
-        // Cambiar de nuevo a la pestaña de inicio de sesión
-        btnLogin.click();
+    // --- Selector de lenguaje ---
+    const langSelector = document.querySelector('.language-selector-index');
+    const langBtnToggle = document.querySelector('.language-selector-index .lang-btn-toggle');
+    const langOptions = document.querySelectorAll('.language-selector-index .lang-option');
+    const langBtnText = document.querySelector('#lang-btn-text-index');
+
+    if (langBtnToggle) {
+        langBtnToggle.addEventListener('click', () => {
+            langSelector.classList.toggle('active');
+        });
+    }
+
+    langOptions.forEach(option => {
+        option.addEventListener('click', () => {
+            const lang = option.getAttribute('data-lang');
+            const langName = option.querySelector('.lang-name').textContent;
+            
+            if (langBtnText) {
+                langBtnText.textContent = langName;
+            }
+            
+            changeLanguage(lang);
+        });
+    });
+
+    document.addEventListener('click', (e) => {
+        if (langSelector && !langSelector.contains(e.target)) {
+            langSelector.classList.remove('active');
+        }
     });
 });

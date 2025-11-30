@@ -7,10 +7,14 @@ require_once(__DIR__."/../model/dao/StatsDAO.php");
 require_once(__DIR__."/../model/dao/ProjectDAO.php");
 require_once(__DIR__."/../model/dao/UserDAO.php");
 
+require_once(__DIR__."/../core/I18n.php");
+
 require_once(__DIR__."/../model/entity/Project.php");
 require_once(__DIR__."/../model/entity/Stats.php");
 
 /**
+ * MembershipController.php
+ * 
  * Controlador de memberships, cuya función será la el envio de datos necesarios al dashboard, junto añadir usuarios a un proyecto
  * a través de su correo
  * 
@@ -54,13 +58,6 @@ class MembershipController extends BaseController {
         $this->userDAO = new UserDAO();
     }
 
-    /**
-     * // No se si se usará, seria para ver?? ns
-     * @return void
-     */
-    public function view () {
-        // No se si se usará, seria para ver?? ns 
-    }
 
     /**
      * Envia los datos necesarios para dashboard
@@ -69,7 +66,7 @@ class MembershipController extends BaseController {
     public function dashboard() {
         // Si esta usuario logueado
         if (!isset($_SESSION["currentuser"])) {
-            // HACER ALGO EXCEPCION O REDIRIGIR A LOGIN
+            throw new Exception("Not in session. Please login to access to TaskGroup");  
         } 
 
         // ---------------------- Envio de proyectos asociados al usuario ----------------------------
@@ -86,11 +83,14 @@ class MembershipController extends BaseController {
                 $usersInProject = $this->membershipDAO->usersInProject($projectID);     // Y los miembros del proyecto
 
                 $totalTasks = (int) $tasks["num_tasks_completed"] + (int) $tasks["num_tasks_pending"];      // Obtenemos el total de tareas
-                $percent = ((int) $tasks["num_tasks_completed"] * 100)/$totalTasks;         // Calculamos porcentaje de tareas completadas
+                $percent = 0;
+                if ($totalTasks != 0) {
+                    $percent = ((int) $tasks["num_tasks_completed"] * 100)/$totalTasks;         // Calculamos porcentaje de tareas completadas
+                }
 
                 // Creamos una sublista con los datos del proyecto
                 $projects [] = [
-                    'ID' => $projectID,         // NO MOSTRAR EN PHPs
+                    'ID' => $projectID,         
                     'name' => $project["name"],
                     'description' => $project['description'],
                     'numUsers' => sizeof($usersInProject), 
@@ -102,7 +102,8 @@ class MembershipController extends BaseController {
 
         }
 
-        $this->view->setVariable("project", $projects);     // Enviamos en una varible los prooyectos
+        // Enviamos la lista de proyectos
+        $this->view->setVariable("projects", $projects);
 
         // ------------------------- Envio de cuenta iniciada ----------------------------------
 
@@ -115,7 +116,8 @@ class MembershipController extends BaseController {
 
         $this->view->setVariable("user", $user);        // Enviamos información usuario
 
-        // RENDERIZAMOS EL DASHBOARD
+        // Renderizamos el dashboard 
+        $this->view->render("layouts", "dashboard");
 
     }
 
@@ -126,39 +128,60 @@ class MembershipController extends BaseController {
     public function add () {
         // Si no inicio sesion
         if (!isset($_SESSION["currentuser"])) {
-            // redirrecionar a otra parte, ns...
+            if ($this->isAjax()) {
+                $this->jsonResponse(false, "Not in session. Add a new project requires login");
+            }
+            throw new Exception("Not in session. Add a new project requires login");
         }
 
         // Si no viene el ID del proyecto
         if (!isset($_SESSION["currentproject"])) {
-            // redirrecionar al sashboard??
+            if ($this->isAjax()) {
+                $this->jsonResponse(false, "An error ocurred accesing a project");
+            }
+            throw new Exception("An error ocurred accesing an a proyect.");
         }
 
         // Si es un envio POST con el email
         if (isset($_POST["email"])) {
+            $errors = [];
             $id = $this->userDAO->obtainFromEmail($_POST["email"]);     // Obtenemos el ID a partir del email
             if ($id !== null) {     // Si ese id existe
                 if (!$this->membershipDAO->isUserInProject($_SESSION["currentproject"], $id)) { // Si usuario no esta ya en el proyecto
                     $this->membershipDAO->create($id, $_SESSION["currentproject"]);     // Añadimos relación
-                    $this->view->setFlash("User with email " + $_POST["email"] + " added succesfully");     // Mostramos mensaje de que se añadio
+                    
+                    if ($this->isAjax()) {
+                        $this->jsonResponse(true, i18n('user_added_successfully'));
+                    }
+                    
+                    $this->view->setFlash(i18n('user_added_successfully'));     // Mostramos mensaje de que se añadio
                 
-                    // REDIRRECIONAR A TASK
+                    // redirrecionamos a task
+                    $this->view->redirect("project", "task");
                 
                 } else {        // Si ya está dentro del proyecto
-                    $this->view->setVariable("user_already_project", "The user " + $_POST["email"] + " is already in the project");
-                    
-                    // renderizar el formulario de añadir pero con los errores
-
+                    $errorMsg = i18n('user_already_in_project');
+                    if ($this->isAjax()) {
+                        $this->jsonResponse(false, $errorMsg);
+                    }
+                    $errors["user_already_project"] = $errorMsg;
+                    $this->view->setVariable("errors", $errors, true);
                 }
             } else {        // Si no se encontró al usuario con el email
-                $this->view->setVariable("user_not_found","The email " + $_POST["email"] + " is not associated with an user");
-
-                // renderizar el formulario de añadir pero con los errores
-
+                $errorMsg = i18n('user_email_not_found');
+                if ($this->isAjax()) {
+                    $this->jsonResponse(false, $errorMsg);
+                }
+                $errors["user_not_found"] = $errorMsg;
+                $this->view->setVariable("errors",$errors, true);
             }
         }
 
         // Mostrar formulario para añadir usuario
+        if ($this->isAjax()) {
+            $this->jsonResponse(false, "No se recibió el email del usuario");
+        }
+        $this->view->redirect("project", "task");
 
     }
 

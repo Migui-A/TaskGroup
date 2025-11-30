@@ -60,4 +60,6 @@ function getControllerClassName ($controllerName) {
     return strtoupper(substr($controllerName, 0, 1)).substr($controllerName, 1)."Controller";
 }
 
+run();
+
 ?>

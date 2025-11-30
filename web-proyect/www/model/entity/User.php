@@ -1,6 +1,7 @@
 <?php
 
 require_once(__DIR__ ."/../../core/ValidationException.php");
+require_once(__DIR__ ."/../../core/I18n.php");
 
 /**
  * User.php
@@ -123,21 +124,21 @@ class User {
         // username - VARCHAR(50) NOT NULL
         $username = trim($this->username);      // Quita espacios entre inicio o final
         if ($this->username === NULL || ($username) <= 0 || strlen($username) > 50) {     // Primero compruaba que sea de longitud correcta
-            $errors["username"] = "username length not valid";
+            $errors["username"] = i18n("username_length_invalid");
         } else if (strpos($username, ' ')!== false) {       // También comprueba que no haya espacios
-            $errors["username"] = "username contains spaces";
+            $errors["username"] = i18n("username_contains_spaces");
         }
 
         // email - VARCHAR(100) UNIQUE NOT NULL
         if ($this->email === NULL || !filter_var($this->email, FILTER_VALIDATE_EMAIL)) {     // Comprueba formato email
-            $errors["email"] = "email not valid";
+            $errors["email"] = i18n("email_not_valid");
         } else if (strlen($this->email) > 100) {
-            $errors["email"] = "email length not valid";
+            $errors["email"] = i18n("email_length_invalid");
         }
 
         // passwd - VARCHAR(254) NOT NULL
         if ($this->password === NULL || ($this->password) <= 0 || strlen($this->password) > 254) {
-            $errors["password"] = "password length not valid";
+            $errors["password"] = i18n("password_length_invalid");
         }
 
         if (count($errors) > 0) {       // En caso de que haya errores lanzamos excepción

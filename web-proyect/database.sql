@@ -2,16 +2,6 @@
     Base de datos para la web TaskGropuop - Tegnologías y Servicios Web 2024/2025
     SQL creado por Miguel Ángel Seara Losada
 
-    ========================================================================
-    You can now connect to this MySQL Server with K3oxt1MIL3Gf
-
-        mysql -uadmin -pK3oxt1MIL3Gf -h<host> -P<port>
-
-    Please remember to change the above password as soon as possible!
-    MySQL user 'root' has no password but only allows local connections
-
-    enjoy!
-    ========================================================================
 */
 
 
@@ -32,9 +22,9 @@ DROP USER IF EXISTS 'admin'@'localhost';
 
 DROP TABLE IF EXISTS PERTENECE_A;
 DROP TABLE IF EXISTS stats;
+DROP TABLE IF EXISTS task;
 DROP TABLE IF EXISTS usuario;
 DROP TABLE IF EXISTS project;
-DROP TABLE IF EXISTS task;
 
 
 ------------------------------------------------------ Sentencias de Creacion ---------------------------------------------------------------------------------------
@@ -71,7 +61,7 @@ DROP TABLE IF EXISTS task;
 
     id                  INTEGER NOT NULL AUTO_INCREMENT,
     name                VARCHAR(150) NOT NULL,
-    description         VARCHAR(500) NOT NULL,
+    description         VARCHAR(500),
 
     PRIMARY KEY (id)
  );
@@ -95,7 +85,7 @@ DROP TABLE IF EXISTS task;
   id_project            INTEGER NOT NULL,
   id_user               INTEGER NOT NULL,
   name                  VARCHAR(150) NOT NULL,
-  state                 BIT NOT NULL,
+  state                 TINYINT(1) NOT NULL,
 
   PRIMARY KEY (id),
   FOREIGN KEY (id_project) REFERENCES project(id) ON DELETE CASCADE, -- relación ASIGNADO 1:N entre task y usuario
@@ -150,6 +140,6 @@ INSERT INTO TASK (id, id_project, id_user, name, state) VALUES (5, 2, 3, "Crear 
 
 -- Inserción de stats
 
-INSERT INTO stats (id_project, num_tasks_completed, num_tasks_pending) VALUES (1, 1, 2);
-INSERT INTO stats (id_project, num_tasks_completed, num_tasks_pending) VALUES (2, 2, 0);
+INSERT INTO stats (id_project, num_tasks_completed, num_tasks_pending) VALUES (1, 2, 0);
+INSERT INTO stats (id_project, num_tasks_completed, num_tasks_pending) VALUES (2, 1, 2);
 
