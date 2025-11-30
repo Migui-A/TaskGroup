@@ -1,0 +1,2061 @@
+/* Variables de color adaptadas a la paleta de la imagen */
+:root {
+    /* Colores base TaskGroup */
+    --color-primary-green: #00bfa6;
+    /* Verde del logo y progreso */
+    --color-button-green: #00bfa6;
+    /* Verde del botón Nuevo Proyecto */
+    --color-text-dark: #1f2937;
+    /* Títulos y texto principal (similar al negro) */
+    --color-text-medium: #4b5563;
+    /* Descripción y texto secundario */
+    --color-text-light: #9ca3af;
+    /* Fecha de creación y texto más sutil */
+    --color-bg-light: #f9fafb;
+    /* Fondo principal muy claro (casi blanco) */
+    --color-border: #e5e7eb;
+    /* Bordes y separadores */
+    --color-card-bg: #ffffff;
+    --color-progress-bar-bg: #e5e7eb;
+    /* Fondo gris de la barra de progreso (similar al card-bg) */
+    --color-text-emerald: #064e3b;
+
+    /* Propiedades de fuente */
+    font-size: 16px;
+}
+
+/* Estilos Generales y Reset */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    /* Pila de Fuentes ui-sans-serif */
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    margin: 0;
+    padding: 0;
+    background-color: var(--color-bg-light);
+    color: var(--color-text-dark);
+    line-height: 1.5;
+    overflow-x: hidden;
+    /* ¡Clave para prevenir el scroll horizontal de la página! */
+    width: 100vw;
+}
+
+h1,
+h2,
+p {
+    margin: 0;
+    padding: 0;
+}
+
+/* --- Cabecera (Header) --- */
+.app-header {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 30px;
+    padding: 16px 40px;
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-card-bg);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+/* --- Cabecera (Header) --- */
+/* ... (estilos existentes) ... */
+
+/* [NUEVO] Contenedor de alineación horizontal: Icono y Texto Apilado */
+.app-logo-and-text-group {
+    display: flex;
+    /* Alinea el icono y el texto horizontalmente */
+    align-items: center;
+    /* Centra verticalmente el icono con el bloque de texto */
+    gap: 10px;
+    /* Espacio entre el icono y el texto apilado */
+}
+
+/* [MODIFICADO/NUEVO] Contenedor para "TaskGroup" y "Mis Proyectos" (Apilamiento vertical) */
+.app-title-stacked-group {
+    display: flex;
+    /* Habilita Flexbox */
+    flex-direction: column;
+    /* Apila los elementos verticalmente */
+    align-items: flex-start;
+    /* Alinea el texto a la izquierda */
+}
+
+/* [MODIFICADO] Simulación del logo de TaskGroup */
+.logo-icon-dashboard {
+    width: 32px;
+    /* Aumentado de 28px a 32px para un mejor aspecto */
+    height: 32px;
+    background-color: var(--color-primary-green);
+    border-radius: 6px;
+    /* margin-right: 10px; <- ELIMINADO: ahora se usa 'gap' en .app-logo-and-text-group */
+    position: relative;
+    /* Los estilos de sombra y transform se mantienen */
+    box-shadow:
+        inset 0 0 0 9999px rgba(255, 255, 255, 0.2),
+        0 4px 0 0 white,
+        0 8px 0 0 white;
+    transform: scale(0.9);
+}
+
+/* [MODIFICADO] El contenedor que envuelve al icono y texto debe usar flexbox */
+.app-logo-section {
+    /* ELIMINADO: display: flex; align-items: center; */
+    /* La alineación horizontal se mueve a .app-logo-and-text-group (contenedor padre) */
+}
+
+.header-group {
+    display: flex;
+    align-items: center;
+}
+
+.header-group.right-group {
+    margin-left: auto;
+    gap: 16px;
+}
+
+/* Simulación del logo de TaskGroup en el dashboard (más pequeño) */
+.logo-icon-dashboard {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--color-primary-green) 0%, #00a891 100%);
+    border-radius: 10px;
+    margin-right: 12px;
+    position: relative;
+    box-shadow:
+        0 4px 12px rgba(0, 191, 166, 0.2),
+        inset 0 0 0 9999px rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.logo-icon-dashboard svg {
+    width: 24px;
+    height: 24px;
+    color: white;
+}
+
+.app-logo-section {
+    display: flex;
+    align-items: center;
+}
+
+.app-name-main {
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--color-text-emerald);
+    line-height: 1;
+}
+
+.separator {
+    display: inline-block;
+    width: 1px;
+    height: 20px;
+    background-color: var(--color-border);
+    margin: 0 24px;
+}
+
+.nav-item {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-text-medium);
+    text-decoration: none;
+    padding: 8px 0;
+    transition: color 0.2s;
+}
+
+.app-subtitle {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--color-text-medium);
+    line-height: 1;
+}
+
+/* Sección de Usuario */
+.user-profile {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    gap: 12px;
+    padding: 6px 12px 6px 6px;
+    border-radius: 9999px;
+    transition: background-color 0.2s;
+}
+
+.user-profile:hover {
+    background-color: var(--color-progress-bar-bg);
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 14px;
+    margin-right: 15px;
+}
+
+.user-name {
+    font-weight: 600;
+    color: var(--color-text-dark);
+}
+
+.user-email {
+    color: var(--color-text-medium);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* Estado Normal */
+.logout-btn {
+    background: none;
+    border: none;
+    /* Mantenemos el border: none si realmente no quieres borde */
+
+    /* CAMBIO CLAVE 1: Define un borde de 5px transparente */
+    border: 5px solid transparent;
+
+    padding-left: 8px;
+    /* Eliminamos el padding-left para usar solo el padding implícito del borde */
+    /* El padding-left: 5px; que tenías en el estado normal, lo quitamos y lo reemplazamos por el borde */
+
+    border-radius: 10px;
+    color: var(--color-text-light);
+    cursor: pointer;
+    line-height: 1;
+}
+
+.logout-btn svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    color: var(--color-text-light);
+    transition: color 0.2s;
+}
+
+/* Estado Hover */
+.logout-btn:hover {
+    /* CAMBIO CLAVE 2: Mantenemos el mismo grosor de borde (5px) */
+    border: 5px solid var(--color-progress-bar-bg);
+    padding-left: 8px;
+
+    /* Nota: padding-left: 5px; de tu hover anterior ya no es necesario, ya que usamos el borde para el espacio */
+    background-color: var(--color-progress-bar-bg);
+    border-radius: 10px;
+}
+
+.logout-btn:hover svg {
+    color: var(--color-text-medium);
+}
+
+/* --- Selector de Idioma --- */
+
+.language-selector {
+    position: relative;
+    display: inline-block;
+}
+
+.language-selector .lang-btn-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(to right, rgba(0, 191, 166, 0.1), rgba(0, 191, 166, 0.05));
+    border: 1px solid var(--color-primary-green);
+    color: var(--color-primary-green);
+    padding: 0.6rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.language-selector .lang-btn-toggle:hover {
+    background: linear-gradient(to right, rgba(0, 191, 166, 0.15), rgba(0, 191, 166, 0.1));
+    box-shadow: 0 2px 8px rgba(0, 191, 166, 0.15);
+}
+
+.language-selector .lang-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    min-width: 240px;
+    margin-top: 0.5rem;
+    display: none;
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.language-selector.active .lang-dropdown {
+    display: block;
+}
+
+.language-selector .lang-label {
+    padding: 12px 16px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-primary-green);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.language-selector .lang-option {
+    width: 100%;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    background: white;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    text-align: left;
+}
+
+.language-selector .lang-option:hover {
+    background-color: #f5f5f5;
+}
+
+.language-selector .lang-option[data-active="true"] {
+    background-color: #c8f7f3;
+    color: var(--color-primary-green);
+}
+
+.language-selector .lang-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: inherit;
+}
+
+.language-selector .lang-native {
+    font-size: 0.8rem;
+    color: #999;
+}
+
+.language-selector .lang-option[data-active="true"] .lang-native {
+    color: var(--color-primary-green);
+}
+
+.language-selector .lang-checkmark {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-primary-green);
+    stroke: var(--color-primary-green);
+}
+
+/* --- Contenido Principal (Main) --- */
+.main-content {
+    padding: 40px;
+    width: 100%;
+}
+
+.projects-container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Encabezado de la Sección */
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 30px;
+}
+
+.text-group h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.text-group p {
+    font-size: 16px;
+    color: var(--color-text-medium);
+    font-weight: 400;
+}
+
+.new-project-button {
+    background-color: var(--color-button-green);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.2s;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.new-project-button:hover {
+    background-color: #00a892;
+}
+
+.new-project-button span {
+    font-size: 20px;
+    line-height: 1;
+    font-weight: 400;
+}
+
+/* --- Grid de Proyectos --- */
+/* Estilos para el contenedor cuando no hay proyectos */
+.no-projects {
+    display: flex;
+    /* Para centrar el contenido */
+    flex-direction: column;
+    align-items: center;
+    /* Centrado horizontal */
+    justify-content: center;
+    /* Centrado vertical */
+    text-align: center;
+    /* Asegura que el texto interior también esté centrado */
+    padding: 40px 20px;
+    /* Espaciado interno */
+    margin: 30px auto;
+    /* Margen superior para separarlo del encabezado principal */
+    background-color: #fff;
+    /* Fondo blanco, como el de la tarjeta de "Nuevo Proyecto" */
+    border: 1px solid #e0e0e0;
+    /* Borde muy sutil, similar al de los elementos de la cabecera */
+    border-radius: 12px;
+    /* Esquinas más redondeadas, como el botón "Nuevo Proyecto" */
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    /* Sombra muy ligera, para darle un poco de profundidad sin ser demasiado */
+    max-width: 700px;
+    /* Un ancho máximo razonable */
+    width: 100%;
+    /* Ocupa el 100% del ancho disponible hasta el max-width */
+    box-sizing: border-box;
+    /* Incluye padding y border en el ancho total */
+}
+
+/* Estilos para el título principal "No tienes proyectos aún" */
+.no-projects h2 {
+    color: #343a40;
+    /* Un gris oscuro, similar al texto principal de la cabecera */
+    font-size: 1.6em;
+    /* Un tamaño de fuente que se vea importante pero no abrumador */
+    margin-bottom: 15px;
+    /* Espacio debajo del título */
+    font-weight: 700;
+    /* Más negrita, como los títulos de la imagen */
+    font-family: 'Inter', sans-serif;
+    /* Asumiendo que usan Inter o una similar */
+}
+
+/* Estilos para el párrafo descriptivo "Crea tu primer proyecto..." */
+.no-projects p {
+    color: #6c757d;
+    /* Un gris más suave para el texto secundario */
+    font-size: 1.05em;
+    /* Un poco más grande para facilitar la lectura */
+    margin-bottom: 0;
+    /* Sin margen inferior */
+    line-height: 1.6;
+    /* Espaciado entre líneas para mejor legibilidad */
+    font-family: 'Inter', sans-serif;
+    /* Asumiendo que usan Inter o una similar */
+}
+
+/* Opcional: Icono para mejorar la visual (inspirado en el icono de "TaskGroup") */
+.no-projects h2::before {
+    content: '🚀';
+    display: block;
+    font-size: 3em;
+    margin-bottom: 20px;
+    color: #007bff;
+}
+
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 24px;
+}
+
+/* --- Tarjeta de Proyecto (Card) --- */
+.project-card {
+    background-color: var(--color-card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--color-border);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    padding: 24px;
+    transition: all 0.3s ease;
+    min-width: 0;
+}
+
+.project-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--color-button-green);
+}
+
+.card-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.project-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text-dark);
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.project-title-link {
+    text-decoration: none;
+    color: inherit;
+    flex: 1;
+    min-width: 0;
+}
+
+.task-summary {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-medium);
+    background-color: #e0f2f1;
+    border: 1px solid #b2dfdb;
+    padding: 4px 10px;
+    border-radius: 16px;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.project-description {
+    font-size: 14px;
+    color: var(--color-text-medium);
+    margin: 0 0 25px 0;
+    line-height: 1.5;
+    min-height: 42px;
+}
+
+/* --- Sección de Progreso --- */
+.progress-section {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.progress-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-medium);
+}
+
+.progress-percentage {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-dark);
+}
+
+.progress-bar-bg {
+    height: 10px;
+    background-color: var(--color-progress-bar-bg);
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background-color: var(--color-primary-green);
+    border-radius: 5px;
+    transition: width 0.4s;
+}
+
+/* --- Pie de Tarjeta (Footer) --- */
+.card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+}
+
+.member-count {
+    font-size: 14px;
+    color: var(--color-text-medium);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.member-avatars-group {
+    display: flex;
+    gap: 8px;
+}
+
+.card-creation-date {
+    font-size: 13px;
+    color: var(--color-text-light);
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* --- Estilo unificado para iconos SVG en tarjetas --- */
+/*
+    IMPORTANTE: Se han eliminado .icon-calendar y .icon-members
+    ya que en el HTML se usan símbolos SVG que se estilizan automáticamente.
+*/
+.icon-svg {
+    /* Esta clase ahora aplica estilos base a cualquier SVG que la use directamente */
+    width: 14px;
+    height: 14px;
+    color: var(--color-text-light);
+    flex-shrink: 0;
+}
+
+
+/* --- Avatares de Usuario --- */
+.user-avatar-sm,
+.user-avatar-lg {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 600;
+    color: white;
+    border-radius: 50%;
+    border: none;
+}
+
+.user-avatar-sm {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+}
+
+.user-avatar-lg {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+}
+
+/* Colores simulados para los avatares */
+.avatar-de {
+    background-color: var(--color-primary-green);
+}
+
+.avatar-ma {
+    background-color: #3182ce;
+}
+
+/* Azul */
+.avatar-ju {
+    background-color: #dd6b20;
+}
+
+/* Naranja */
+.avatar-an {
+    background-color: #9f7aea;
+}
+
+/* Púrpura */
+
+/* ==================================================== */
+/* =========== ESTILOS MODALES (Nuevo Proyecto/Perfil) === */
+/* ==================================================== */
+/* (Mantenemos los estilos modales de la versión anterior para que funcionen) */
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    pointer-events: none;
+}
+
+.modal-overlay.active {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ==================================================== */
+/* =========== ESTILOS MODALES (Nuevo Proyecto/Perfil) === */
+/* ==================================================== */
+
+.modal-content {
+    background-color: var(--color-card-bg);
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    max-width: 500px;
+    position: relative;
+    transform: scale(0.95);
+    transition: transform 0.3s ease;
+
+    /* MODIFICACIÓN CLAVE: Altura Fija y Scroll */
+    max-height: 80vh;
+    /* Altura máxima del 80% del viewport */
+    overflow-y: auto;
+    /* Habilita el scroll vertical si el contenido excede max-height */
+}
+
+/* El modal de perfil tiene un ancho diferente, pero queremos la misma altura/scroll */
+.profile-modal-overlay .modal-content {
+    max-width: 650px;
+    padding: 40px;
+
+    /* Hereda max-height y overflow-y de .modal-content */
+}
+
+.modal-overlay.active .modal-content {
+    transform: scale(1);
+}
+
+.modal-content h2 {
+    font-size: 20px;
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+.modal-content p {
+    color: var(--color-text-medium);
+    margin-bottom: 24px;
+    font-size: 15px;
+}
+
+.modal-content label {
+    display: block;
+    font-weight: 500;
+    color: var(--color-text-dark);
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.modal-content input,
+.modal-content textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-family: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+    resize: none;
+    background-color: var(--color-bg-light);
+    /* Fondo de input claro */
+}
+
+.modal-content input:focus,
+.modal-content textarea:focus {
+    outline: none;
+    border-color: var(--color-primary-green);
+    box-shadow: 0 0 0 1px var(--color-primary-green);
+    background-color: var(--color-card-bg);
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-primary {
+    background-color: var(--color-button-green);
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #00a892;
+}
+
+.btn-secondary {
+    background-color: var(--color-border);
+    color: var(--color-text-medium);
+}
+
+.btn-secondary:hover {
+    background-color: #e2e8f0;
+}
+
+.close-button {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--color-text-light);
+}
+
+.close-button:hover {
+    background: var(--color-progress-bar-bg);
+}
+
+.profile-modal-overlay #profile-form .modal-actions {
+    /* Alineación de los botones Guardar y Cancelar a la izquierda */
+    justify-content: flex-start;
+    align-items: center;
+}
+
+/* Estilos del título y subtítulo del perfil */
+.profile-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--color-text-dark);
+}
+
+.profile-subtitle {
+    font-size: 14px;
+    color: var(--color-text-medium);
+    margin-bottom: 24px;
+    font-weight: 400;
+}
+
+/* Tarjeta de información de usuario (la sección verde) */
+.user-info-card {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    background-color: #d0f5f1;
+    /* Verde muy claro similar al task-summary */
+    border: 1px solid #a8e6db;
+    border-radius: 10px;
+    margin-bottom: 32px;
+    gap: 16px;
+}
+
+.user-details-large {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.user-name-large {
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--color-text-dark);
+}
+
+.user-email-large {
+    color: var(--color-primary-green);
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.user-member-date {
+    color: var(--color-primary-green);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.member-since {
+    color: var(--color-text-medium);
+    font-size: 13px;
+    /* Ajuste para coincidir con la imagen */
+}
+
+/* Estilos de los inputs del perfil */
+.profile-input {
+    background-color: var(--color-bg-light);
+    margin-bottom: 0;
+    /* Lo gestionaremos con el .input-group */
+}
+
+.password-change-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-top: 32px;
+    margin-bottom: 16px;
+    color: var(--color-text-dark);
+}
+
+/* Estilos mejorados para el perfil */
+.profile-modal-overlay #profile-form .form-label {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 12px;
+    color: var(--color-text-dark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.profile-modal-overlay #profile-form .form-label .input-icon-svg {
+    color: var(--color-text-medium);
+}
+
+.profile-modal-overlay #profile-form .modal-actions {
+    justify-content: space-between;
+    margin-top: 40px;
+    gap: 16px;
+}
+
+.profile-modal-overlay #profile-form .modal-actions .btn {
+    flex: 0 1 calc(50% - 8px);
+    text-align: center;
+}
+
+/* ==================================================== */
+/* =========== ESTILOS MODAL PERFIL ESPECÍFICOS: INPUTS CON ÍCONO (NUEVOS) === */
+/* ==================================================== */
+
+/* Contenedor del input */
+.input-group {
+    position: relative;
+    margin-bottom: 20px;
+    /* Espacio para que se separe de la siguiente label/sección */
+}
+
+/* Ajuste del padding para el input que lleva el ícono (Alias, Email, Contraseña Actual) */
+.profile-input.has-icon {
+    /* Los iconos están en el label, no aquí, así que no es necesario ajustar */
+    padding-left: 12px;
+}
+
+
+
+/* El estilo del icono ya debería ser correcto, pero aseguramos su tamaño */
+.input-icon-svg {
+    width: 18px;
+    height: 18px;
+    /* ... otros estilos existentes ... */
+
+    /* Asegura que no tenga márgenes que puedan interferir */
+    flex-shrink: 0;
+}
+
+/* ==================================================== */
+/* =========== MENSAJES DE ALERTA (Error/Éxito) ========= */
+/* ==================================================== */
+
+.alert-message {
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    font-weight: 500;
+    display: none;
+    animation: slideDown 0.3s ease-in-out;
+}
+
+.alert-message.show {
+    display: block;
+}
+
+.alert-error {
+    background-color: #fee;
+    border: 1px solid #fcc;
+    color: #c33;
+}
+
+.alert-success {
+    background-color: #efe;
+    border: 1px solid #cfc;
+    color: #3c3;
+}
+
+.alert-info {
+    background-color: #eef;
+    border: 1px solid #ccf;
+    color: #33c;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-overlay .modal-content .alert-message {
+    margin-top: 0;
+    margin-bottom: 16px;
+}
+
+/* ==================================================== */
+/* =========== Media Queries para Responsividad ========= */
+/* ==================================================== */
+
+/* --- Pantallas Medianas (Tablets) - Max width 1024px --- */
+@media (max-width: 1024px) {
+
+    .main-content {
+        padding: 20px;        /* mantiene el margen interno */
+        width: 100%;           /* ocupa todo el ancho disponible */
+        max-width: 100%;       /* sin límite */
+    }
+
+    .projects-container {
+        max-width: none;       /* elimina límite de 1400px */
+        margin: 0 auto;        /* centrado horizontal */
+        padding: 0 10px;       /* margen lateral “respirable” */
+        width: 100%;
+    }
+
+    .no-projects {
+        width: 100%;           /* ocupa todo el ancho del contenedor */
+        max-width: 700px;      /* mantener un ancho máximo razonable */
+        margin: 0 auto;        /* centrado horizontal */
+        padding: 50px 20px;    /* deja espacio interno */
+    }
+
+    /* Grid de proyectos: se adapta a 1 o 2 columnas */
+    .projects-grid {
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 20px;
+    }
+
+    .no-projects h2 {
+        font-size: 1.8em;
+    }
+}
+
+
+/* --- Pantallas Pequeñas (Móviles) - Max width 768px --- */
+@media (max-width: 768px) {
+
+    /* Cabecera (Header) */
+    .app-header {
+        padding: 15px 20px;
+        /* Menor padding */
+    }
+
+    /* Navegación y logo */
+    .app-logo-section {
+        flex-shrink: 0;
+        /* Asegurar que no se reduzca */
+    }
+
+    .app-name {
+        display: none;
+        /* Ocultar el nombre de la app en móvil para ahorrar espacio */
+    }
+
+    .separator {
+        margin: 0 15px;
+        /* Reducir margen del separador */
+    }
+
+    .header-group.left-group {
+        /* Ocultar la navegación principal en móviles, manteniendo solo el logo */
+        flex-grow: 1;
+        justify-content: space-between;
+    }
+
+    .header-group.left-group nav {
+        display: none;
+    }
+
+    /* Perfil de Usuario */
+    .user-profile {
+        padding: 4px 8px 4px 4px;
+        gap: 8px;
+    }
+
+    .user-details {
+        /* Ocultar los detalles de usuario (nombre/email) para dejar solo el avatar */
+        display: none;
+    }
+
+    .logout-btn {
+        margin-left: 10px;
+    }
+
+    /* Contenido Principal */
+    .main-content {
+        padding: 20px 15px;
+        /* Más compacto */
+    }
+
+    /* Encabezado de la Sección */
+    .section-heading {
+        flex-direction: column;
+        /* Apilar título/descripción y botón */
+        align-items: flex-start;
+        margin-bottom: 20px;
+        gap: 15px;
+    }
+
+    .text-group h1 {
+        font-size: 24px;
+    }
+
+    /* Botón Nuevo Proyecto */
+    .new-project-button {
+        width: 100%;
+        /* El botón ocupa todo el ancho */
+        justify-content: center;
+        padding: 10px 15px;
+    }
+
+    /* Grid de Proyectos */
+
+    .no-projects {
+        padding: 40px 20px;
+        /* Reducimos más el padding */
+        max-width: 90%;
+        /* Ocupa la mayor parte del ancho disponible */
+        margin: 30px auto;
+        /* Margen superior e inferior más pequeños */
+    }
+
+    .no-projects h2 {
+        font-size: 1.6em;
+    }
+
+    .no-projects p {
+        font-size: 1.1em;
+    }
+
+    .projects-grid {
+        /* Forzar a una sola columna */
+        grid-template-columns: 1fr;
+        gap: 20px;
+
+        max-width: 768px;
+    }
+
+    /* Tarjeta de Proyecto (Card) */
+    .project-card {
+        padding: 20px;
+    }
+
+    /* Modales */
+    .modal-content {
+        /* Reducir el ancho máximo para móviles y añadir padding para que no toque los bordes */
+        max-width: 90%;
+        padding: 20px;
+        max-height: 95vh;
+        /* Puede ser un poco más alto en móviles */
+    }
+
+    .profile-modal-overlay .modal-content {
+        max-width: 90%;
+        padding: 20px;
+    }
+
+    .modal-actions {
+        flex-direction: column;
+        /* Apilar botones de acción */
+        gap: 10px;
+    }
+
+    .btn {
+        width: 100%;
+        text-align: center;
+    }
+
+    /* Info de Usuario en Modal de Perfil */
+    .user-info-card {
+        flex-direction: column;
+        /* Apilar avatar y detalles */
+        text-align: center;
+    }
+
+    .user-details-large {
+        margin-left: 0;
+        margin-top: 10px;
+        align-items: center;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        font-size: 13px;
+    }
+
+    .app-header {
+        padding: 12px 15px;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .app-logo-and-text-group {
+        gap: 8px;
+    }
+
+    .logo-icon-dashboard {
+        width: 32px;
+        height: 32px;
+        margin-right: 0;
+    }
+
+    .app-name-main {
+        font-size: 14px;
+    }
+
+    .app-subtitle {
+        font-size: 12px;
+    }
+
+    .separator {
+        display: none;
+    }
+
+    .nav-item {
+        font-size: 13px;
+        padding: 4px 0;
+    }
+
+    .header-group.right-group {
+        gap: 8px;
+    }
+
+    .user-profile {
+        padding: 4px 6px 4px 4px;
+        gap: 6px;
+    }
+
+    .user-name {
+        font-size: 12px;
+    }
+
+    .user-email {
+        font-size: 11px;
+    }
+
+    .logout-btn {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+    }
+
+    .logout-btn svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .language-selector .lang-btn-toggle {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.75rem;
+    }
+
+    .main-content {
+        padding: 15px 10px;
+    }
+
+    .projects-container {
+        padding: 0;
+    }
+
+    .section-heading {
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .text-group h1 {
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .text-group p {
+        font-size: 14px;
+    }
+
+    .new-project-button {
+        width: 100%;
+        padding: 10px 15px;
+        font-size: 13px;
+        gap: 6px;
+    }
+
+    .new-project-button span {
+        font-size: 18px;
+    }
+
+    .no-projects {
+        padding: 30px 15px;
+        /* Menos padding, más ajustado */
+        border-radius: 10px;
+        /* Esquinas ligeramente menos redondeadas */
+        margin: 20px auto;
+        /* Más cerca de los bordes de la pantalla */
+        max-width: 100%;
+        /* Permite que ocupe el ancho completo si es necesario */
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        /* Sombra más sutil */
+    }
+
+    .no-projects h2 {
+        font-size: 1.4em;
+        /* Fuente más pequeña */
+        margin-bottom: 10px;
+    }
+
+    .no-projects p {
+        font-size: 1em;
+        /* Tamaño estándar de texto móvil */
+    }
+
+    .no-projects h2::before {
+        font-size: 3em;
+        margin-bottom: 15px;
+    }
+
+    /* Grid de Proyectos */
+    .projects-grid {
+        /* Forzar a una sola columna */
+        grid-template-columns: 1fr;
+        gap: 20px;
+        /* Aseguramos el 100% de ancho del contenedor (.main-content) */
+        width: 100%;
+    }
+
+    /* Tarjeta de Proyecto (Card) */
+    .project-card {
+        padding: 20px;
+        /* Explícitamente aseguramos que las tarjetas no excedan el 100% */
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        /* Aunque es global, lo explicitamos */
+    }
+
+    .project-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-title-row {
+        margin-bottom: 8px;
+        gap: 8px;
+    }
+
+    .project-title {
+        font-size: 16px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .task-summary {
+        font-size: 12px;
+        padding: 3px 8px;
+        gap: 4px;
+    }
+
+    .project-description {
+        font-size: 13px;
+        margin: 0 0 20px 0;
+        min-height: auto;
+    }
+
+    .progress-section {
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+    }
+
+    .progress-label {
+        font-size: 12px;
+    }
+
+    .progress-percentage {
+        font-size: 12px;
+    }
+
+    .progress-bar-bg {
+        height: 8px;
+    }
+
+    .card-footer {
+        margin-top: 12px;
+        gap: 10px;
+    }
+
+    .member-count {
+        font-size: 12px;
+        gap: 4px;
+    }
+
+    .member-avatars-group {
+        gap: 6px;
+    }
+
+    .user-avatar-sm {
+        width: 26px;
+        height: 26px;
+        font-size: 10px;
+    }
+
+    .user-avatar-lg {
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+    }
+
+    .card-creation-date {
+        font-size: 12px;
+        margin-top: 15px;
+        gap: 4px;
+    }
+
+    .icon-svg {
+        width: 12px;
+        height: 12px;
+    }
+
+    .modal-content {
+        max-width: 90%;
+        padding: 16px;
+        border-radius: 8px;
+    }
+
+    .modal-content h2 {
+        font-size: 18px;
+        margin-bottom: 8px;
+    }
+
+    .modal-content p {
+        font-size: 13px;
+        margin-bottom: 16px;
+    }
+
+    .modal-content label {
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .modal-content input,
+    .modal-content textarea {
+        padding: 10px;
+        font-size: 13px;
+        margin-bottom: 12px;
+    }
+
+    .modal-actions {
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 16px;
+    }
+
+    .btn {
+        padding: 10px 16px;
+        font-size: 13px;
+        width: 100%;
+    }
+
+    .close-button {
+        top: 12px;
+        right: 12px;
+        font-size: 20px;
+    }
+
+    .profile-modal-overlay .modal-content {
+        max-width: 90%;
+        padding: 16px;
+    }
+
+    .profile-title {
+        font-size: 20px;
+        margin-bottom: 8px;
+    }
+
+    .profile-subtitle {
+        font-size: 13px;
+        margin-bottom: 16px;
+    }
+
+    .user-info-card {
+        flex-direction: column;
+        padding: 16px;
+        margin-bottom: 24px;
+        gap: 12px;
+        text-align: center;
+    }
+
+    .user-details-large {
+        align-items: center;
+        gap: 0;
+    }
+
+    .user-name-large {
+        font-size: 16px;
+    }
+
+    .user-email-large {
+        font-size: 13px;
+    }
+
+    .user-member-date {
+        font-size: 11px;
+    }
+
+    .member-since {
+        font-size: 12px;
+    }
+
+    .password-change-title {
+        font-size: 14px;
+        margin-top: 24px;
+        margin-bottom: 12px;
+    }
+
+    .input-group {
+        margin-bottom: 16px;
+    }
+
+    .input-icon-svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .profile-modal-overlay #profile-form .modal-actions {
+        justify-content: flex-end;
+        margin-top: 24px;
+    }
+
+    .profile-modal-overlay #profile-form .modal-actions .btn {
+        flex: 0 1 calc(50% - 6px);
+    }
+}
+
+@media (max-width: 390px) {
+    body {
+        font-size: 12.5px;
+    }
+
+    .app-header {
+        padding: 11px 12px;
+        gap: 12px;
+    }
+
+    .app-logo-and-text-group {
+        gap: 7px;
+    }
+
+    .logo-icon-dashboard {
+        width: 30px;
+        height: 30px;
+    }
+
+    .app-name-main {
+        font-size: 13px;
+    }
+
+    .app-subtitle {
+        font-size: 11px;
+    }
+
+    .header-group.right-group {
+        gap: 5px;
+    }
+
+    .user-profile {
+        padding: 3px 5px 3px 3px;
+        gap: 5px;
+    }
+
+    .user-name {
+        font-size: 11px;
+    }
+
+    .user-email {
+        font-size: 10px;
+    }
+
+    .logout-btn {
+        width: 26px;
+        height: 26px;
+    }
+
+    .logout-btn svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .language-selector .lang-btn-toggle {
+        padding: 0.35rem 0.7rem;
+        font-size: 0.72rem;
+    }
+
+    /* === REGLAS PARA CENTRAR EL DROPDOWN DE IDIOMA === */
+    .language-selector .lang-dropdown {
+        /* 1. Resetear la posición derecha para que no se pegue al borde derecho del contenedor */
+        right: auto;
+
+        /* 2. Establecer la posición izquierda al 50% del contenedor */
+        left: 50%;
+
+        /* 3. Moverlo hacia la izquierda la mitad de su propio ancho (para centrar) */
+        transform: translateX(-50%);
+
+        /* Opcional: Reducir el ancho mínimo en pantallas muy pequeñas */
+        min-width: 200px;
+    }
+
+    .main-content {
+        padding: 13px 9px;
+    }
+
+    .section-heading {
+        gap: 9px;
+        margin-bottom: 18px;
+    }
+
+    .text-group h1 {
+        font-size: 20px;
+    }
+
+    .text-group p {
+        font-size: 13px;
+    }
+
+    .new-project-button {
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+
+    .new-project-button span {
+        font-size: 17px;
+    }
+
+    .no-projects {
+        padding: 25px 10px;
+        /* Mínimo padding */
+        margin: 15px auto;
+    }
+
+    .no-projects h2 {
+        font-size: 1.3em;
+    }
+
+    .no-projects p {
+        font-size: 0.95em;
+    }
+
+    .projects-grid {
+        gap: 13px;
+    }
+
+    .project-card {
+        padding: 14px;
+    }
+
+    .project-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .project-title {
+        font-size: 15px;
+    }
+
+    .task-summary {
+        font-size: 11px;
+        padding: 2px 7px;
+    }
+
+    .project-description {
+        font-size: 12px;
+        margin: 0 0 18px 0;
+    }
+
+    .progress-label {
+        font-size: 11px;
+    }
+
+    .progress-percentage {
+        font-size: 11px;
+    }
+
+    .progress-bar-bg {
+        height: 7px;
+    }
+
+    .member-count {
+        font-size: 12px;
+    }
+
+    .user-avatar-sm {
+        width: 24px;
+        height: 24px;
+        font-size: 9px;
+    }
+
+    .user-avatar-lg {
+        width: 30px;
+        height: 30px;
+        font-size: 11px;
+    }
+
+    .card-creation-date {
+        font-size: 12px;
+    }
+
+    .icon-svg {
+        width: 11px;
+        height: 11px;
+    }
+
+    .modal-content {
+        max-width: 92%;
+        padding: 14px;
+    }
+
+    .modal-content h2 {
+        font-size: 17px;
+    }
+
+    .modal-content p {
+        font-size: 12px;
+    }
+
+    .modal-content label {
+        font-size: 12px;
+    }
+
+    .modal-content input,
+    .modal-content textarea {
+        padding: 9px;
+        font-size: 12px;
+        margin-bottom: 11px;
+    }
+
+    .modal-actions {
+        gap: 7px;
+        margin-top: 14px;
+    }
+
+    .btn {
+        padding: 9px 14px;
+        font-size: 12px;
+    }
+
+    .profile-title {
+        font-size: 19px;
+    }
+
+    .profile-subtitle {
+        font-size: 12px;
+    }
+
+    .user-info-card {
+        padding: 14px;
+        margin-bottom: 20px;
+        gap: 10px;
+    }
+
+    .user-name-large {
+        font-size: 15px;
+    }
+
+    .user-email-large {
+        font-size: 12px;
+    }
+
+    .password-change-title {
+        font-size: 13px;
+        margin-top: 20px;
+        margin-bottom: 11px;
+    }
+
+    .input-group {
+        margin-bottom: 14px;
+    }
+
+    .input-icon-svg {
+        width: 15px;
+        height: 15px;
+    }
+}
+
+@media (max-width: 320px) {
+    body {
+        font-size: 12px;
+    }
+
+    .app-header {
+        padding: 10px 8px;
+        gap: 10px;
+    }
+
+    .app-logo-and-text-group {
+        gap: 6px;
+    }
+
+    .logo-icon-dashboard {
+        width: 28px;
+        height: 28px;
+    }
+
+    .app-name-main {
+        font-size: 12px;
+    }
+
+    .app-subtitle {
+        font-size: 10px;
+    }
+
+    .user-profile {
+        padding: 3px 4px 3px 3px;
+        gap: 4px;
+    }
+
+    .user-name {
+        display: none;
+    }
+
+    .user-email {
+        display: none;
+    }
+
+    .logout-btn {
+        width: 24px;
+        height: 24px;
+    }
+
+    .logout-btn svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .language-selector .lang-btn-toggle {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.7rem;
+    }
+
+    .main-content {
+        padding: 12px 8px;
+    }
+
+    .section-heading {
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+
+    .text-group h1 {
+        font-size: 18px;
+    }
+
+    .text-group p {
+        font-size: 12px;
+    }
+
+    .new-project-button {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .new-project-button span {
+        font-size: 16px;
+    }
+
+    .projects-grid {
+        gap: 12px;
+    }
+
+    .project-card {
+        padding: 12px;
+    }
+
+    .project-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .project-title {
+        font-size: 14px;
+    }
+
+    .task-summary {
+        font-size: 10px;
+        padding: 2px 6px;
+    }
+
+    .project-description {
+        font-size: 12px;
+        margin: 0 0 15px 0;
+    }
+
+    .progress-label {
+        font-size: 11px;
+    }
+
+    .progress-percentage {
+        font-size: 11px;
+    }
+
+    .progress-bar-bg {
+        height: 6px;
+    }
+
+    .member-count {
+        font-size: 11px;
+    }
+
+    .user-avatar-sm {
+        width: 22px;
+        height: 22px;
+        font-size: 9px;
+    }
+
+    .user-avatar-lg {
+        width: 28px;
+        height: 28px;
+        font-size: 11px;
+    }
+
+    .card-creation-date {
+        font-size: 11px;
+    }
+
+    .icon-svg {
+        width: 10px;
+        height: 10px;
+    }
+
+    .modal-content {
+        max-width: 95%;
+        padding: 12px;
+    }
+
+    .modal-content h2 {
+        font-size: 16px;
+    }
+
+    .modal-content p {
+        font-size: 12px;
+    }
+
+    .modal-content label {
+        font-size: 12px;
+    }
+
+    .modal-content input,
+    .modal-content textarea {
+        padding: 8px;
+        font-size: 12px;
+        margin-bottom: 10px;
+    }
+
+    .modal-actions {
+        gap: 6px;
+        margin-top: 12px;
+    }
+
+    .btn {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .profile-title {
+        font-size: 18px;
+    }
+
+    .profile-subtitle {
+        font-size: 12px;
+    }
+
+    .user-info-card {
+        padding: 12px;
+        margin-bottom: 16px;
+        gap: 8px;
+    }
+
+    .user-name-large {
+        font-size: 14px;
+    }
+
+    .user-email-large {
+        font-size: 11px;
+    }
+
+    .password-change-title {
+        font-size: 13px;
+        margin-top: 16px;
+        margin-bottom: 10px;
+    }
+
+    .input-group {
+        margin-bottom: 12px;
+    }
+
+    .input-icon-svg {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+.password-input-group-profile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.password-input-group-profile input {
+    width: 100%;
+    padding-right: 40px;
+}
+
+.password-toggle-profile {
+    position: absolute;
+    right: 10px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    transition: color 0.2s;
+}
+
+.password-toggle-profile:hover {
+    color: var(--color-primary-green);
+}

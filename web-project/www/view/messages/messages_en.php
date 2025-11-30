@@ -1,0 +1,138 @@
+<?php
+
+/**
+ * messages_en.php
+ * 
+ * Tendrá un array de pares clave:valor con los mensajes en ingles para la web. Las traducciones se seleccionaran con 
+ * la clase I18n.php en core.
+ * 
+ * Authors: Miguel Ángel Seara Losada & David Simón Novóa
+ */
+
+$i18n_messages = array(
+    // Index / Login
+    'welcome' => 'Welcome',
+    'login_or_register' => 'Log in or create an account to get started',
+    'login' => 'Log In',
+    'register' => 'Sign Up',
+    'alias' => 'Username',
+    'password' => 'Password',
+    'email' => 'Email',
+    'collaborative_task_management' => 'Collaborative task management for teams',
+    'login_alias_placeholder' => 'Your username',
+    'login_password_placeholder' => 'Your password',
+    'register_alias_placeholder' => 'Choose a username',
+    'register_email_placeholder' => 'Enter an email address',
+    'register_password_placeholder' => 'Create a password',
+
+    // Dashboard
+    'my_projects' => 'My Projects',
+    'your_projects' => 'Your projects',
+    'back_projects' => 'Back to Projects',
+    'manage_projects_with_team' => 'Manage and collaborate on projects with your team',
+    'new_project' => 'New Project',
+    'progress' => 'Progress',
+    'members' => 'members',
+    'created' => 'Created',
+    'no_projects_yet' => 'You don\'t have any projects yet',
+    'create_first_project' => 'Create your first project to start collaborating with your team.',
+    
+    // Task / Project Detail
+    'project_detail' => 'Project Detail',
+    'project_summary' => 'Project Summary',
+    'total_tasks' => 'Total Tasks',
+    'pending' => 'Pending',
+    'resolved' => 'Resolved',
+    'add_user' => 'Add User',
+    'new_task' => 'New Task',
+    'delete_project' => 'Delete Project',
+    'delete_task' => 'Delete Task',
+    'edit_task' => 'Edit Task',
+    'statistics_per_member' => 'Member Statistics',
+    'member_since' => 'Member since',
+    'team_members' => 'Team Members',
+    
+    // Profile
+    'profile' => 'My Profile',
+    'save_changes' => 'Save Changes',
+    'cancel' => 'Cancel',
+    'current_password' => 'Current Password',
+    'new_password' => 'New Password',
+    'confirm_password' => 'Confirm New Password',
+    'change_password_optional' => 'Change Password (optional)',
+    'current_password_placeholder' => 'Your current password',
+
+    // Forms / Validations
+    'enter_project_name' => 'Project Name',
+    'enter_project_description' => 'Description',
+    'project_placeholder' => 'E.g.: TSW Project',
+    'description_placeholder' => 'Describe the project objective...',
+    'task_name' => 'Task Name',
+    'task_user' => 'Assigned User',
+    'task_status' => 'Status',
+    'task_pending' => 'Pending',
+    'task_resolved' => 'Resolved',
+    'task_placeholder' => 'E.g.: Design user interface',
+    'user_email_placeholder' => 'user@email.com',
+    
+    // Confirmation / Warning messages
+    'delete_project_warning' => 'This action cannot be undone. The project and all its tasks will be permanently deleted.',
+    'delete_task_warning' => 'This action cannot be undone. The task will be permanently deleted.',
+    
+    // Language selector
+    'language' => 'Language',
+    'spanish' => 'Español',
+    'english' => 'English',
+    'galician' => 'Galego',
+    'tasks' => 'tasks',
+    
+    // Profile additional
+    'manage_personal_info' => 'Manage your personal information and preferences',
+    'alias_no_spaces' => 'Alias (no spaces)',
+    'change_password_optional' => 'Change Password (optional)',
+    'new_password' => 'Insert new password',
+    'repeat_new_password' => 'Repeat new password',
+    
+    // Task modals
+    'edit_task_title' => 'Edit Task',
+    'modify_task_fields' => 'Modify task fields',
+    'create_new_task_title' => 'Create New Task',
+    'add_new_task' => 'Add a new task to the project',
+    'add_user_project' => 'Add User to Project',
+    'introduce_user_email' => 'Enter the email of the user you want to add',
+    'user_email' => 'User email',
+    'add_user_btn' => 'Add User',
+    'pending_status' => 'Pending',
+    'resolved_status' => 'Resolved',
+    
+    // Error and validation messages
+    'field_required' => 'This field is required',
+    'current_password_incorrect' => 'The current password is incorrect',
+    'passwords_do_not_match' => 'Passwords do not match',
+    'operation_error' => 'Operation error',
+    'operation_success' => 'Operation completed successfully',
+    'confirm_password_incorrect' => 'The confirm password is incorrect',
+    'user_not_in_project' => 'This user is not in the project',
+    'duplicate_value_not_available' => 'This value already exists. Please choose another',
+    'profile_update_error' => 'Error updating profile',
+    'project_creation_error' => 'Error creating project',
+    'invalid_response_format' => 'Invalid response format',
+    'session_expired' => 'Session expired. Please log in again',
+    'task_created_successfully' => 'Task created successfully',
+    'task_updated_successfully' => 'Task updated successfully',
+    'project_created_successfully' => 'Project created successfully',
+    'user_added_successfully' => 'User added to project successfully',
+    'user_already_in_project' => 'The user is already in the project',
+    'user_email_not_found' => 'The email is not associated with any user',
+    
+    // Length validation
+    'username_length_invalid' => 'Username length is not valid',
+    'username_contains_spaces' => 'Username cannot contain spaces',
+    'email_not_valid' => 'Email is not valid',
+    'email_length_invalid' => 'Email length is not valid',
+    'password_length_invalid' => 'Password length is not valid',
+    'project_name_length_invalid' => 'Project name length is not valid',
+    'project_description_length_invalid' => 'Project description length is not valid',
+    'task_name_length_invalid' => 'Task name length is not valid',
+)
+?>
