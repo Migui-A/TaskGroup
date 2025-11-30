@@ -76,7 +76,7 @@ class ProjectController extends BaseController {
     public function task () {
         // Si no hay sesión iniciada redirigimos al login
         if (!isset($_SESSION["currentuser"])) {
-            throw new Exception("Not in session. To access of thsi poyect please login");  
+            throw new Exception(message: "Not in session. To access of this poyect please login");  
         }
 
         // Comprobamos si se ha enviado el ID del proyecto por GET o si ya está en sesión
@@ -87,6 +87,10 @@ class ProjectController extends BaseController {
             $projectId = (int)$_SESSION['currentproject'];
         } else {
             throw new Exception("Project ID not specified");    // Si no es ninguno de los dos, error
+        }
+
+        if (!$this->membershipDAO->isUserInProject($projectId, $_SESSION["currentuser"])) {
+            throw new Exception(message: "Not member of this project.");  
         }
 
 

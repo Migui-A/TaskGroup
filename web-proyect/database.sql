@@ -2,16 +2,6 @@
     Base de datos para la web TaskGropuop - Tegnologías y Servicios Web 2024/2025
     SQL creado por Miguel Ángel Seara Losada
 
-    ========================================================================
-    You can now connect to this MySQL Server with K3oxt1MIL3Gf
-
-        mysql -uadmin -pK3oxt1MIL3Gf -h<host> -P<port>
-
-    Please remember to change the above password as soon as possible!
-    MySQL user 'root' has no password but only allows local connections
-
-    enjoy!
-    ========================================================================
 */
 
 

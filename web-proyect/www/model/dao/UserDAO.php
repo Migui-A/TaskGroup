@@ -156,7 +156,7 @@ class UserDAO {
      * @return int Devuelve el ID pasado como cadena, o null si no encuetra coincidencia
      */
     public function checkLogin($username, $password): int|null {
-    $prepared_statement = $this->db->prepare("SELECT * FROM usuario WHERE username = ? AND passwd = ?");
+    $prepared_statement = $this->db->prepare("SELECT * FROM usuario WHERE username = ? AND BINARY passwd = ?");
     $prepared_statement->execute(array($username, $password));
     $row = $prepared_statement->fetch(PDO::FETCH_ASSOC);    // Devuelve: la primera coincidencia si la encuentra, false si no
         
