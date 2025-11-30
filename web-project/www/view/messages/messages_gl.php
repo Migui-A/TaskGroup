@@ -26,8 +26,8 @@ $i18n_messages = array(
     'register_password_placeholder' => 'Crea un contrasinal',
 
     // Dashboard
-    'my_projects' => 'Os meus Proxectos',
-    'your_projects' => 'Tus proxectos',
+    'my_projects' => 'Meus Proxectos',
+    'your_projects' => 'Teus proxectos',
     'back_projects' => 'Volver a Proxectos',
     'manage_projects_with_team' => 'Xestiona e colabora en proxectos co teu equipo',
     'new_project' => 'Novo Proxecto',
@@ -51,6 +51,7 @@ $i18n_messages = array(
     'statistics_per_member' => 'Estatísticas por Membro',
     'member_since' => 'Membro desde',
     'team_members' => 'Membros do Equipo',
+    'you'=> 'Tu',
     
     // Perfil
     'profile' => 'O meu Perfil',
@@ -126,6 +127,7 @@ $i18n_messages = array(
     'user_email_not_found' => 'O email non está asociado a ningún usuario',
     
     // Validación de lonxitude
+    'loginFallido' => 'Credenciais incorrectas. Inténtao de novo',
     'username_length_invalid' => 'A lonxitude do alias non é válida',
     'username_contains_spaces' => 'O alias non pode conter espazos',
     'email_not_valid' => 'O email non é válido',

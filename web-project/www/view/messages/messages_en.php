@@ -51,6 +51,7 @@ $i18n_messages = array(
     'statistics_per_member' => 'Member Statistics',
     'member_since' => 'Member since',
     'team_members' => 'Team Members',
+    'you'=> 'You',
     
     // Profile
     'profile' => 'My Profile',
@@ -126,6 +127,7 @@ $i18n_messages = array(
     'user_email_not_found' => 'The email is not associated with any user',
     
     // Length validation
+    'loginFallido'=> 'Incorrect credentials. Try again',
     'username_length_invalid' => 'Username length is not valid',
     'username_contains_spaces' => 'Username cannot contain spaces',
     'email_not_valid' => 'Email is not valid',

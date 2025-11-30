@@ -207,7 +207,7 @@ $projId = $project['id'] ?? '';
                                 class="avatar-sm avatar-de"><?= htmlspecialchars(strtoupper(substr($m['alias'], 0, 2))) ?></span>
                             <div class="member-details"><span
                                     class="member-name"><?= htmlspecialchars($m['alias']) ?></span><?php if ((int) $m['id'] === ($_SESSION['currentuser'] ?? 0))
-                                          echo '<span class="member-role">(Tú)</span>'; ?>
+                                          echo '<span class="member-role">('.i18n("you").')</span>'; ?>
                             </div>
                         </li>
                     <?php endforeach; ?>

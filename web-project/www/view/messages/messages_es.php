@@ -50,6 +50,8 @@ $i18n_messages = array(
     'edit_task' => 'Editar Tarea',
     'statistics_per_member' => 'Estadísticas por Miembro',
     'member_since' => 'Miembro desde',
+    'you'=> 'Tu',
+
     
     // Perfil
     'profile' => 'Mi Perfil',
@@ -125,6 +127,7 @@ $i18n_messages = array(
     'user_email_not_found' => 'El email no está asociado con ningún usuario',
     
     // Validación de longitud
+    'loginFallido' => 'Credenciales incorrectas. Inténtalo de nuevo',
     'username_length_invalid' => 'La longitud del alias no es válida',
     'username_contains_spaces' => 'El alias no puede contener espacios',
     'email_not_valid' => 'El email no es válido',

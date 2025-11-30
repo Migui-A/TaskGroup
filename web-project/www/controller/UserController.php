@@ -62,7 +62,7 @@ class UserController extends BaseController {
 
             } else {    // Si las credenciales son incorrectas
                 $errors = array();
-                $errors["loginFallido"] = "Credenciales incorrectas. Inténtalo de nuevo.";
+                $errors["loginFallido"] = i18n("loginFallido");
                 $this->view->setVariable("errors", $errors);
             }
         }
