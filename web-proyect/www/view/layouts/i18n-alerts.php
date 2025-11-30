@@ -32,4 +32,4 @@ window.i18nAlerts = {
     user_already_in_project: '<?= $i18n_messages['user_already_in_project'] ?>',
     user_email_not_found: '<?= $i18n_messages['user_email_not_found'] ?>'
 };
-</script>
+</script> 

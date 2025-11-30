@@ -21,6 +21,7 @@ if (session_status() == PHP_SESSION_NONE) {
 $currentLanguage = $_SESSION['__currentlang__'] ?? 'es';
 
 $errors = $view->getVariable("errors");   // Obtenemos array de errores
+$isRegister = $view->getVariable("isRegister") ?? false;   // Comprobamos si debemos mostrar pestaña de registro
 ?>
 
 <!DOCTYPE html>
@@ -96,12 +97,12 @@ $errors = $view->getVariable("errors");   // Obtenemos array de errores
         <p><?= $i18n_messages['login_or_register'] ?></p>
 
         <div class="tabs">
-          <button id="btn-login" class="tab active"><?= $i18n_messages['login'] ?></button>
-          <button id="btn-register" class="tab"><?= $i18n_messages['register'] ?></button>
+          <button id="btn-login" class="tab <?= !$isRegister ? 'active' : '' ?>"><?= $i18n_messages['login'] ?></button>
+          <button id="btn-register" class="tab <?= $isRegister ? 'active' : '' ?>"><?= $i18n_messages['register'] ?></button>
         </div>
 
         <!-- FORMULARIO LOGIN -->
-        <form id="login-form" class="form active"
+        <form id="login-form" class="form <?= !$isRegister ? 'active' : '' ?>"
               action="index.php?controller=user&amp;action=login" method="POST">
 
           <label for="alias"><?= $i18n_messages['alias'] ?></label>
@@ -119,7 +120,7 @@ $errors = $view->getVariable("errors");   // Obtenemos array de errores
         </form>
 
         <!-- FORMULARIO REGISTRO -->
-        <form id="register-form" class="form"
+        <form id="register-form" class="form <?= $isRegister ? 'active' : '' ?>"
               action="index.php?controller=user&amp;action=register" method="POST">
 
           <label for="alias-reg"><?= $i18n_messages['alias'] ?></label>

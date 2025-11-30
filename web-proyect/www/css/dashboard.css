@@ -391,6 +391,51 @@ h1, h2, p {
 }
 
 /* --- Grid de Proyectos --- */
+/* Estilos para el contenedor cuando no hay proyectos */
+.no-projects {
+    display: flex; /* Para centrar el contenido */
+    flex-direction: column;
+    align-items: center; /* Centrado horizontal */
+    justify-content: center; /* Centrado vertical */
+    text-align: center; /* Asegura que el texto interior también esté centrado */
+    padding: 40px 20px; /* Espaciado interno */
+    margin: 30px auto; /* Margen superior para separarlo del encabezado principal */
+    background-color: #fff; /* Fondo blanco, como el de la tarjeta de "Nuevo Proyecto" */
+    border: 1px solid #e0e0e0; /* Borde muy sutil, similar al de los elementos de la cabecera */
+    border-radius: 12px; /* Esquinas más redondeadas, como el botón "Nuevo Proyecto" */
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04); /* Sombra muy ligera, para darle un poco de profundidad sin ser demasiado */
+    max-width: 700px; /* Un ancho máximo razonable */
+    width: 100%; /* Ocupa el 100% del ancho disponible hasta el max-width */
+    box-sizing: border-box; /* Incluye padding y border en el ancho total */
+}
+
+/* Estilos para el título principal "No tienes proyectos aún" */
+.no-projects h2 {
+    color: #343a40; /* Un gris oscuro, similar al texto principal de la cabecera */
+    font-size: 1.6em; /* Un tamaño de fuente que se vea importante pero no abrumador */
+    margin-bottom: 15px; /* Espacio debajo del título */
+    font-weight: 700; /* Más negrita, como los títulos de la imagen */
+    font-family: 'Inter', sans-serif; /* Asumiendo que usan Inter o una similar */
+}
+
+/* Estilos para el párrafo descriptivo "Crea tu primer proyecto..." */
+.no-projects p {
+    color: #6c757d; /* Un gris más suave para el texto secundario */
+    font-size: 1.05em; /* Un poco más grande para facilitar la lectura */
+    margin-bottom: 0; /* Sin margen inferior */
+    line-height: 1.6; /* Espaciado entre líneas para mejor legibilidad */
+    font-family: 'Inter', sans-serif; /* Asumiendo que usan Inter o una similar */
+}
+
+/* Opcional: Icono para mejorar la visual (inspirado en el icono de "TaskGroup") */
+.no-projects h2::before {
+    content: '🚀'; 
+    display: block;
+    font-size: 3em; 
+    margin-bottom: 20px;
+    color: #007bff; 
+}
+
 .projects-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); 
@@ -916,6 +961,17 @@ h1, h2, p {
         grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); 
         gap: 20px;
     }
+
+    .no-projects {
+        padding: 50px 25px; /* Menos padding */
+        max-width: 650px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .no-projects h2 {
+        font-size: 1.8em;
+    }
 }
 
 /* --- Pantallas Pequeñas (Móviles) - Max width 768px --- */
@@ -989,6 +1045,21 @@ h1, h2, p {
     }
 
     /* Grid de Proyectos */
+
+    .no-projects {
+        padding: 40px 20px; /* Reducimos más el padding */
+        max-width: 90%; /* Ocupa la mayor parte del ancho disponible */
+        margin: 30px auto; /* Margen superior e inferior más pequeños */
+    }
+
+    .no-projects h2 {
+        font-size: 1.6em;
+    }
+
+    .no-projects p {
+        font-size: 1.1em;
+    }
+
     .projects-grid {
         /* Forzar a una sola columna */
         grid-template-columns: 1fr;
@@ -1138,6 +1209,28 @@ h1, h2, p {
 
     .new-project-button span {
         font-size: 18px;
+    }
+
+    .no-projects {
+        padding: 30px 15px; /* Menos padding, más ajustado */
+        border-radius: 10px; /* Esquinas ligeramente menos redondeadas */
+        margin: 20px auto; /* Más cerca de los bordes de la pantalla */
+        max-width: 100%; /* Permite que ocupe el ancho completo si es necesario */
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04); /* Sombra más sutil */
+    }
+
+    .no-projects h2 {
+        font-size: 1.4em; /* Fuente más pequeña */
+        margin-bottom: 10px;
+    }
+
+    .no-projects p {
+        font-size: 1em; /* Tamaño estándar de texto móvil */
+    }
+
+    .no-projects h2::before {
+        font-size: 3em;
+        margin-bottom: 15px;
     }
 
     .projects-grid {
@@ -1404,6 +1497,21 @@ h1, h2, p {
         font-size: 0.72rem;
     }
 
+    /* === REGLAS PARA CENTRAR EL DROPDOWN DE IDIOMA === */
+    .language-selector .lang-dropdown {
+        /* 1. Resetear la posición derecha para que no se pegue al borde derecho del contenedor */
+        right: auto;
+        
+        /* 2. Establecer la posición izquierda al 50% del contenedor */
+        left: 50%;
+        
+        /* 3. Moverlo hacia la izquierda la mitad de su propio ancho (para centrar) */
+        transform: translateX(-50%);
+        
+        /* Opcional: Reducir el ancho mínimo en pantallas muy pequeñas */
+        min-width: 200px;
+    }
+
     .main-content {
         padding: 13px 9px;
     }
@@ -1428,6 +1536,19 @@ h1, h2, p {
 
     .new-project-button span {
         font-size: 17px;
+    }
+
+    .no-projects {
+        padding: 25px 10px; /* Mínimo padding */
+        margin: 15px auto   ;
+    }
+
+    .no-projects h2 {
+        font-size: 1.3em;
+    }
+
+    .no-projects p {
+        font-size: 0.95em;
     }
 
     .projects-grid {

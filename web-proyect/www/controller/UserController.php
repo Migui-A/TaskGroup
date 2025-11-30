@@ -92,6 +92,7 @@ class UserController extends BaseController {
             } catch (ValidationException $ve) {         // En caso de que fallasen las validaciones de atributos
 				$errors = $ve->getErrors();
 				$this->view->setVariable("errors", $errors);
+				$this->view->setVariable("isRegister", true);
 
             } catch (PDOException $pdoe) {      // En caso de que salte una excepcion por duplicamiento de alias o correo
                 $msg = $pdoe->errorInfo[2] ?? $pdoe->getMessage();
@@ -102,6 +103,7 @@ class UserController extends BaseController {
                     $atribute = "";
                     $regex = preg_replace('/_unique$/i', $indexName, $atribute);    // Obtenemos atributo fallo (username/email)
                     $this->view->setVariable($atribute, "Value to " . $atribute . " '" . $duplicateValue . "' is not disponible. Please choose other.");
+                    $this->view->setVariable("isRegister", true);
                 }
             }
         }

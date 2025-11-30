@@ -183,7 +183,6 @@ $old = $view->getVariable('old', []);
                     <div class="no-projects">
                         <h2>No tienes proyectos aún</h2>
                         <p>Crea tu primer proyecto para empezar a colaborar con tu equipo.</p>
-                        <button class="btn btn-primary open-new-project">Crear Proyecto</button>
                     </div>
                 <?php else: ?> <!-- Si tenemos proyectos -->
                     <?php foreach ($projects as $project):      // Para cada proyecto que haya
