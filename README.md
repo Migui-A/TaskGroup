@@ -1,6 +1,16 @@
-# TaskGroup
-Repositorio del trabajo para la materia de Tecnologías y Servicios de Web (TSW) de la Universidade de Vigo para el curso 2025/2026
+# 🧩💻📁TaskGroup
+Repositorio del trabajo para la materia de **Tecnologías y Servicios de Web** (_TSW_) de la Universidade de Vigo para el curso 2025/2026
 
-## Grupo-4
-- Miguel Ángel Seara Losada
-- David Simón Nóvoa
+## 🧩Branchs
+Para este proyecto de dos entregas, se han diseñado dos branchs específicas:
+
+- **mvc**: Cuenta con una implementación de Modelo Vista Controlador del proyecto TaskGroup.
+- **spa**: Cuenta con una implementación del patrón Single Page Aplication para el proyecto TaskGroup.
+
+
+## Grupo_4 👥
+
+| Nombre integrante         | Cargo    |
+|---------------------------|----------|
+| Miguel Ángel Seara Losada | Backend  |
+| David Simón Nóvoa         | Frontend |  
