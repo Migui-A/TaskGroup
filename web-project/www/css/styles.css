@@ -1,5 +1,5 @@
 /* =============================== */
-/*         Variables globales       */
+/* Variables globales       */
 /* =============================== */
 :root {
   --taskgroup-green: #00bfa6;
@@ -15,8 +15,64 @@
   font-size: 16px; /* 1rem = 16px */
 }
 
+/* Modo oscuro */
+:root[data-theme="dark"] {
+  --taskgroup-bg-light: #0f172a;
+  --taskgroup-bg-dark: #1e293b;
+  --card-bg: #1e293b;
+  --text-dark: #f1f5f9;
+  --text-muted: #cbd5e1;
+  --input-bg: #0f172a;
+  --input-border: #334155;
+  --btn-primary-bg: #f1f5f9;
+  --taskgroup-green: #00bfa6;
+}
+
+/* Estilos para el Selector de Idioma en Modo Oscuro */
+:root[data-theme="dark"] .lang-dropdown {
+    background: var(--card-bg);
+    border: 1px solid var(--input-border);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="dark"] .lang-label {
+    border-bottom: 1px solid var(--input-border);
+}
+
+:root[data-theme="dark"] .lang-option {
+    background: var(--card-bg);
+    color: var(--text-dark);
+}
+
+:root[data-theme="dark"] .lang-option:hover {
+    background-color: var(--taskgroup-bg-dark);
+}
+
+:root[data-theme="dark"] .lang-option[data-active="true"] {
+    background-color: #c8f7f3; 
+    color: var(--taskgroup-green);
+}
+
+:root[data-theme="dark"] .lang-native {
+    color: var(--text-muted);
+}
+
+:root[data-theme="dark"] .lang-option[data-active="true"] .lang-native {
+    color: var(--taskgroup-green);
+}
+
+/* Animación Sol/Luna en Modo Oscuro */
+:root[data-theme="dark"] .sun-icon {
+    opacity: 0;
+    transform: rotate(180deg) scale(0.7); /* Sol se oculta y gira */
+}
+
+:root[data-theme="dark"] .moon-icon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1); /* Luna aparece y vuelve a 0deg */
+}
 /* =============================== */
-/*              Reset               */
+/* Reset               */
 /* =============================== */
 * {
   box-sizing: border-box;
@@ -37,7 +93,7 @@ body {
 }
 
 /* =============================== */
-/*          Estructura base         */
+/* Estructura base         */
 /* =============================== */
 .container {
   text-align: center;
@@ -62,22 +118,19 @@ body {
   width: 55px;
   height: 55px;
   margin-bottom: 0.4rem; 
-  background-color: var(--taskgroup-green); /* Fondo verde */
+  background-color: var(--taskgroup-green);
   border-radius: 1rem;
   position: relative;
-  /* Centrar el SVG dentro del contenedor */
   display: flex; 
   justify-content: center;
   align-items: center;
-  /* Eliminar la simulación de box-shadow */
   box-shadow: none; 
   transform: scale(0.85); 
-  padding: 8px; /* Pequeño padding interno para el SVG */
+  padding: 8px;
 }
 
 /* Estilo para el SVG (el icono real) */
 .icon-taskgroup svg {
-    /* Ajustar el SVG al tamaño del contenedor */
     width: 100%; 
     height: 100%;
 }
@@ -234,7 +287,6 @@ input:focus {
 }
 
 
-
 /* --- Selector de Idioma (Index Page) --- */
 .language-selector-index {
   position: fixed;
@@ -344,7 +396,7 @@ input:focus {
 }
 
 /* =============================== */
-/*          Media Queries          */
+/* Media Queries          */
 /* =============================== */
 
 /* Pantallas grandes (≤1024px) */
@@ -385,6 +437,17 @@ input:focus {
   .help-icon {
     bottom: -2.5rem;
     right: 0;
+  }
+  
+  /* Media query Theme Toggle Button (Ajuste de tamaño para tablet) */
+  .theme-toggle-btn {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .theme-toggle-btn .theme-icon {
+    width: 18px;
+    height: 18px;
   }
 
   .language-selector-index {
@@ -618,4 +681,55 @@ input:focus {
 
 .password-toggle:hover {
   color: var(--taskgroup-green);
+}
+
+/* Botón de toggle de tema */
+.theme-toggle-btn {
+  position: fixed;
+  /* POSICION: Abajo a la derecha */
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* TAMAÑO: Más pequeño */
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(to right, rgba(0, 191, 166, 0.1), rgba(0, 191, 166, 0.05));
+  border: 1px solid var(--taskgroup-green);
+  color: var(--taskgroup-green);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 999;
+  padding: 0;
+}
+
+.theme-toggle-btn:hover {
+  background: linear-gradient(to right, rgba(0, 191, 166, 0.15), rgba(0, 191, 166, 0.1));
+  box-shadow: 0 2px 8px rgba(0, 191, 166, 0.15);
+}
+
+/* Reglas comunes para ambos iconos */
+.theme-toggle-btn .theme-icon {
+    position: absolute; 
+    width: 18px;
+    height: 18px;
+    /* Transición de Opacidad y Transformación para la animación */
+    transition: opacity 0.3s ease, transform 0.3s ease; 
+}
+
+
+/* Modo CLARO: Mostrar Sol, Ocultar Luna */
+
+/* Sol: Visible, sin rotación */
+.theme-toggle-btn .sun-icon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+}
+
+/* Luna: Oculta, gira a -180deg y se encoge. */
+.theme-toggle-btn .moon-icon {
+    opacity: 0;
+    transform: rotate(-180deg) scale(0.7); /* CAMBIO: Añadido giro negativo */
 }

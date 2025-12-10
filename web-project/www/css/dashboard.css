@@ -24,6 +24,240 @@
     font-size: 16px;
 }
 
+/* =============================== */
+/* Variables de Modo Oscuro */
+/* =============================== */
+:root[data-theme="dark"] {
+    --color-bg-light: #0f172a;
+    /* Fondo oscuro principal */
+    --color-card-bg: #1e293b;
+    /* Fondo de tarjetas/header oscuro */
+    --color-text-dark: #f1f5f9;
+    /* Texto claro principal */
+    --color-text-medium: #cbd5e1;
+    /* Texto claro secundario */
+    --color-text-light: #94a3b8;
+    /* Texto más sutil */
+    --color-border: #334155;
+    /* Bordes oscuros */
+    --color-progress-bar-bg: #334155;
+    /* Fondo de hover/progress oscuro */
+    --color-text-emerald: #00bfa6;
+    /* Mantener el verde */
+}
+
+/* Estilos de elementos en Modo Oscuro */
+:root[data-theme="dark"] .logout-btn:hover {
+    background-color: var(--color-progress-bar-bg);
+    border: 5px solid var(--color-progress-bar-bg);
+}
+
+:root[data-theme="dark"] .logout-btn:hover svg {
+    color: var(--color-text-medium);
+}
+
+:root[data-theme="dark"] .language-selector .lang-btn-toggle {
+    background: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .language-selector .lang-btn-toggle:hover {
+    background-color: var(--color-progress-bar-bg);
+    box-shadow: none;
+}
+
+:root[data-theme="dark"] .language-selector .lang-btn-toggle svg {
+    color: var(--color-text-dark);
+}
+
+
+:root[data-theme="dark"] .language-selector .lang-dropdown {
+    background: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="dark"] .language-selector .lang-label {
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-light);
+}
+
+:root[data-theme="dark"] .language-selector .lang-option {
+    background: var(--color-card-bg);
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .language-selector .lang-option:hover {
+    background-color: var(--color-progress-bar-bg);
+}
+
+:root[data-theme="dark"] .language-selector .lang-option[data-active="true"] {
+    background-color: #c8f7f3;
+    color: var(--color-primary-green);
+}
+
+:root[data-theme="dark"] .language-selector .lang-native {
+    color: var(--color-text-light);
+}
+
+:root[data-theme="dark"] .language-selector .lang-option[data-active="true"] .lang-native {
+    color: var(--color-primary-green);
+}
+
+:root[data-theme="dark"] .user-profile:hover {
+    background-color: var(--color-progress-bar-bg);
+}
+
+:root[data-theme="dark"] .project-card {
+    background-color: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+}
+
+:root[data-theme="dark"] .project-card:hover {
+    background-color: #2b394d;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+:root[data-theme="dark"] .progress-bar-bg {
+    background-color: var(--color-progress-bar-bg);
+}
+
+/* Modal oscuro */
+:root[data-theme="dark"] .modal-content {
+    background-color: var(--color-card-bg);
+    color: var(--color-text-dark);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+}
+
+:root[data-theme="dark"] .modal-content input,
+:root[data-theme="dark"] .modal-content textarea {
+    background-color: var(--color-bg-light);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .modal-content input:focus,
+:root[data-theme="dark"] .modal-content textarea:focus {
+    border-color: var(--color-primary-green);
+}
+
+:root[data-theme="dark"] .close-button {
+    color: var(--color-text-medium);
+}
+
+:root[data-theme="dark"] .alert-message {
+    background-color: #2b394d;
+    border: 1px solid #334155;
+    color: #f1f5f9;
+}
+
+:root[data-theme="dark"] .btn-secondary {
+    background-color: var(--color-progress-bar-bg);
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .btn-secondary:hover {
+    background-color: #475569;
+}
+
+:root[data-theme="dark"] .profile-input {
+    background-color: var(--color-bg-light);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .profile-input:focus {
+    border-color: var(--color-primary-green);
+    background-color: #1e293b;
+}
+
+:root[data-theme="dark"] .input-icon-svg {
+    color: var(--color-text-medium);
+}
+
+:root[data-theme="dark"] .password-toggle-profile {
+    color: var(--color-text-medium);
+}
+
+:root[data-theme="dark"] .password-toggle-profile:hover {
+    color: var(--color-primary-green);
+}
+
+:root[data-theme="dark"] .errorRegister {
+    color: #fca5a5;
+}
+
+/* =============================== */
+/* Botón de toggle de tema (Animado) */
+/* =============================== */
+
+/* Botón de toggle de tema */
+.theme-toggle-btn {
+  position: fixed;
+  /* POSICION: Abajo a la derecha */
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* TAMAÑO: Más pequeño */
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(to right, rgba(0, 191, 166, 0.1), rgba(0, 191, 166, 0.05));
+  border: 1px solid var(--taskgroup-green);
+  color: var(--taskgroup-green);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 999;
+  padding: 0;
+}
+
+.theme-toggle-btn:hover {
+    background: linear-gradient(to right, rgba(0, 191, 166, 0.15), rgba(0, 191, 166, 0.1));
+    box-shadow: 0 2px 8px rgba(0, 191, 166, 0.15);
+}
+
+/* Reglas comunes para ambos iconos */
+.theme-toggle-btn .theme-icon {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    color: var(--color-primary-green);
+    /* Transición de Opacidad y Transformación para la animación */
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+
+/* Modo CLARO: Mostrar Sol, Ocultar Luna (Valores iniciales) */
+
+/* Sol: Visible, sin rotación */
+.theme-toggle-btn .sun-icon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+}
+
+/* Luna: Oculta, gira a -180deg y se encoge. */
+.theme-toggle-btn .moon-icon {
+    opacity: 0;
+    transform: rotate(-180deg) scale(0.7);
+}
+
+/* Modo OSCURO: Ocultar Sol, Mostrar Luna */
+:root[data-theme="dark"] .theme-toggle-btn .sun-icon {
+    opacity: 0;
+    transform: rotate(180deg) scale(0.7);
+    /* Sol se oculta y gira */
+}
+
+:root[data-theme="dark"] .theme-toggle-btn .moon-icon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+    /* Luna aparece y vuelve a 0deg */
+}
+
 /* Estilos Generales y Reset */
 * {
     box-sizing: border-box;
@@ -2048,7 +2282,7 @@ p {
     background: none;
     border: none;
     cursor: pointer;
-    color: var(--color-text-light);
+    color: var(--text-muted);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2057,5 +2291,5 @@ p {
 }
 
 .password-toggle-profile:hover {
-    color: var(--color-primary-green);
+    color: var(--taskgroup-green);
 }
