@@ -23,6 +23,8 @@ $currentLanguage = $_SESSION['__currentlang__'] ?? 'es';
 // Obtenemos: lista de proyectos del usuario y sus datos
 $user = $view->getVariable("user", []);
 $projects = $view->getVariable("projects", []);
+// NUEVO: Obtener las categorías, necesarias para el modal de añadir proyecto
+$categories = $view->getVariable("categories", []); 
 
 $userName = $user['name'] ?? '';
 $userEmail = $user['email'] ?? '';
@@ -173,15 +175,18 @@ $old = $view->getVariable('old', []);
                         <p><?= htmlspecialchars($i18n_messages['create_first_project'] ?? 'Crea tu primer proyecto para empezar a colaborar con tu equipo.') ?>
                         </p>
                     </div>
-                <?php else: ?>     <?php foreach ($projects as $project):      // Para cada proyecto que haya
-                                   $projId = isset($project['ID']) ? $project['ID'] : ($project['id'] ?? '');
-                                   $projName = $project['name'] ?? ($project['title'] ?? 'Proyecto');
-                                   $projDesc = $project['description'] ?? '';
-                                   $completed = isset($project['num_tasks_completed']) ? (int) $project['num_tasks_completed'] : (int) ($project['completedTasks'] ?? 0);
-                                   $total = isset($project['totalTasks']) ? (int) $project['totalTasks'] : (int) ($project['total_tasks'] ?? 0);
-                                   $percent = isset($project['percent']) ? round($project['percent']) : ($total > 0 ? round(($completed * 100) / $total) : 0);
-                                   $memberCount = isset($project['numUsers']) ? (int) $project['numUsers'] : (isset($project['members']) ? count($project['members']) : 0);
-                                   ?>
+                <?php else: ?> 
+                    <?php foreach ($projects as $project): 
+                        $projId = isset($project['ID']) ? $project['ID'] : ($project['id'] ?? '');
+                        $projName = $project['name'] ?? ($project['title'] ?? 'Proyecto');
+                        $projDesc = $project['description'] ?? '';
+                        $completed = isset($project['num_tasks_completed']) ? (int) $project['num_tasks_completed'] : (int) ($project['completedTasks'] ?? 0);
+                        $total = isset($project['totalTasks']) ? (int) $project['totalTasks'] : (int) ($project['total_tasks'] ?? 0);
+                        $percent = isset($project['percent']) ? round($project['percent']) : ($total > 0 ? round(($completed * 100) / $total) : 0);
+                        $memberCount = isset($project['numUsers']) ? (int) $project['numUsers'] : (isset($project['members']) ? count($project['members']) : 0);
+                        // NUEVO: Obtener el nombre de la categoría del resultado del DAO
+                        $projCategoryName = $project['category_name'] ?? null; 
+                        ?>
 
                         <article class="project-card">
                             <div class="card-title-row">
@@ -195,7 +200,14 @@ $old = $view->getVariable('old', []);
                             </div>
 
                             <p class="project-description"><?= htmlspecialchars($projDesc) ?></p>
-
+                            
+                            <?php if (!empty($projCategoryName)): ?>
+                                <div class="project-info-row">
+                                    <span class="project-category-tag">
+                                        <?= htmlspecialchars($i18n_messages['category'] ?? 'Categoría') ?>: <?= htmlspecialchars($projCategoryName) ?>
+                                    </span>
+                                </div>
+                            <?php endif; ?>
                             <div class="progress-section">
                                 <div class="progress-info">
                                     <span
@@ -212,7 +224,7 @@ $old = $view->getVariable('old', []);
                                     <svg class="icon-members" width="18" height="18">
                                         <use href="#icon-members"></use>
                                     </svg>
-                                    <?= $memberCount ?>         <?= htmlspecialchars($i18n_messages['members'] ?? 'miembros') ?>
+                                    <?= $memberCount ?>        <?= htmlspecialchars($i18n_messages['members'] ?? 'miembros') ?>
                                 </span>
 
                             </div>
@@ -271,15 +283,30 @@ $old = $view->getVariable('old', []);
                     <p class="error"><?= $errors["description"] ?></p>
                 <?php endif; ?>
 
+                <label for="project-category"><?= $i18n_messages['select_category'] ?? 'Selecciona categoría' ?></label>
+                <select name="category_id">
+                    <option value="">Selecciona una categoría</option>
+                    <?php foreach ($categories as $cat): ?>
+                        <option value="<?= $cat['id'] ?>"><?= htmlspecialchars($cat['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+
+
+                <?php if (isset($errors["category_id"])): ?>
+                    <p class="error"><?= $errors["category_id"] ?></p>
+                <?php endif; ?>
+
                 <div class="modal-actions">
                     <button type="button" id="cancel-btn"
                         class="btn btn-secondary"><?= $i18n_messages['cancel'] ?></button>
                     <button type="submit" class="btn btn-primary"><?= $i18n_messages['new_project'] ?></button>
                 </div>
+
             </form>
+
         </div>
     </div>
-
+    
     <div id="profile-modal" class="modal-overlay profile-modal-overlay">
         <div class="modal-content profile-content">
             <button id="close-profile-modal-btn" class="close-button" aria-label="Cerrar">&times;</button>

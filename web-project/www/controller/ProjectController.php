@@ -2,6 +2,7 @@
 
 require_once(__DIR__ . "/BaseController.php");
 
+require_once __DIR__ . '/../model/dao/CategoryDAO.php';
 require_once(__DIR__ . "/../model/dao/ProjectDAO.php");
 require_once(__DIR__ . "/../model/dao/MembershipDAO.php");
 require_once(__DIR__ . "/../model/dao/StatsDAO.php");
@@ -18,11 +19,9 @@ require_once(__DIR__ . "/../model/entity/Project.php");
 
 /**
  * ProjectController.php
- * 
- * Controlador de que manejará la pagina dashboard para visualizar y añadira/borrará proyectos en base a las acciones que se 
+ * * Controlador de que manejará la pagina dashboard para visualizar y añadira/borrará proyectos en base a las acciones que se 
  * tomen.
- * 
- *  Authors: Miguel Ángel Seara Losada & Dacid Simón Nóvoa
+ * * Authors: Miguel Ángel Seara Losada & Dacid Simón Nóvoa
  */
 class ProjectController extends BaseController
 {
@@ -64,6 +63,7 @@ class ProjectController extends BaseController
     {
         parent::__construct();
 
+        $this->categoryDAO = new CategoryDAO();
         $this->projectDAO = new ProjectDAO();
         $this->membershipDAO = new MembershipDAO();
         $this->statsDAO = new StatsDAO();
@@ -144,9 +144,9 @@ class ProjectController extends BaseController
         // ---------------------------------- Envio de miembros del proyecto -----------------------------------
 
         $members = [];
-        $dbMembers = $this->membershipDAO->usersInProject($projectId);      // Obtenemos una lista de usuario vinculados
+        $dbMembers = $this->membershipDAO->usersInProject($projectId);       // Obtenemos una lista de usuario vinculados
         foreach ($dbMembers as $m) {        // Para cada miembro
-            $alias = $this->userDAO->getUsername($m);       // Obtenemos alias
+            $alias = $this->userDAO->getUsername($m);      // Obtenemos alias
             $completedCount = 0;
             $totalUserTasks = 0;
 
@@ -183,7 +183,7 @@ class ProjectController extends BaseController
     {
         if (isset($_SESSION['currentproject']))
             unset($_SESSION['currentproject']);     // Eliminamos el identificador del proyecto
-        $this->view->redirect('membership', 'dashboard');   // Redirrecionamos al dashboard
+        $this->view->redirect('membership', 'dashboard');  // Redirrecionamos al dashboard
     }
 
     /**
@@ -201,6 +201,19 @@ class ProjectController extends BaseController
         }
 
         $project = new Project();
+        $categoryDAO = new CategoryDAO(); // Creamos instancia del DAO de categorías
+
+        // Obtenemos las categorías disponibles para mostrar en el formulario
+        $categories = $categoryDAO->getAll();
+        $this->view->setVariable('categories', $categories);
+
+        // --- CÓDIGO DE DEPURACIÓN ELIMINADO ---
+        // echo '<pre>';
+        // var_dump($categories);
+        // echo '</pre>';
+        // die(); 
+        // ---------------------------------------
+
 
         // Si es POST y se enviaron los datos
         if (isset($_POST["project_name"]) && isset($_POST["project_description"])) {
@@ -209,26 +222,33 @@ class ProjectController extends BaseController
                 $project->setDescription($_POST["project_description"]);
                 $project->checkAttributes();    // Comprobamos atributos
 
-                // Creamos el proyecto
-                $projectID = $this->projectDAO->create($project->getName(), $project->getDescription());
-                $this->statsDAO->create($projectID);    // Añadimos unas estadisticas iniciales
-                $this->membershipDAO->create($this->currentUser->getId(), $projectID);  // Para el usuario lo linkamos al proyecto creado
+                // Obtenemos categoría seleccionada (si existe)
+                $categoryId = isset($_POST['category_id']) && $_POST['category_id'] !== ''
+                    ? (int) $_POST['category_id']
+                    : null;
+
+                // Creamos el proyecto con categoría
+                $projectID = $this->projectDAO->create($project->getName(), $project->getDescription(), $categoryId);
+
+                $this->statsDAO->create($projectID);    // Añadimos estadísticas iniciales
+                $this->membershipDAO->create($this->currentUser->getId(), $projectID);  // Vinculamos usuario al proyecto
 
                 if ($this->isAjax()) {
                     $this->jsonResponse(true, i18n('project_created_successfully'), ['projectId' => $projectID]);
                 }
 
-                // REDIRRECIONAR AL NUEVO PROYECTO CREADO
+                // Redirigimos al proyecto recién creado
                 $this->view->redirect("project", "task", "currentproject=" . urlencode($projectID));
 
-            } catch (ValidationException $ve) {     // Si saltan las validaciones
+            } catch (ValidationException $ve) { // Validaciones
                 $errors = $ve->getErrors();
                 $errorMsg = implode(", ", array_values($errors));
                 if ($this->isAjax()) {
                     $this->jsonResponse(false, $errorMsg);
                 }
                 $this->view->setVariable("errors", $errors, true);
-            } catch (PDOException $pdoe) {               // Si falla la inserción en la BBDD
+
+            } catch (PDOException $pdoe) { // Error de DB
                 $msg = $pdoe->errorInfo[2] ?? $pdoe->getMessage();
                 if ($this->isAjax()) {
                     $this->jsonResponse(false, i18n('project_creation_error'));
@@ -236,13 +256,10 @@ class ProjectController extends BaseController
             }
         }
 
-        // MOSTRAR FORMULARIO/MODAL PARA CREAR PROYECTO
-        if ($this->isAjax()) {
-            $this->jsonResponse(false, "No se recibieron los datos del formulario");
-        }
-        $this->view->redirect("membership", "dashboard");
-
+        // Mostrar formulario/muestra de creación de proyecto
+        $this->view->render("layouts", "add_project");
     }
+
 
     /**
      * Borra un proyecto en caso de que sea una solucitud POST. Si es GET, muestra modal/formulario para eliminar

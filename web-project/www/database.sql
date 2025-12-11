@@ -48,6 +48,21 @@ CREATE TABLE IF NOT EXISTS project (
     PRIMARY KEY (id)
 );
 
+-- Tabla de categorías
+CREATE TABLE IF NOT EXISTS category (
+    id INT NOT NULL AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    PRIMARY KEY (id)
+);
+
+-- Añadir categoría a los proyectos
+ALTER TABLE project
+ADD COLUMN category_id INT DEFAULT NULL,
+ADD CONSTRAINT fk_project_category
+    FOREIGN KEY (category_id) REFERENCES category(id)
+    ON DELETE SET NULL;
+
+
 -- Relación N:M entre user y project
 CREATE TABLE IF NOT EXISTS PERTENECE_A (
   id_user           INTEGER NOT NULL,
@@ -92,6 +107,16 @@ INSERT INTO usuario (id, username, email, passwd) VALUES (4, 'juan', 'juan@examp
 -- Proyectos
 INSERT INTO project (id, name, description) VALUES (1, "Proyecto de TSW", "Desarrollo de aplicación web para la asignatura");
 INSERT INTO project (id, name, description) VALUES (2, "Diseño UI/UX", "Rediseño de la interfaz de usuario principal");
+
+-- Categorías
+INSERT INTO category (id, name) VALUES (1, 'Desarrollo');
+INSERT INTO category (id, name) VALUES (2, 'Diseño');
+INSERT INTO category (id, name) VALUES (3, 'Marketing');
+INSERT INTO category (id, name) VALUES (4, 'Investigación');
+INSERT INTO category (id, name) VALUES (5, 'Documentación');
+
+UPDATE project SET category_id = 1 WHERE id = 1; -- Proyecto de TSW = Desarrollo
+UPDATE project SET category_id = 2 WHERE id = 2; -- Diseño UI/UX = Diseño
 
 -- Relación PERTENECE_A
 INSERT INTO PERTENECE_A (id_user, id_project) VALUES (1, 1);
