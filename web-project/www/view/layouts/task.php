@@ -2,10 +2,8 @@
 
 /**
  * task.php
- * 
- * Muestra un proyecto mas detalladamente, donde podemos observar las tareas, estadisticas y miembros del proyecto.
- * 
- * A mayores, ofrece una variedad de opciones, como añadir/editar/borrar tareas, al igual que 
+ * * Muestra un proyecto mas detalladamente, donde podemos observar las tareas, estadisticas y miembros del proyecto.
+ * * A mayores, ofrece una variedad de opciones, como añadir/editar/borrar tareas, al igual que 
  */
 
 require_once(__DIR__ . "/../../core/ViewManager.php");
@@ -14,6 +12,15 @@ require_once(__DIR__ . "/../../core/I18n.php");
 $view = ViewManager::getInstance();
 $i18n = I18n::getInstance();
 $i18n_messages = $i18n->getAllMessages();
+
+// Función i18n() si no está definida globalmente
+if (!function_exists('i18n')) {
+    function i18n($key)
+    {
+        global $i18n_messages;
+        return $i18n_messages[$key] ?? $key;
+    }
+}
 
 if (session_status() == PHP_SESSION_NONE) {
     session_start();
@@ -50,7 +57,6 @@ $projId = $project['id'] ?? '';
 
 <body>
 
-    <!-- Cabecera -->
     <header class="project-detail-header">
         <div class="header-content">
             <div class="project-info">
@@ -61,13 +67,12 @@ $projId = $project['id'] ?? '';
                 <p class="project-subtitle"><?= htmlspecialchars($projDesc) ?></p>
             </div>
 
-            <!-- Botones de la cabecera-->
-
             <div class="project-actions">
                 <button class="action-btn delete-btn js-open-delete-project-modal"
                     data-project-id="<?= htmlspecialchars($projId) ?>">
                     <span class="material-symbols-outlined">delete</span>
-                    <span class="btn-text"><?= htmlspecialchars($i18n_messages['delete_project'] ?? 'Eliminar Proyecto') ?></span>
+                    <span
+                        class="btn-text"><?= htmlspecialchars($i18n_messages['delete_project'] ?? 'Eliminar Proyecto') ?></span>
                 </button>
 
                 <button class="action-btn add-user-btn js-open-add-user-modal"
@@ -90,7 +95,6 @@ $projId = $project['id'] ?? '';
     <main class="main-layout">
         <div class="main-left-column">
 
-            <!-- Sección de RESUMEN (tareas completadas, pendientes, progreso,...) -->
             <section class="card summary-card">
                 <h2><?= htmlspecialchars($i18n_messages['project_summary'] ?? 'Resumen del Proyecto') ?></h2>
                 <div class="summary-stats">
@@ -112,7 +116,6 @@ $projId = $project['id'] ?? '';
                 </div>
             </section>
 
-            <!-- Sección de LISTA DE TAREAS -->
             <div class="task-filters">
                 <button id="btn-filter-pending" class="filter-btn active">
                     <?= htmlspecialchars($i18n_messages['pending'] ?? 'Pendientes') ?>
@@ -133,16 +136,27 @@ $projId = $project['id'] ?? '';
                         // Comprobamos si el estado NO es 'resolved' (asumiendo que si no es 'resolved', es pendiente o 0)
                         $isPending = (isset($task['state']) && ($task['state'] === 0 || $task['state'] === '0' || $task['state'] !== 'resolved'));
 
+                        // Obtener prioridad seguro (acepta 'priority' o 'prioridad'), por defecto 2 (media)
+                        // **SOLUCIÓN APLICADA:** Se asegura el valor y la conversión a entero para evitar el valor por defecto.
+                        $taskPriority = isset($task['priority']) ? (int) $task['priority'] : 2;
+
+                        $priorityLabel = $taskPriority === 3 ? ($i18n_messages['priority_high'] ?? 'Alta') :
+                            ($taskPriority === 2 ? ($i18n_messages['priority_medium'] ?? 'Media') :
+                                ($i18n_messages['priority_low'] ?? 'Baja'));
+
+
                         // Comprobamos si el estado es 0 (Pendiente)
                         if (intval($task['state'] ?? 0) === 0):
                             ?>
-                            <div class="task-item" data-task-id="<?= htmlspecialchars($task['id']) ?>">
+                            <div class="task-item" data-task-id="<?= htmlspecialchars($task['id']) ?>"
+                                data-priority="<?= htmlspecialchars($taskPriority) ?>">
                                 <div class="task-left">
                                     <input type="checkbox" class="task-checkbox"
                                         data-task-id="<?= htmlspecialchars($task['id']) ?>"
                                         aria-label="Marcar como resuelta: <?= htmlspecialchars($task['name']) ?>">
                                     <div class="task-details">
                                         <span class="task-title"><?= htmlspecialchars($task['name']) ?></span>
+                                        <span class="task-priority"><?= htmlspecialchars($priorityLabel) ?></span>
                                         <span class="task-meta">
                                             <span
                                                 class="avatar-sm avatar-ju"><?= strtoupper(substr($task['assigned_alias'] ?? '??', 0, 2)) ?></span>
@@ -151,8 +165,15 @@ $projId = $project['id'] ?? '';
                                     </div>
                                 </div>
                                 <div class="task-actions">
-                                    <span class="material-symbols-outlined edit-icon js-open-edit-task-modal">edit</span>
-                                    <span class="material-symbols-outlined trash-icon js-open-delete-task-modal">delete</span>
+                                    <span class="material-symbols-outlined edit-icon js-open-edit-task-modal"
+                                        data-task-id="<?= htmlspecialchars($task['id']) ?>"
+                                        data-task-name="<?= htmlspecialchars($task['name']) ?>"
+                                        data-task-user="<?= htmlspecialchars($task['id_user'] ?? $task['user_id'] ?? '') ?>"
+                                        data-task-state="<?= htmlspecialchars($task['state']) ?>"
+                                        data-task-priority="<?= htmlspecialchars($taskPriority) ?>">edit</span>
+
+                                    <span class="material-symbols-outlined trash-icon js-open-delete-task-modal"
+                                        data-task-id="<?= htmlspecialchars($task['id']) ?>">delete</span>
                                 </div>
                             </div>
                             <?php
@@ -166,14 +187,22 @@ $projId = $project['id'] ?? '';
                     // Itera sobre todas las tareas y muestra SOLO las RESUELTAS (state 1 o 'resolved')
                     foreach ($tasks as $task):
                         if (intval($task['state'] ?? 0) === 1): // Si es 1 (Resuelta)
+                            // **SOLUCIÓN APLICADA:** Se asegura el valor y la conversión a entero para evitar el valor por defecto.
+                            $taskPriority = (int) ($task['priority'] ?? $task['prioridad'] ?? 2);
+
+                            $priorityLabel = $taskPriority === 3 ? ($i18n_messages['priority_high'] ?? 'Alta') :
+                                ($taskPriority === 2 ? ($i18n_messages['priority_medium'] ?? 'Media') :
+                                    ($i18n_messages['priority_low'] ?? 'Baja'));
                             ?>
-                            <div class="task-item resolved-item" data-task-id="<?= htmlspecialchars($task['id']) ?>">
+                            <div class="task-item resolved-item" data-task-id="<?= htmlspecialchars($task['id']) ?>"
+                                data-priority="<?= htmlspecialchars($taskPriority) ?>">
                                 <div class="task-left">
                                     <input type="checkbox" class="task-checkbox"
                                         data-task-id="<?= htmlspecialchars($task['id']) ?>" checked
                                         aria-label="Marcar como pendiente: <?= htmlspecialchars($task['name']) ?>">
                                     <div class="task-details">
                                         <span class="task-title"><?= htmlspecialchars($task['name']) ?></span>
+                                        <span class="task-priority"><?= htmlspecialchars($priorityLabel) ?></span>
                                         <span class="task-meta">
                                             <span
                                                 class="avatar-sm avatar-ju"><?= strtoupper(substr($task['assigned_alias'] ?? '??', 0, 2)) ?></span>
@@ -182,8 +211,14 @@ $projId = $project['id'] ?? '';
                                     </div>
                                 </div>
                                 <div class="task-actions">
-                                    <span class="material-symbols-outlined edit-icon js-open-edit-task-modal">edit</span>
-                                    <span class="material-symbols-outlined trash-icon js-open-delete-task-modal">delete</span>
+                                    <span class="material-symbols-outlined edit-icon js-open-edit-task-modal"
+                                        data-task-id="<?= htmlspecialchars($task['id']) ?>"
+                                        data-task-name="<?= htmlspecialchars($task['name']) ?>"
+                                        data-task-user="<?= htmlspecialchars($task['id_user'] ?? $task['user_id'] ?? '') ?>"
+                                        data-task-state="<?= htmlspecialchars($task['state']) ?>"
+                                        data-task-priority="<?= htmlspecialchars($taskPriority) ?>">edit</span>
+                                    <span class="material-symbols-outlined trash-icon js-open-delete-task-modal"
+                                        data-task-id="<?= htmlspecialchars($task['id']) ?>">delete</span>
                                 </div>
                             </div>
                             <?php
@@ -194,7 +229,6 @@ $projId = $project['id'] ?? '';
             </section>
         </div>
 
-        <!-- Miembros del proyecto -->
         <div class="main-right-column">
             <section class="card members-card">
                 <h2><?= htmlspecialchars($i18n_messages['team_members'] ?? 'Miembros del Equipo') ?></h2>
@@ -207,19 +241,17 @@ $projId = $project['id'] ?? '';
                                 class="avatar-sm avatar-de"><?= htmlspecialchars(strtoupper(substr($m['alias'], 0, 2))) ?></span>
                             <div class="member-details"><span
                                     class="member-name"><?= htmlspecialchars($m['alias']) ?></span><?php if ((int) $m['id'] === ($_SESSION['currentuser'] ?? 0))
-                                          echo '<span class="member-role">('.i18n("you").')</span>'; ?>
+                                          echo '<span class="member-role">(' . i18n("you") . ')</span>'; ?>
                             </div>
                         </li>
                     <?php endforeach; ?>
                 </ul>
-                <!-- Botón de añadir usuario -->
                 <button class="add-user-small-btn js-open-add-user-modal"
                     data-project-id="<?= htmlspecialchars($projId) ?>"><span
                         class="material-symbols-outlined">person_add</span>
                     <?= htmlspecialchars($i18n_messages['add_user'] ?? 'Añadir Usuario') ?></button>
             </section>
 
-            <!-- Estadísticas por miembro -->
             <section class="card stats-card">
                 <h2><?= htmlspecialchars($i18n_messages['statistics_per_member'] ?? 'Estadísticas por Miembro') ?></h2>
                 <?php foreach ($members as $m): ?>
@@ -234,10 +266,9 @@ $projId = $project['id'] ?? '';
             </section>
         </div>
 
-        
+
     </main>
 
-    <!-- EDITAR TAREA -->
     <div id="edit-task-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <div class="modal-header">
@@ -255,7 +286,6 @@ $projId = $project['id'] ?? '';
                         type="text" id="edit-task-name" name="edit-task-name" required
                         value="<?= htmlspecialchars($old['edit-task-name'] ?? '') ?>"></div>
 
-                <!-- Mostrar error de nombre -->
                 <?php if (isset($errors["name"])): ?>
                     <p class="errorRegister"><?= $errors["name"] ?></p>
                 <?php endif; ?>
@@ -272,10 +302,25 @@ $projId = $project['id'] ?? '';
                 <div class="form-group"><label
                         for="edit-task-status"><?= $i18n_messages['task_status'] ?></label><select id="edit-task-status"
                         name="edit-task-status">
-                        <option value="0"><?= $i18n_messages['pending_status'] ?></option>
-                        <option value="1"><?= $i18n_messages['resolved_status'] ?></option>
+                        <option value="0" <?= (isset($old['edit-task-status']) && ((string) $old['edit-task-status'] === '0')) ? 'selected' : '' ?>>
+                            <?= $i18n_messages['pending_status'] ?></option>
+                        <option value="1" <?= (isset($old['edit-task-status']) && ((string) $old['edit-task-status'] === '1')) ? 'selected' : '' ?>>
+                            <?= $i18n_messages['resolved_status'] ?></option>
                     </select>
                 </div>
+
+                <div class="form-group"><label
+                        for="edit-task-priority"><?= $i18n_messages['task_priority'] ?? 'Prioridad' ?></label>
+                    <select id="edit-task-priority" name="edit-task-priority">
+                        <option value="1" <?= (isset($old['edit-task-priority']) && ((string) $old['edit-task-priority'] === '1')) ? 'selected' : '' ?>>
+                            <?= $i18n_messages['priority_low'] ?? 'Baja' ?></option>
+                        <option value="2" <?= (isset($old['edit-task-priority']) && ((string) $old['edit-task-priority'] === '2')) ? 'selected' : '' ?>>
+                            <?= $i18n_messages['priority_medium'] ?? 'Media' ?></option>
+                        <option value="3" <?= (isset($old['edit-task-priority']) && ((string) $old['edit-task-priority'] === '3')) ? 'selected' : '' ?>>
+                            <?= $i18n_messages['priority_high'] ?? 'Alta' ?></option>
+                    </select>
+                </div>
+
                 <div class="modal-actions"><button type="button" id="edit-modal-cancel-btn"
                         class="modal-btn btn-secondary"><?= $i18n_messages['cancel'] ?></button><button type="submit"
                         class="modal-btn btn-primary"><?= $i18n_messages['save_changes'] ?></button></div>
@@ -283,7 +328,6 @@ $projId = $project['id'] ?? '';
         </div>
     </div>
 
-    <!-- CREAR TAREA -->
     <div id="create-task-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <div class="modal-header">
@@ -299,7 +343,6 @@ $projId = $project['id'] ?? '';
                         placeholder="<?= $i18n_messages['task_placeholder'] ?>" required
                         value="<?= htmlspecialchars($old['task-name'] ?? '') ?>"></div>
 
-                <!-- Mostrar error de nombre demasiado largo-->
                 <?php if (isset($errors["name"])): ?>
                     <p class="errorRegister"><?= $errors["name"] ?></p>
                 <?php endif; ?>
@@ -314,6 +357,16 @@ $projId = $project['id'] ?? '';
                         <?php endforeach; ?>
                     </select>
                 </div>
+
+                <div class="form-group"><label
+                        for="task-priority"><?= $i18n_messages['task_priority'] ?? 'Prioridad' ?></label>
+                    <select id="task-priority" name="task-priority">
+                        <option value="1" <?= (isset($old['task-priority']) && ((string) $old['task-priority'] === '1')) ? 'selected' : '' ?>><?= $i18n_messages['priority_low'] ?? 'Baja' ?></option>
+                        <option value="2" <?= (isset($old['task-priority']) && ((string) $old['task-priority'] === '2')) ? 'selected' : '' ?>><?= $i18n_messages['priority_medium'] ?? 'Media' ?></option>
+                        <option value="3" <?= (isset($old['task-priority']) && ((string) $old['task-priority'] === '3')) ? 'selected' : '' ?>><?= $i18n_messages['priority_high'] ?? 'Alta' ?></option>
+                    </select>
+                </div>
+
                 <div class="modal-actions"><button type="button" id="modal-cancel-btn"
                         class="modal-btn btn-secondary"><?= $i18n_messages['cancel'] ?></button><button type="submit"
                         class="modal-btn btn-primary"><?= $i18n_messages['new_task'] ?></button></div>
@@ -321,7 +374,6 @@ $projId = $project['id'] ?? '';
         </div>
     </div>
 
-    <!-- AÑADIR USUARIO AL PROYECTO -->
     <div id="add-user-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <div class="modal-header">
@@ -337,7 +389,6 @@ $projId = $project['id'] ?? '';
                         placeholder="<?= $i18n_messages['user_email_placeholder'] ?>" required
                         value="<?= htmlspecialchars($old['email'] ?? '') ?>"></div>
 
-                <!-- Mostrar error de correo no existente-->
                 <?php if (isset($errors["user_already_project"])): ?>
                     <p class="errorRegister"><?= $errors["user_already_project"] ?></p>
                 <?php elseif (isset($errors["user_not_found"])): ?>
@@ -352,7 +403,6 @@ $projId = $project['id'] ?? '';
         </div>
     </div>
 
-    <!-- ELIMINAR PROYECTO-->
     <div id="delete-project-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <div class="modal-header">
@@ -370,7 +420,6 @@ $projId = $project['id'] ?? '';
         </div>
     </div>
 
-    <!-- ELIMINAR TAREA-->
     <div id="delete-task-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <div class="modal-header">
@@ -397,25 +446,25 @@ $projId = $project['id'] ?? '';
 
     <button class="theme-toggle-btn" aria-label="Cambiar tema" title="Cambiar tema">
         <svg width="20" height="20" class="theme-icon sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="2">
-          <circle cx="12" cy="12" r="5"></circle>
-          <line x1="12" y1="1" x2="12" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="23"></line>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-          <line x1="1" y1="12" x2="3" y2="12"></line>
-          <line x1="21" y1="12" x2="23" y2="12"></line>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
         </svg>
 
         <svg class="theme-icon moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="2">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
         </svg>
-      </button>
+    </button>
 
-    <?php include(__DIR__."/i18n-alerts.php"); ?>
+    <?php include(__DIR__ . "/i18n-alerts.php"); ?>
 
     <script src="js/modal-handler.js"></script>
     <script src="js/task.js"></script>

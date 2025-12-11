@@ -1,19 +1,19 @@
 <?php
 
-require_once(__DIR__."/BaseController.php");
+require_once(__DIR__ . "/BaseController.php");
 
-require_once(__DIR__."/../model/dao/ProjectDAO.php");
-require_once(__DIR__."/../model/dao/MembershipDAO.php");
-require_once(__DIR__."/../model/dao/StatsDAO.php");
-require_once(__DIR__."/../model/dao/TaskDAO.php");
-require_once(__DIR__."/../model/dao/UserDAO.php");
+require_once(__DIR__ . "/../model/dao/ProjectDAO.php");
+require_once(__DIR__ . "/../model/dao/MembershipDAO.php");
+require_once(__DIR__ . "/../model/dao/StatsDAO.php");
+require_once(__DIR__ . "/../model/dao/TaskDAO.php");
+require_once(__DIR__ . "/../model/dao/UserDAO.php");
 
-require_once(__DIR__."/../core/ValidationException.php");
-require_once(__DIR__."/../core/I18n.php");
+require_once(__DIR__ . "/../core/ValidationException.php");
+require_once(__DIR__ . "/../core/I18n.php");
 
-require_once(__DIR__."/../model/entity/User.php");
-require_once(__DIR__."/../model/entity/Stats.php");
-require_once(__DIR__."/../model/entity/Project.php");
+require_once(__DIR__ . "/../model/entity/User.php");
+require_once(__DIR__ . "/../model/entity/Stats.php");
+require_once(__DIR__ . "/../model/entity/Project.php");
 
 
 /**
@@ -24,8 +24,9 @@ require_once(__DIR__."/../model/entity/Project.php");
  * 
  *  Authors: Miguel Ángel Seara Losada & Dacid Simón Nóvoa
  */
-class ProjectController extends BaseController {
-    
+class ProjectController extends BaseController
+{
+
     /**
      * Instancia del DAO para proyecto
      * @var ProjectDAO
@@ -55,11 +56,12 @@ class ProjectController extends BaseController {
      * @var UserDAO
      */
     private $userDAO;
-    
+
     /**
      * Constructor de ProjectController
      */
-    public function __construct() {
+    public function __construct()
+    {
         parent::__construct();
 
         $this->projectDAO = new ProjectDAO();
@@ -73,24 +75,25 @@ class ProjectController extends BaseController {
      * Envia los elementos necesarios para task.php 
      * @return void
      */
-    public function task () {
+    public function task()
+    {
         // Si no hay sesión iniciada redirigimos al login
         if (!isset($_SESSION["currentuser"])) {
-            throw new Exception(message: "Not in session. To access of this poyect please login");  
+            throw new Exception(message: "Not in session. To access of this poyect please login");
         }
 
         // Comprobamos si se ha enviado el ID del proyecto por GET o si ya está en sesión
         if (isset($_GET['currentproject'])) {
-            $projectId = (int)$_GET['currentproject'];
+            $projectId = (int) $_GET['currentproject'];
             $_SESSION['currentproject'] = $projectId;
         } elseif (isset($_SESSION['currentproject'])) {
-            $projectId = (int)$_SESSION['currentproject'];
+            $projectId = (int) $_SESSION['currentproject'];
         } else {
             throw new Exception("Project ID not specified");    // Si no es ninguno de los dos, error
         }
 
         if (!$this->membershipDAO->isUserInProject($projectId, $_SESSION["currentuser"])) {
-            throw new Exception(message: "Not member of this project.");  
+            throw new Exception(message: "Not member of this project.");
         }
 
 
@@ -98,7 +101,7 @@ class ProjectController extends BaseController {
 
         $projectDB = $this->projectDAO->get($projectId);
         $project = [
-            'id' =>  $projectId,
+            'id' => $projectId,
             'name' => $projectDB['name'],
             'description' => $projectDB['description']
         ];
@@ -110,12 +113,12 @@ class ProjectController extends BaseController {
 
 
         $dbStats = $this->statsDAO->get($projectId);        // Obtenemos estadisticas
-        $totalTasks = ((int)$dbStats['num_tasks_completed']) + ((int)$dbStats['num_tasks_pending']);
-        $percent = $totalTasks>0 ? round(((int)$dbStats['num_tasks_completed']*100)/$totalTasks) : 0;
+        $totalTasks = ((int) $dbStats['num_tasks_completed']) + ((int) $dbStats['num_tasks_pending']);
+        $percent = $totalTasks > 0 ? round(((int) $dbStats['num_tasks_completed'] * 100) / $totalTasks) : 0;
         $stats = [
             'total_tasks' => $totalTasks,
-            'num_tasks_pending' => (int)$dbStats['num_tasks_pending'],
-            'num_tasks_completed' => (int)$dbStats['num_tasks_completed'],
+            'num_tasks_pending' => (int) $dbStats['num_tasks_pending'],
+            'num_tasks_completed' => (int) $dbStats['num_tasks_completed'],
             'percent' => $percent
         ];
         $this->view->setVariable('stats', $stats);
@@ -125,16 +128,18 @@ class ProjectController extends BaseController {
 
 
         $tasksToView = [];
-        $dbTasks = $this->taskDAO->getTasksProject($projectId);     // Obtenemos una lisa de tareas
-        foreach ($dbTasks as $t) {      // Para cada tarea
+        $dbTasks = $this->taskDAO->getTasksProject($projectId);
+        foreach ($dbTasks as $t) {
             $tasksToView[] = [
                 'id' => $t['id'],
                 'name' => $t['name'],
                 'state' => $t['state'],
-                'assigned_alias' => $this->userDAO->getUsername((int)$t['id_user'])     // Obtenemos el alias del usuario asignado
+                'priority' => isset($t['priority']) ? (int) $t['priority'] : 2, // Aquí se agrega
+                'assigned_alias' => $this->userDAO->getUsername((int) $t['id_user'])
             ];
         }
         $this->view->setVariable('tasks', $tasksToView);
+
 
         // ---------------------------------- Envio de miembros del proyecto -----------------------------------
 
@@ -144,7 +149,7 @@ class ProjectController extends BaseController {
             $alias = $this->userDAO->getUsername($m);       // Obtenemos alias
             $completedCount = 0;
             $totalUserTasks = 0;
-            
+
             foreach ($dbTasks as $t) {      // Recorremos las tareas para ver cuantas tiene asignadas este usuario
                 if ($m == (int) $t['id_user']) {
                     $totalUserTasks++;
@@ -153,12 +158,12 @@ class ProjectController extends BaseController {
                     }
                 }
             }
-            
+
             $memberPercent = $totalUserTasks > 0 ? round(($completedCount * 100) / $totalUserTasks) : 0;    // Calculamos porcentaje de tareas completadas por el usuario
             $members[] = [
-                'id' => $m, 
-                'alias' => $alias, 
-                'percent' => $memberPercent, 
+                'id' => $m,
+                'alias' => $alias,
+                'percent' => $memberPercent,
                 'tasks_completed' => $completedCount,
                 'total_tasks' => $totalUserTasks
             ];
@@ -174,8 +179,10 @@ class ProjectController extends BaseController {
      * Abandona el proyecto actual y redirige al dashboard
      * @return void
      */
-    public function leave() {
-        if (isset($_SESSION['currentproject'])) unset($_SESSION['currentproject']);     // Eliminamos el identificador del proyecto
+    public function leave()
+    {
+        if (isset($_SESSION['currentproject']))
+            unset($_SESSION['currentproject']);     // Eliminamos el identificador del proyecto
         $this->view->redirect('membership', 'dashboard');   // Redirrecionamos al dashboard
     }
 
@@ -183,7 +190,8 @@ class ProjectController extends BaseController {
      * Añade un nuevo proyecto al usuario registrado en caso de que sea POST. Si es GET, muestra el formulario para añadir
      * @return void
      */
-    public function add () {
+    public function add()
+    {
         // Si no está logueado
         if (!isset($_SESSION["currentuser"])) {
             if ($this->isAjax()) {
@@ -209,10 +217,10 @@ class ProjectController extends BaseController {
                 if ($this->isAjax()) {
                     $this->jsonResponse(true, i18n('project_created_successfully'), ['projectId' => $projectID]);
                 }
-                
+
                 // REDIRRECIONAR AL NUEVO PROYECTO CREADO
                 $this->view->redirect("project", "task", "currentproject=" . urlencode($projectID));
-                
+
             } catch (ValidationException $ve) {     // Si saltan las validaciones
                 $errors = $ve->getErrors();
                 $errorMsg = implode(", ", array_values($errors));
@@ -240,28 +248,29 @@ class ProjectController extends BaseController {
      * Borra un proyecto en caso de que sea una solucitud POST. Si es GET, muestra modal/formulario para eliminar
      * @return void
      */
-    public function remove () {
+    public function remove()
+    {
         // Si no está logueado
         if (!isset($_SESSION["currentuser"])) {
-            throw new Exception("Not in session. To access of this poyect please login");        
+            throw new Exception("Not in session. To access of this poyect please login");
         }
 
         // Si no hay proyecto en sesión
         if (!isset($_SESSION["currentproject"])) {
-            throw new Exception("An error ocurred in the project access");        
+            throw new Exception("An error ocurred in the project access");
         }
 
         // Si se presiono el boton de borrar
-        if(isset($_POST["delete_project"])) {
+        if (isset($_POST["delete_project"])) {
             $this->taskDAO->deleteTasksProject($_SESSION["currentproject"]);    //Borramos las tareas asociadas al proyecto
             $this->statsDAO->delete($_SESSION["currentproject"]);       // Borramos las estadisticas del proyecto
             $this->membershipDAO->deleteProject($_SESSION["currentproject"]);   // Borramos las relaciones de usuarios/proyecto
             $this->projectDAO->delete($_SESSION["currentproject"]);     // Borramos el proyecto
 
             unset($_SESSION["currentproject"]);     // Eliminamos la variable del ID del proyecto (solo la pusimos al entrar en el formulario)
-            $this->view->setVariable("delete_project","Project delete succesfully", true);
+            $this->view->setVariable("delete_project", "Project delete succesfully", true);
             $this->view->redirect("membership", "dashboard");
-            
+
             // redirrecionar al dashboard
             $this->view->redirect("membership", "dashboard");
         }
