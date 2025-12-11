@@ -16,6 +16,10 @@ DROP TABLE IF EXISTS stats;
 DROP TABLE IF EXISTS task;
 DROP TABLE IF EXISTS usuario;
 DROP TABLE IF EXISTS project;
+DROP TABLE IF EXISTS category;
+DROP TABLE IF EXISTS comments;
+
+
 
 ------------------------------------------------------ Sentencias de Creacion ---------------------------------------------------------------------------------------
 
@@ -94,6 +98,22 @@ CREATE TABLE IF NOT EXISTS stats (
 
   PRIMARY KEY (id_project),
   FOREIGN KEY (id_project) REFERENCES project(id) ON DELETE CASCADE
+);
+
+-- Nueva tabla para los comentarios de las tareas
+
+CREATE TABLE IF NOT EXISTS comment (
+    id          INTEGER NOT NULL AUTO_INCREMENT,
+    id_task     INTEGER NOT NULL,
+    id_user     INTEGER NOT NULL,
+    content     VARCHAR(500) NOT NULL,
+    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id),
+    -- Relación con la tabla 'task' (si se elimina la tarea, se eliminan los comentarios)
+    FOREIGN KEY (id_task) REFERENCES task(id) ON DELETE CASCADE,
+    -- Relación con la tabla 'usuario' (para saber quién hizo el comentario)
+    FOREIGN KEY (id_user) REFERENCES usuario(id) ON DELETE CASCADE
 );
 
 ------------------------------------------------------ Sentencias de Inserción -------------------------------------------------------------------------------------

@@ -4,23 +4,20 @@ require_once(__DIR__ . "/../../core/DBConnection.php");
 
 /**
  * TaskDAO.php
- * 
- * DAO que se encargará de insertar objetos Task en la base de datos. 
+ * * DAO que se encargará de insertar objetos Task en la base de datos. 
  * También será el detonador para actualizaciones de las estadísticas del proyecto al que esté asociado.
  * Tendrá las siguientes responsabilidades:
  * - Añadir una nueva tarea al proyecto.
  * - Editar una tarea existente en la base de datos.
- * - Obtener una tarea a partir de sus identificadores de tarea y proyecto.
+ * - Obtener una tarea a partir de su identificador. (CORREGIDO)
  * - Obtener las tareas de un proyecto concreto.
  * - Eliminar una única tarea. 
  * - Eliminar tareas que estén asociadas a un proyecto que se está eliminando.
- * 
- * Se ha añadido el campo 'priority' (TINYINT) con los valores:
- *  1 => baja
- *  2 => media (valor por defecto)
- *  3 => alta
- * 
- * Authors: Miguel Ángel Seara Losada & David Simón Nóvoa
+ * * Se ha añadido el campo 'priority' (TINYINT) con los valores:
+ * 1 => baja
+ * 2 => media (valor por defecto)
+ * 3 => alta
+ * * Authors: Miguel Ángel Seara Losada & David Simón Nóvoa
  */
 
 class TaskDAO {
@@ -109,12 +106,12 @@ class TaskDAO {
     /**
      * Obtiene una tarea concreta
      * @param mixed $id Identificador de la tarea a buscar
-     * @param mixed $id_project Identificador del proyecto asociado a la tarea
      * @return array|false Array asociativo con la tarea o false si no existe
      */
-    public function get($id, $id_project){
-        $prepared_statement = $this->db->prepare("SELECT * FROM task WHERE id = ? AND id_project = ?");
-        $prepared_statement->execute(array($id, $id_project));
+    // [CORREGIDO] Solo requiere el ID de la tarea
+    public function get($id){
+        $prepared_statement = $this->db->prepare("SELECT * FROM task WHERE id = ?");
+        $prepared_statement->execute(array($id));
         return $prepared_statement->fetch(PDO::FETCH_ASSOC);
     }
 
@@ -154,5 +151,3 @@ class TaskDAO {
         $prepared_statement->execute(array($id_project));
     }
 }
-
-?>
