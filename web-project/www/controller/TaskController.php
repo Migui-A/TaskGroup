@@ -6,6 +6,8 @@ require_once(__DIR__ . "/../model/dao/TaskDAO.php");
 require_once(__DIR__ . "/../model/dao/UserDAO.php");
 require_once(__DIR__ . "/../model/dao/MembershipDAO.php");
 require_once(__DIR__ . "/../model/dao/StatsDAO.php");
+require_once(__DIR__ . "/../model/dao/CommentDAO.php");
+
 
 require_once(__DIR__ . "/../model/entity/Task.php");
 require_once(__DIR__ . "/../core/ValidationException.php");
@@ -17,6 +19,7 @@ class TaskController extends BaseController
     private $userDAO;
     private $membershipDAO;
     private $statsDAO;
+    private $commentDAO;
 
     public function __construct()
     {
@@ -25,6 +28,7 @@ class TaskController extends BaseController
         $this->userDAO = new UserDAO();
         $this->membershipDAO = new MembershipDAO();
         $this->statsDAO = new StatsDAO();
+        $this->commentDAO = new CommentDAO();
     }
 
     /**
@@ -166,6 +170,8 @@ class TaskController extends BaseController
         if (!$task) return $this->view->redirect("project", "task");
 
         $this->taskDAO->delete($id_task);
+
+        $this->commentDAO->deleteCommentsByTask($id_task);
 
         if (intval($task["state"]) === 0) {
             $this->statsDAO->updateDeleteTaskPending($id_project);

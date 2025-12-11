@@ -53,33 +53,6 @@ class ProjectDAO
         return $prepared_statement->fetch(PDO::FETCH_ASSOC);
     }
     
-    /**
-     * Obtiene todos los proyectos en los que participa un usuario, incluyendo el nombre de la categoría.
-     * * NOTA: Este método es nuevo y está diseñado para alimentar el dashboard.
-     *
-     * @param int $userId ID del usuario actual
-     * @return array Lista de proyectos (incluyendo el campo 'category_name')
-     */
-    public function getProjectsByUser($userId)
-    {
-        $prepared_statement = $this->db->prepare("
-            SELECT
-                p.*,
-                c.name AS category_name
-            FROM
-                project p
-            LEFT JOIN 
-                category c ON p.category_id = c.id
-            JOIN
-                PERTENECE_A pa ON p.id = pa.id_project
-            WHERE
-                pa.id_user = ?
-            ORDER BY 
-                p.id DESC
-        ");
-        $prepared_statement->execute(array($userId));
-        return $prepared_statement->fetchAll(PDO::FETCH_ASSOC);
-    }
 
     public function delete($id)
     {

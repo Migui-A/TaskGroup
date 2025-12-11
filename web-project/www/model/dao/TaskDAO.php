@@ -48,13 +48,7 @@ class TaskDAO {
             "INSERT INTO task (id_project, id_user, name, state, priority) VALUES (?, ?, ?, 0, ?)"
         );
 
-        // Ejecutamos con orden correcto de parámetros
-        $prepared_statement->execute(array(
-            (int)$id_project,
-            (int)$id_user,
-            (string)$name,
-            (int)$priority
-        ));
+        $prepared_statement->execute(array($id_project, $id_user, $name, $priority));
     }
 
     /**

@@ -36,9 +36,19 @@ class Comment
         return $this->task_id;
     }
 
+    public function setTaskId($task_id)
+    {
+        $this->task_id = $task_id;
+    }
+
     public function getUserId()
     {
         return $this->user_id;
+    }
+
+    public function setUserId($user_id)
+    {
+        $this->user_id = $user_id;
     }
 
     public function getContent()
@@ -46,16 +56,17 @@ class Comment
         return $this->content;
     }
 
+    public function setContent($content)
+    {
+        $this->content = $content;
+    }
+
     public function getCreatedAt()
     {
         return $this->created_at;
     }
 
-    // Setters
-    public function setContent($content)
-    {
-        $this->content = $content;
-    }
+    
 
     /**
      * Valida los atributos del comentario.
@@ -64,14 +75,7 @@ class Comment
     {
         $errors = array();
 
-        if (empty($this->task_id)) {
-            $errors["task_id"] = "Task ID is required.";
-        }
-        if (empty($this->user_id)) {
-            $errors["user_id"] = "User ID is required.";
-        }
-        // Asumiendo que el contenido no puede estar vacío y tiene una longitud máxima
-        if (empty($this->content) || strlen($this->content) > 500) { 
+        if (trim(empty($this->content)) || trim(strlen($this->content) > 500)) { 
             $errors["content"] = "Content is required and must be under 500 characters.";
         }
 

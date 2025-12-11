@@ -27,42 +27,28 @@ class CommentDAO
     public function create($task_id, $user_id, $content)
     {
         // [CORREGIDO] Columnas: id_task, id_user
-        $stmt = $this->db->prepare(
-            "INSERT INTO comment (id_task, id_user, content) VALUES (?, ?, ?)"
-        );
-        $stmt->execute([$task_id, $user_id, $content]);
+        $stmt = $this->db->prepare("INSERT INTO comment (id_task, id_user, content) VALUES (?, ?, ?)");
+        $stmt->execute(array($task_id, $user_id, $content));
         return (int) $this->db->lastInsertId();
     }
 
+    public function update ($id, $content) {
+        $stmt = $this->db->prepare("UPDATE comment SET content = ?, updated_at = NOW() WHERE id = ?");
+        $stmt->execute(array($content, $id));
+    }
+
     /**
-     * Obtiene los comentarios de una tarea, incluyendo el alias del usuario.
+     * Obtiene los comentarios de una tarea
      * @param int $task_id ID de la tarea
-     * @return array Array de comentarios (id, task_id, user_id, content, created_at, user_alias)
+     * @return array Array de comentarios de la tarea
      */
     public function getCommentsByTask($task_id)
     {
-        $stmt = $this->db->prepare("
-            SELECT 
-                c.id, c.id_task, c.id_user, c.content, c.created_at, 
-                u.username as user_alias 
-            FROM comment c
-            JOIN usuario u ON c.id_user = u.id -- [CORREGIDO]
-            WHERE c.id_task = ? -- [CORREGIDO]
-            ORDER BY c.created_at ASC
-        ");
+        $stmt = $this->db->prepare("SELECT * FROM comment WHERE id_task = ? ORDER BY created_at ASC");
         $stmt->execute([$task_id]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
     
-    /**
-     * Elimina todos los comentarios asociados a una tarea.
-     * @param int $task_id ID de la tarea
-     */
-    public function deleteCommentsByTask($task_id)
-    {
-        $stmt = $this->db->prepare("DELETE FROM comment WHERE id_task = ?"); // [CORREGIDO]
-        $stmt->execute([$task_id]);
-    }
 
     /**
      * Obtiene un comentario por su ID.
@@ -71,22 +57,30 @@ class CommentDAO
      */
     public function get($id)
     {
-        $stmt = $this->db->prepare("
-            SELECT 
-                c.id, c.id_task, c.id_user, c.content, c.created_at, -- [CORREGIDO]
-                u.username as user_alias 
-            FROM comment c
-            JOIN usuario u ON c.id_user = u.id -- [CORREGIDO]
-            WHERE c.id = ?
-        ");
-        $stmt->execute([$id]);
+        $stmt = $this->db->prepare("SELECT * FROM comment WHERE id = ?");
+        $stmt->execute(array($id));
         return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function delete($id){
+        $stmt = $this->db->prepare("DELETE FROM comment WHERE id = ?");
+        $stmt->execute(array($id));
+    }
+
+    /**
+     * Elimina todos los comentarios asociados a una tarea.
+     * @param int $task_id ID de la tarea
+     */
+    public function deleteCommentsByTask($task_id)
+    {
+        $stmt = $this->db->prepare("DELETE FROM comment WHERE id_task = ?"); 
+        $stmt->execute(array($task_id));
     }
     
     /**
      * Elimina todos los comentarios asociados a un proyecto.
-     * Esto requiere un JOIN, ya que 'comment' se relaciona con 'project' a través de 'task'.
      * @param int $project_id ID del proyecto
+     * @return void
      */
     public function deleteCommentsByProject($project_id)
     {
@@ -95,6 +89,6 @@ class CommentDAO
             JOIN task t ON c.id_task = t.id
             WHERE t.id_project = ?
         ");
-        $stmt->execute([$project_id]);
+        $stmt->execute(array($project_id));
     }
 }

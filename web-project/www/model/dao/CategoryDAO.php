@@ -9,7 +9,7 @@ require_once(__DIR__ . "/../entity/Category.php");
  * Clase que sirve de nexo entre la entidad Category y la base de datos.
  * Permite crear, obtener y listar categorías.
  * 
- * Authors: Tu nombre
+ * Authors: Miguel Ángel Seara Losada & David Simón Nóvoa
  */
 class CategoryDAO {
 
@@ -52,11 +52,11 @@ class CategoryDAO {
      * Obtiene todas las categorías
      * @return array
      */
-public function getAll() {
-    $stmt = $this->db->prepare("SELECT id, name FROM category"); 
-    $stmt->execute();
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
-}
+    public function getAll() {
+        $stmt = $this->db->prepare("SELECT id, name FROM category"); 
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 
 }
 

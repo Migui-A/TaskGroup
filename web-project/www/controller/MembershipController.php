@@ -78,18 +78,18 @@ class MembershipController extends BaseController {
       throw new Exception("Not in session. Please login to access to TaskGroup"); 
     } 
         
-        $userId = $_SESSION["currentuser"];
+    $userId = $_SESSION["currentuser"];
 
     // ---------------------- Envio de proyectos asociados al usuario ----------------------------
 
     $projects = [];
 
     // Utilizamos el nuevo método getProjectsByUser que obtiene proyectos Y el nombre de la categoría (category_name).
-    $dbProjects = $this->projectDAO->getProjectsByUser($userId); 
+    $dbProjects = $this->membershipDAO->getProjectsByIDUser($userId);
 
     if (sizeof($dbProjects) > 0) {   //En caso de que la cuenta cuente con proyectos vinculados
-      foreach ($dbProjects as $project) {    // Para cada proyecto
-        $projectID = $project['id'];
+      foreach ($dbProjects as $projectID) {    // Para cada proyecto
+        $project = $this->projectDAO->get($projectID);      // Obtenemos el proyecto completo
         $tasks = $this->statsDAO->get($projectID); // Obtenemos sus estadisticas
         $usersInProject = $this->membershipDAO->usersInProject($projectID);   // Y los miembros del proyecto
 
@@ -99,12 +99,14 @@ class MembershipController extends BaseController {
           $percent = round(((int) $tasks["num_tasks_completed"] * 100)/$totalTasks);     // Calculamos porcentaje de tareas completadas
         }
 
+        $category = $this->categoryDAO->get($project['category_id']);
+
         // Creamos una sublista con los datos del proyecto
         $projects [] = [
           'ID' => $projectID,     
           'name' => $project["name"],
           'description' => $project['description'],
-          'category_name' => $project['category_name'], // ¡NUEVO! Campo de categoría
+          'category_name' => $category['name'], 
           'numUsers' => sizeof($usersInProject), 
           'num_tasks_completed' => (int) $tasks["num_tasks_completed"],
           'totalTasks' => $totalTasks,
