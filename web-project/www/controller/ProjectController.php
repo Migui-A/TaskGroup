@@ -71,6 +71,7 @@ class ProjectController extends BaseController
     private $commentDAO;
 
 
+
     /**
      * Constructor de ProjectController
      */
@@ -182,12 +183,12 @@ class ProjectController extends BaseController
         $members = [];
         $dbMembers = $this->membershipDAO->usersInProject($projectId);   // Obtenemos una lista de usuario vinculados
         foreach ($dbMembers as $m) {    // Para cada miembro
-            $alias = $this->userDAO->getUsername($m);    // Obtenemos alias
+            $alias = $this->userDAO->getUsername($m['id_user']);    // Obtenemos alias
             $completedCount = 0;
             $totalUserTasks = 0;
 
             foreach ($dbTasks as $t) {   // Recorremos las tareas para ver cuantas tiene asignadas este usuario
-                if ($m == (int) $t['id_user']) {
+                if ($m['id_user'] == (int) $t['id_user']) {
                     $totalUserTasks++;
                     if ($t['state'] === 1) {    // Si la tarea está completada
                         $completedCount++;
@@ -197,7 +198,8 @@ class ProjectController extends BaseController
 
             $memberPercent = $totalUserTasks > 0 ? round(($completedCount * 100) / $totalUserTasks) : 0;  // Calculamos porcentaje de tareas completadas por el usuario
             $members[] = [
-                'id' => $m,
+                'id' => $m['id_user'],
+                'role' => $m['role'],
                 'alias' => $alias,
                 'percent' => $memberPercent,
                 'tasks_completed' => $completedCount,
@@ -237,10 +239,10 @@ class ProjectController extends BaseController
         }
 
         $project = new Project();
-        $categoryDAO = new CategoryDAO(); // Creamos instancia del DAO de categorías
+        
 
         // Obtenemos las categorías disponibles para mostrar en el formulario
-        $categories = $categoryDAO->getAll();
+        $categories = $this->categoryDAO->getAll();
         $this->view->setVariable('categories', $categories);
 
         // Si es POST y se enviaron los datos
@@ -259,7 +261,7 @@ class ProjectController extends BaseController
                 $projectID = $this->projectDAO->create($project->getName(), $project->getDescription(), $categoryId);
 
                 $this->statsDAO->create($projectID);  // Añadimos estadísticas iniciales
-                $this->membershipDAO->create($this->currentUser->getId(), $projectID); // Vinculamos usuario al proyecto
+                $this->membershipDAO->create($this->currentUser->getId(), $projectID, 1); // Vinculamos usuario al proyecto como administrador
 
                 if ($this->isAjax()) {
                     $this->jsonResponse(true, i18n('project_created_successfully'), ['projectId' => $projectID]);

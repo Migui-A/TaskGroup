@@ -653,7 +653,7 @@ $projId = $project['id'] ?? '';
                     commentError.style.display = 'none';
 
                     // Petición AJAX para obtener comentarios (añadir cabecera X-Requested-With)
-                    fetch(`index.php?controller=comments&action=get&task_id=${taskId}`, {
+                    fetch(`index.php?controller=comments&action=get_comments&task_id=${taskId}`, {
                         headers: {
                             'X-Requested-With': 'XMLHttpRequest'
                         }
@@ -701,7 +701,7 @@ $projId = $project['id'] ?? '';
                 formData.append('task_id', commentTaskIdInput.value);
                 formData.append('content', content);
 
-                fetch('index.php?controller=comments&action=add', {
+                fetch('index.php?controller=comments&action=add_comment', {
                     method: 'POST',
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest'

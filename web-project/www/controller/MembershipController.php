@@ -142,7 +142,7 @@ class MembershipController extends BaseController {
     
     // ... El resto de las funciones (add, etc.) quedan igual que el archivo original.
 
-    /**
+  /**
   * Añade un usuario al proyecto si es un POST. Si es GET, muestra el formulario/modal para añadir miembros
   * @return void
   */
@@ -163,13 +163,17 @@ class MembershipController extends BaseController {
       throw new Exception("An error ocurred accesing an a proyect.");
     }
 
-    // Si es un envio POST con el email
-    if (isset($_POST["email"])) {
+    // Si es un envio POST con el email y el rol del usuario a insertar
+    if (isset($_POST["email"]) && isset($_POST["role"])) {
       $errors = [];
       $id = $this->userDAO->obtainFromEmail($_POST["email"]);   // Obtenemos el ID a partir del email
       if ($id !== null) {   // Si ese id existe
         if (!$this->membershipDAO->isUserInProject($_SESSION["currentproject"], $id)) { // Si usuario no esta ya en el proyecto
-          $this->membershipDAO->create($id, $_SESSION["currentproject"]);   // Añadimos relación
+          $role = $_POST["role"] == 'admin' ? 1 : ($_POST["role"] == 'creator' ? 2 : ($_POST["role"] == 'lector' ? 3: -1));  // Asignamos el rol correspondiente
+          
+          if ($role != -1) {  // Si el rol es valido
+            $this->membershipDAO->create($id, $_SESSION["currentproject"], $role);   // Añadimos relación
+          }
           
           if ($this->isAjax()) {
             $this->jsonResponse(true, i18n('user_added_successfully'));
@@ -204,6 +208,64 @@ class MembershipController extends BaseController {
     }
     $this->view->redirect("project", "task");
 
+  }
+
+  /**
+   * Actualiza el rol de un usuario en el proyecto actual
+   * @throws Exception Excepción que se lanza si no hay usuario en sesión o no hay proyecto actual
+   * @return void
+   */
+  public function editRoleUser () {
+    if (!isset($_SESSION["currentuser"])) {
+      throw new Exception("No user in session... please login to acces to TaskGroup");
+    }
+
+    if (!isset($_SESSION["currentproject"])) {
+      throw new Exception("An error ocurred in the project access");
+    }
+
+    if (isset($_POST['username_user']) && isset($_POST['rol_user'])) {  // Si vienen los datos por POST
+          
+      // Obtenemos el ID del usuario a modificar y comprobamos que pertenece al proyecto
+      if (($idUser = $this->userDAO->obtainFromUsername($_POST['username_user'])) !== null && 
+          ($this->membershipDAO->isUserInProject($_SESSION["currentproject"], $idUser))) {
+              
+            // Obtenemos el usuario actual y su rol
+            $currentUser = $this->membershipDAO->get($_SESSION["currentuser"], $_SESSION["currentproject"]);
+            // Obtenemos el rol del usuario a modificar
+            $roleUserChange = $this->membershipDAO->getRoleUser($idUser, $_SESSION["currentproject"]);
+
+            if ($currentUser['role'] >= $roleUserChange) {  // Comprobamos que el usuario actual tiene permisos para cambiar el rol
+              
+              $newRole = $_POST['rol_user'] == 'admin' ? 1 : ($_POST['rol_user'] == 'creator' ? 2 : ($_POST['rol_user'] == 'lector' ? 3: -1));  // Asignamos el rol correspondiente
+              
+              // Si el rol es valido y el cambio de rol no es superior al rol del usuario actual
+              if ($newRole != -1 && $currentUser['role'] <= $newRole) {  // Si el rol es valido
+                
+                // Actualizamos el rol del usuario en el proyecto
+                $this->membershipDAO->modifyUserRole($idUser, $_SESSION["currentproject"], $newRole);
+                
+                $this->view->setFlash("User role updated successfully.");
+                // redirrecionamos a task
+                $this->view->redirect("project", "task");
+              } else {
+                $errors['invalid_role'] = $idUser . " don't have permission to assign " . $newRole . " role.";
+                $this->view->setVariable("errors", $errors, true);
+              }
+            } else {
+              $errors['not_authorized'] = "You are not authorized to change this user's role.";
+              $this->view->setVariable("errors", $errors, true);
+            }
+
+      } else {
+        $errors['user_not_found'] = "User not found to edit role";
+        $this->view->setVariable("errors", $errors, true);
+      }
+    }
+
+    // Renderizamos task
+    $this->view->render("layouts", "task");
+      
   }
 
 }

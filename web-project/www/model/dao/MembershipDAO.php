@@ -40,9 +40,34 @@ class MembershipDAO {
      * @param mixed $id_project Identificador del proyecto al que pertenece
      * @return void
      */
-    public function create ($id_user, $id_project) {
-        $prepared_statement = $this->db->prepare("INSERT INTO PERTENECE_A (id_user, id_project) VALUES (?, ?)");
+    public function create ($id_user, $id_project, $role) {
+        $prepared_statement = $this->db->prepare("INSERT INTO PERTENECE_A (id_user, id_project, role) VALUES (?, ?, ?)");
+        $prepared_statement->execute(array($id_user, $id_project, $role));
+    }
+
+    /**
+     * Obtiene una tupla de la tabla
+     * @param mixed $id_user Identificador del usuario asociado
+     * @param mixed $id_project Identificador del proyecto asociado
+     * @return array|false Array asociativo con los datos de la tupla o false si no existe
+     */
+    public function get ($id_user, $id_project) {
+        $prepared_statement = $this->db->prepare("SELECT * FROM PERTENECE_A WHERE id_user = ? AND id_project = ?");
         $prepared_statement->execute(array($id_user, $id_project));
+        return $prepared_statement->fetch(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Obtiene el rol de un usuario en un proyecto específico.
+     * @param mixed $id_user Identificador del usuario
+     * @param mixed $id_project Identificador del proyecto
+     * @return int|null El rol del usuario en el proyecto, o null si no está asociado
+     */
+    public function getRoleUser ($id_user, $id_project) {
+        $prepared_statement = $this->db->prepare("SELECT role FROM PERTENECE_A WHERE id_user = ? AND id_project = ?");
+        $prepared_statement->execute(array($id_user, $id_project));
+        $row = $prepared_statement->fetch(PDO::FETCH_ASSOC);
+        return $row ? (int) $row['role'] : null;
     }
 
     /**
@@ -72,13 +97,28 @@ class MembershipDAO {
     /**
      * Obtiene una lista de usuarios asociados a un proyecto concreto
      * @param mixed $id_project Identificador de proyecto
-     * @return int[] Lista de usuarios que pertenecen a ese proyecto
+     * @return array Array de arrays asociativos con los IDs de usuario y su rol asignados
      */
     public function usersInProject ($id_project) {
-        $prepared_statement = $this->db->prepare("SELECT id_user FROM PERTENECE_A WHERE id_project = ?");
+        $prepared_statement = $this->db->prepare("SELECT id_user, role FROM PERTENECE_A WHERE id_project = ?");
         $prepared_statement->execute(array($id_project));
         $users = $prepared_statement->fetchAll(PDO::FETCH_ASSOC);
-        return array_map(fn($users) => (int)$users['id_user'], $users);  // Del array, obtenemos los atributos y los convertimos en enteros
+        return array_map(fn($user) => [
+            'id_user' => (int) $user['id_user'],
+            'role'    => $user['role']
+        ], $users);    
+    }
+
+    /**
+     * Modifica el rol de un usuario en un proyecto
+     * @param mixed $id_user Identificador del usuario asociado
+     * @param mixed $id_project Identificador del proyecto asociado
+     * @param mixed $new_role Nuevo rol a asignar
+     * @return void
+     */
+    public function modifyUserRole($id_user, $id_project, $new_role) {
+        $prepared_statement = $this->db->prepare("UPDATE PERTENECE_A SET role = ? WHERE id_user = ? AND id_project = ?");
+        $prepared_statement->execute(array($new_role, $id_user, $id_project));
     }
 
     /**

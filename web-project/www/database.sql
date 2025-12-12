@@ -70,6 +70,7 @@ CREATE TABLE IF NOT EXISTS project (
 CREATE TABLE IF NOT EXISTS PERTENECE_A (
   id_user           INTEGER NOT NULL,
   id_project        INTEGER NOT NULL,
+  role              TINYINT(1) NOT NULL,  -- 1=administrador, 2=creador, 3=lector
 
   PRIMARY KEY (id_user, id_project),
   FOREIGN KEY (id_user) REFERENCES usuario(id) ON DELETE CASCADE,
@@ -134,11 +135,11 @@ INSERT INTO project (id, name, description, category_id) VALUES (2, "Diseño UI/
 
 
 -- Relación PERTENECE_A
-INSERT INTO PERTENECE_A (id_user, id_project) VALUES (1, 1);
-INSERT INTO PERTENECE_A (id_user, id_project) VALUES (2, 1);
-INSERT INTO PERTENECE_A (id_user, id_project) VALUES (4, 1);
-INSERT INTO PERTENECE_A (id_user, id_project) VALUES (1, 2);
-INSERT INTO PERTENECE_A (id_user, id_project) VALUES (3, 2);
+INSERT INTO PERTENECE_A (id_user, id_project, role) VALUES (1, 1, 1);
+INSERT INTO PERTENECE_A (id_user, id_project, role) VALUES (2, 1, 2);
+INSERT INTO PERTENECE_A (id_user, id_project, role) VALUES (4, 1, 3);
+INSERT INTO PERTENECE_A (id_user, id_project, role) VALUES (1, 2, 1);
+INSERT INTO PERTENECE_A (id_user, id_project, role) VALUES (3, 2, 3);
 
 -- Task
 INSERT INTO task (id, id_project, id_user, name, state, priority) VALUES (1, 1, 2, "Preparar back-end", 1, 3);
@@ -149,11 +150,11 @@ INSERT INTO task (id, id_project, id_user, name, state, priority) VALUES (5, 2, 
 
 -- Comments
 INSERT INTO comment (id, id_task, id_user, content, created_at) VALUES (1, 1, 2, "He terminado la estructura de la base de datos.", "2024-06-10 10:15:00");
-INSERT INTO comment (id, id_task, id_user, content) VALUES (2, 1, 4, "Perfecto, yo empezaré con las APIs.", "2024-06-10 11:00:00");
-INSERT INTO comment (id, id_task, id_user, content) VALUES (3, 3, 1, "He seleccionado una paleta de colores moderna y accesible.", "2024-06-11 09:30:00");
-INSERT INTO comment (id, id_task, id_user, content) VALUES (4, 3, 1, "Añadiré un botón de retroceso en el formulario de registro.", "2024-06-11 10:15:00");
-INSERT INTO comment (id, id_task, id_user, content) VALUES (5, 4, 3, "He realizado una encuesta rápida a los usuarios.", "2024-06-12 14:30:00");
-INSERT INTO comment (id, id_task, id_user, content) VALUES (6, 5, 3, "Los wireframes iniciales están listos para revisión.", "2024-06-12 16:00:00");
+INSERT INTO comment (id, id_task, id_user, content, created_at) VALUES (2, 1, 4, "Perfecto, yo empezaré con las APIs.", "2024-06-10 11:00:00");
+INSERT INTO comment (id, id_task, id_user, content, created_at) VALUES (3, 3, 1, "He seleccionado una paleta de colores moderna y accesible.", "2024-06-11 09:30:00");
+INSERT INTO comment (id, id_task, id_user, content, created_at) VALUES (4, 3, 1, "Añadiré un botón de retroceso en el formulario de registro.", "2024-06-11 10:15:00");
+INSERT INTO comment (id, id_task, id_user, content, created_at) VALUES (5, 4, 3, "He realizado una encuesta rápida a los usuarios.", "2024-06-12 14:30:00");
+INSERT INTO comment (id, id_task, id_user, content, created_at) VALUES (6, 5, 3, "Los wireframes iniciales están listos para revisión.", "2024-06-12 16:00:00");
 
 -- Stats
 INSERT INTO stats (id_project, num_tasks_completed, num_tasks_pending) VALUES (1, 2, 0);
