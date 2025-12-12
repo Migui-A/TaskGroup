@@ -57,12 +57,14 @@ CREATE TABLE IF NOT EXISTS category (
 -- Tabla de proyectos
 CREATE TABLE IF NOT EXISTS project (
     id                  INTEGER NOT NULL AUTO_INCREMENT,
+    creator             INTEGER NOT NULL,     
     name                VARCHAR(150) NOT NULL,
     description         VARCHAR(500),
     category_id         INTEGER NOT NULL,
 
     PRIMARY KEY (id),
-    FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE CASCADE
+    FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE CASCADE,
+    FOREIGN KEY (creator) REFERENCES usuario(id) ON DELETE CASCADE
 );
 
 
@@ -130,8 +132,8 @@ INSERT INTO category (id, name) VALUES (4, 'Investigación');
 INSERT INTO category (id, name) VALUES (5, 'Documentación');
 
 -- Proyectos
-INSERT INTO project (id, name, description, category_id) VALUES (1, "Proyecto de TSW", "Desarrollo de aplicación web para la asignatura", 1);
-INSERT INTO project (id, name, description, category_id) VALUES (2, "Diseño UI/UX", "Rediseño de la interfaz de usuario principal", 2);
+INSERT INTO project (id, creator, name, description, category_id) VALUES (1, 1, "Proyecto de TSW", "Desarrollo de aplicación web para la asignatura", 1);
+INSERT INTO project (id, creator, name, description, category_id) VALUES (2, 1, "Diseño UI/UX", "Rediseño de la interfaz de usuario principal", 2);
 
 
 -- Relación PERTENECE_A

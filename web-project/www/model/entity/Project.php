@@ -25,6 +25,12 @@ class Project {
     private $id;
 
     /**
+     * Creador del proyecto
+     * @var integer
+     */
+    private $creator;
+
+    /**
      * Nombre del proyecto
      * @var string
      */
@@ -42,8 +48,9 @@ class Project {
      * @param string $description Descripcion del proyecto
      * @param integer $id Identificador del proyecto
      */
-    public function __construct($id = NULL, $name = NULL, $description = NULL) {
+    public function __construct($id = NULL, $creator = NULL, $name = NULL, $description = NULL) {
         $this->id = $id;
+        $this->creator = $creator;
         $this->name = $name;
         $this->description = $description;
     }
@@ -54,6 +61,14 @@ class Project {
      */
     public function getId() {
         return $this->id;
+    }
+
+    /**
+     * Obtiene el creador del proyecto
+     * @return int Identificador del usuario que ha creado el proyecto
+     */
+    public function getCreator() {
+        return $this->creator;
     }
 
     /**
@@ -70,6 +85,15 @@ class Project {
      */
     public function getDescription() {
         return $this->description;
+    }
+
+    /**
+     * Cambia el creador del proyecto
+     * @param mixed $creator Nuevo identificador del creador
+     * @return void
+     */
+    public function setCreator($creator) {
+        $this->creator = $creator;
     }
 
     /**

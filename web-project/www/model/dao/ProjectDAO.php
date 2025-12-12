@@ -28,12 +28,13 @@ class ProjectDAO
      * @param int|null $category_id ID de la categoría (opcional, puede ser NULL)
      * @return int ID del proyecto insertado
      */
-    public function create($name, $description, $category_id = null)
+    public function create($creator, $name, $description, $category_id = null)
     {
         $prepared_statement = $this->db->prepare(
-            "INSERT INTO project (name, description, category_id) VALUES (?, ?, ?)"
+            "INSERT INTO project (creator, name, description, category_id) VALUES (?, ?, ?, ?)"
         );
         $prepared_statement->execute(array(
+            $creator,
             $name,
             $description,
             $category_id // Puede ser NULL

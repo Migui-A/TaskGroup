@@ -119,6 +119,7 @@ class ProjectController extends BaseController
         $projectDB = $this->projectDAO->get($projectId);
         $project = [
             'id' => $projectId,
+            'creator' => $projectDB['creator'],
             'name' => $projectDB['name'],
             'description' => $projectDB['description']
         ];
@@ -248,6 +249,7 @@ class ProjectController extends BaseController
         // Si es POST y se enviaron los datos
         if (isset($_POST["project_name"]) && isset($_POST["project_description"])) {
             try {
+                $project->setCreator($_SESSION["currentuser"]);
                 $project->setName($_POST["project_name"]);
                 $project->setDescription($_POST["project_description"]);
                 $project->checkAttributes();  // Comprobamos atributos
@@ -258,7 +260,7 @@ class ProjectController extends BaseController
                     : null;
 
                 // Creamos el proyecto con categoría
-                $projectID = $this->projectDAO->create($project->getName(), $project->getDescription(), $categoryId);
+                $projectID = $this->projectDAO->create($project->getCreator(), $project->getName(), $project->getDescription(), $categoryId);
 
                 $this->statsDAO->create($projectID);  // Añadimos estadísticas iniciales
                 $this->membershipDAO->create($this->currentUser->getId(), $projectID, 1); // Vinculamos usuario al proyecto como administrador

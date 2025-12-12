@@ -103,7 +103,8 @@ class MembershipController extends BaseController {
 
         // Creamos una sublista con los datos del proyecto
         $projects [] = [
-          'ID' => $projectID,     
+          'ID' => $projectID,
+          'creator' => $project['creator'],   
           'name' => $project["name"],
           'description' => $project['description'],
           'category_name' => $category['name'], 
@@ -268,5 +269,72 @@ class MembershipController extends BaseController {
       
   }
 
+  /**
+   * Permite abandonar un proyecto al que estas unido
+   * @return void
+   */
+  public function exitProject() {
+    if (!isset($_SESSION["currentuser"])) {
+      throw new Exception("No user in session... please login to acces to TaskGroup");
+    }
+
+    if (!isset($_SESSION["currentproject"])) {
+      throw new Exception("An error ocurred in the project access");
+    }
+
+    if ($this->membershipDAO->isUserInProject($_SESSION["currentproject"], $_SESSION["currentuser"])) {   // Si el usuario esta en el proyecto y quiere salir
+
+      $this->membershipDAO->deleteMembership($_SESSION["currentuser"], $_SESSION["currentproject"]); // Sale del proyecto
+ 
+      $this->view->setFlash(i18n('You left the project successfully.'));
+      // Redirigimos al dashboard
+      $this->view->redirect("membership", "dashboard");
+    }
+
+    $this->view->render("layouts", "task");
+  }
+
+  /**
+   * Borra una serie de usuario del proyecto (UNICAMENTE para el CREADOR)
+   * @return void
+   */
+  public function deleteUsersFromProject() {
+    if (!isset($_SESSION["currentuser"])) {
+      throw new Exception("No user in session... please login to acces to TaskGroup");
+    }
+
+    if (!isset($_SESSION["currentproject"])) {
+      throw new Exception("An error ocurred in the project access");
+    }
+
+    if (isset($_POST['users_to_delete'])) {  // Si vienen los datos por POST
+      $usersToDelete = $_POST['users_to_delete'] ?? [];
+
+      $usersToDelete = array_map('trim', $usersToDelete);   // Limpiamos espacios en blanco
+      $usersToDelete = array_values(array_unique(array_filter($usersToDelete, fn($v) => $v !== '')));   // Eliminamos duplicados y vacíos
+    
+      if (count($usersToDelete) > 0) {
+        foreach ($usersToDelete as $userToDelete) {
+          // Obtenemos el ID del usuario a eliminar y comprobamos que pertenece al proyecto
+          if (($idUser = $this->userDAO->obtainFromUsername($userToDelete)) !== null && 
+              ($this->membershipDAO->isUserInProject($_SESSION["currentproject"], $idUser))) {
+                  
+            $this->membershipDAO->deleteMembership($idUser, $_SESSION["currentproject"]); // Eliminamos al usuario del proyecto
+
+          } else {
+            $errors['user_not_found'] = "User not found to delete from project";
+            $this->view->setVariable("errors", $errors, true);
+          }
+        }
+
+        $this->view->setFlash("Users have been removed from the project successfully.");
+        
+        // redirrecionamos a task
+        $this->view->redirect("project", "task");
+      }
+    }
+
+    $this->view->render("layouts", "task");
+  }
 }
 ?>
