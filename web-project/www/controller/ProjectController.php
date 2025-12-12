@@ -113,6 +113,9 @@ class ProjectController extends BaseController
             throw new Exception(message: "Not member of this project.");
         }
 
+        // Obtener el rol del usuario actual en el proyecto
+        $userRole = $this->membershipDAO->getRoleUser($_SESSION["currentuser"], $projectId);
+
 
         // ------------------------ Envio de datos del proyecto seleccionado ------------------------------
 
@@ -209,6 +212,9 @@ class ProjectController extends BaseController
         }
         $this->view->setVariable('members', $members);
 
+        // Obtenemos el rol del usuario actual en el proyecto
+        $userRole = $this->membershipDAO->getRoleUser($_SESSION["currentuser"], $projectId);
+        $this->view->setVariable('userRole', $userRole);
 
         // Renderizamos la vista de detalle (task)
         $this->view->render("layouts", "task");

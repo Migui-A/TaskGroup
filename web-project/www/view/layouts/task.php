@@ -35,10 +35,13 @@ $stats = $view->getVariable('stats', ['total_tasks' => 0, 'num_tasks_pending' =>
 $errors = $view->getVariable("errors", []);
 $openModal = $view->getVariable("open_modal", null);
 $old = $view->getVariable("old", []);
+$userRole = $view->getVariable('userRole', 3); // Por defecto Lector (3) si no se puede obtener
 // Datos del proyecto
 $projName = $project['name'] ?? ($project->title ?? 'Proyecto');
 $projDesc = $project['description'] ?? '';
 $projId = $project['id'] ?? '';
+$projCreator = $project['creator'] ?? null;
+$isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
 ?>
 
 <!DOCTYPE html>
@@ -68,6 +71,7 @@ $projId = $project['id'] ?? '';
             </div>
 
             <div class="project-actions">
+                <?php if ($userRole === 1) { // Solo Admin ?>
                 <button class="action-btn delete-btn js-open-delete-project-modal"
                     data-project-id="<?= htmlspecialchars($projId) ?>">
                     <span class="material-symbols-outlined">delete</span>
@@ -81,12 +85,15 @@ $projId = $project['id'] ?? '';
                     <span
                         class="btn-text"><?= htmlspecialchars($i18n_messages['add_user'] ?? 'Añadir Usuario') ?></span>
                 </button>
+                <?php } // Fin Admin ?>
 
+                <?php if ($userRole === 1 || $userRole === 2) { // Admin o Creator ?>
                 <button class="action-btn new-task-btn js-open-create-task-modal"
                     data-project-id="<?= htmlspecialchars($projId) ?>">
                     <span class="material-symbols-outlined">add</span>
                     <span class="btn-text"><?= htmlspecialchars($i18n_messages['new_task'] ?? 'Nueva Tarea') ?></span>
                 </button>
+                <?php } // Fin Admin o Creator ?>
             </div>
 
         </div>
@@ -168,6 +175,7 @@ $projId = $project['id'] ?? '';
                                         data-task-id="<?= htmlspecialchars($task['id']) ?>"
                                         data-task-name="<?= htmlspecialchars($task['name']) ?>">comment</span>
 
+                                    <?php if ($userRole === 1 || $userRole === 2) { // Admin o Creator ?>
                                     <span class="material-symbols-outlined edit-icon js-open-edit-task-modal"
                                         data-task-id="<?= htmlspecialchars($task['id']) ?>"
                                         data-task-name="<?= htmlspecialchars($task['name']) ?>"
@@ -177,6 +185,7 @@ $projId = $project['id'] ?? '';
 
                                     <span class="material-symbols-outlined trash-icon js-open-delete-task-modal"
                                         data-task-id="<?= htmlspecialchars($task['id']) ?>">delete</span>
+                                    <?php } // Fin Admin o Creator ?>
                                 </div>
                             </div>
                             <?php
@@ -218,6 +227,7 @@ $projId = $project['id'] ?? '';
                                         data-task-id="<?= htmlspecialchars($task['id']) ?>"
                                         data-task-name="<?= htmlspecialchars($task['name']) ?>">comment</span>
 
+                                    <?php if ($userRole === 1 || $userRole === 2) { // Admin o Creator ?>
                                     <span class="material-symbols-outlined edit-icon js-open-edit-task-modal"
                                         data-task-id="<?= htmlspecialchars($task['id']) ?>"
                                         data-task-name="<?= htmlspecialchars($task['name']) ?>"
@@ -226,6 +236,7 @@ $projId = $project['id'] ?? '';
                                         data-task-priority="<?= htmlspecialchars($taskPriority) ?>">edit</span>
                                     <span class="material-symbols-outlined trash-icon js-open-delete-task-modal"
                                         data-task-id="<?= htmlspecialchars($task['id']) ?>">delete</span>
+                                    <?php } // Fin Admin o Creator ?>
                                 </div>
                             </div>
                             <?php
@@ -244,19 +255,42 @@ $projId = $project['id'] ?? '';
                 </p>
                 <ul class="member-list">
                     <?php foreach ($members as $m): ?>
-                        <li class="member-item"><span
-                                class="avatar-sm avatar-de"><?= htmlspecialchars(strtoupper(substr($m['alias'], 0, 2))) ?></span>
-                            <div class="member-details"><span
-                                    class="member-name"><?= htmlspecialchars($m['alias']) ?></span><?php if ((int) $m['id'] === ($_SESSION['currentuser'] ?? 0))
-                                          echo '<span class="member-role">(' . i18n("you") . ')</span>'; ?>
+                        <li class="member-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px;">
+                            <div style="display: flex; align-items: center; flex: 1;">
+                                <span class="avatar-sm avatar-de"><?= htmlspecialchars(strtoupper(substr($m['alias'], 0, 2))) ?></span>
+                                <div class="member-details">
+                                    <span class="member-name"><?= htmlspecialchars($m['alias']) ?></span>
+                                    <?php if ((int) $m['id'] === ($_SESSION['currentuser'] ?? 0)): ?>
+                                        <span class="member-role">(<strong><?= i18n("you") ?></strong>)</span>
+                                    <?php else: ?>
+                                        <span class="member-role" style="font-size: 12px; color: #666;">
+                                            (<?php 
+                                                $roleLabels = [1 => $i18n_messages['role_admin'] ?? 'Admin', 
+                                                               2 => $i18n_messages['role_creator'] ?? 'Creator', 
+                                                               3 => $i18n_messages['role_viewer'] ?? 'Viewer'];
+                                                echo $roleLabels[$m['role']] ?? 'Unknown';
+                                            ?>)
+                                        </span>
+                                    <?php endif; ?>
+                                </div>
                             </div>
+                            <?php if ($isProjectCreator && (int) $m['id'] !== ($_SESSION['currentuser'] ?? 0)): // Solo Creador puede editar otros usuarios ?>
+                            <button class="js-open-edit-role-modal" 
+                                    data-user-alias="<?= htmlspecialchars($m['alias']) ?>"
+                                    data-user-role="<?= htmlspecialchars($m['role']) ?>"
+                                    style="background: none; border: none; cursor: pointer; padding: 5px;">
+                                <span class="material-symbols-outlined" style="color: #00bfa5; font-size: 20px;">edit</span>
+                            </button>
+                            <?php endif; ?>
                         </li>
                     <?php endforeach; ?>
                 </ul>
-                <button class="add-user-small-btn js-open-add-user-modal"
-                    data-project-id="<?= htmlspecialchars($projId) ?>"><span
-                        class="material-symbols-outlined">person_add</span>
-                    <?= htmlspecialchars($i18n_messages['add_user'] ?? 'Añadir Usuario') ?></button>
+                <?php if ($isProjectCreator) { // Solo Creador del Proyecto ?>
+                <button class="add-user-small-btn js-open-remove-user-modal"
+                    data-project-id="<?= htmlspecialchars($projId) ?>" style="background-color: #ff6b6b; border-color: #ff6b6b; color: white; width: 100%;"><span
+                        class="material-symbols-outlined">person_remove</span>
+                    <?= htmlspecialchars($i18n_messages['remove_users'] ?? 'Eliminar Usuarios') ?></button>
+                <?php } // Fin Creador ?>
             </section>
 
             <section class="card stats-card">
@@ -396,6 +430,15 @@ $projId = $project['id'] ?? '';
                         placeholder="<?= $i18n_messages['user_email_placeholder'] ?>" required
                         value="<?= htmlspecialchars($old['email'] ?? '') ?>"></div>
 
+                <div class="form-group"><label for="user-role"><?= $i18n_messages['role'] ?></label>
+                    <select id="user-role" name="role" required>
+                        <option value="">-- <?= $i18n_messages['role'] ?> --</option>
+                        <option value="1"><?= $i18n_messages['role_admin'] ?> (<?= $i18n_messages['role_admin_description'] ?>)</option>
+                        <option value="2" selected><?= $i18n_messages['role_creator'] ?> (<?= $i18n_messages['role_creator_description'] ?>)</option>
+                        <option value="3"><?= $i18n_messages['role_viewer'] ?> (<?= $i18n_messages['role_viewer_description'] ?>)</option>
+                    </select>
+                </div>
+
                 <?php if (isset($errors["user_already_project"])): ?>
                     <p class="errorRegister"><?= $errors["user_already_project"] ?></p>
                 <?php elseif (isset($errors["user_not_found"])): ?>
@@ -406,6 +449,70 @@ $projId = $project['id'] ?? '';
                         class="modal-btn btn-secondary"><?= $i18n_messages['cancel'] ?></button><button type="submit"
                         class="modal-btn btn-primary"><span class="material-symbols-outlined">person_add</span>
                         <?= $i18n_messages['add_user_btn'] ?></button></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="remove-users-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><?= $i18n_messages['remove_users_from_project'] ?></h2><button id="remove-users-modal-close-btn"
+                    class="modal-close-btn" aria-label="Cerrar">&times;</button>
+            </div>
+            <p class="modal-subtitle"><?= $i18n_messages['select_users_to_remove'] ?></p>
+            <div id="remove-users-alert" class="alert-message"></div>
+            <form id="remove-users-form" method="POST" action="index.php?controller=membership&action=deleteUsersFromProject">
+                <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
+                
+                <div style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; border-radius: 4px; padding: 10px;">
+                    <?php foreach ($members as $m): ?>
+                        <?php if ((int) $m['id'] !== ($_SESSION['currentuser'] ?? 0)): // No mostrar el usuario actual ?>
+                        <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                            <input type="checkbox" id="user-<?= htmlspecialchars($m['id']) ?>" 
+                                   name="users_to_delete[]" 
+                                   value="<?= htmlspecialchars($m['alias']) ?>"
+                                   style="margin-right: 10px;">
+                            <label for="user-<?= htmlspecialchars($m['id']) ?>" style="margin: 0; cursor: pointer;">
+                                <?= htmlspecialchars($m['alias']) ?>
+                            </label>
+                        </div>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </div>
+
+                <div class="modal-actions" style="margin-top: 20px;"><button type="button" id="remove-users-modal-cancel-btn"
+                        class="modal-btn btn-secondary"><?= $i18n_messages['cancel'] ?></button><button type="submit"
+                        class="modal-btn delete-confirm-btn"><span class="material-symbols-outlined">person_remove</span>
+                        <?= $i18n_messages['remove_users'] ?></button></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="edit-role-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><?= $i18n_messages['role'] ?? 'Editar Rol' ?></h2><button id="edit-role-modal-close-btn"
+                    class="modal-close-btn" aria-label="Cerrar">&times;</button>
+            </div>
+            <p class="modal-subtitle" id="edit-role-subtitle"></p>
+            <div id="edit-role-alert" class="alert-message"></div>
+            <form id="edit-role-form" method="POST" action="index.php?controller=membership&action=editRoleUser">
+                <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
+                <input type="hidden" name="username_user" id="edit-role-username" value="">
+                
+                <div class="form-group"><label for="edit-role-select"><?= $i18n_messages['role'] ?></label>
+                    <select id="edit-role-select" name="rol_user" required>
+                        <option value="">-- <?= $i18n_messages['role'] ?> --</option>
+                        <option value="admin"><?= $i18n_messages['role_admin'] ?> (<?= $i18n_messages['role_admin_description'] ?>)</option>
+                        <option value="creator"><?= $i18n_messages['role_creator'] ?> (<?= $i18n_messages['role_creator_description'] ?>)</option>
+                        <option value="lector"><?= $i18n_messages['role_viewer'] ?> (<?= $i18n_messages['role_viewer_description'] ?>)</option>
+                    </select>
+                </div>
+
+                <div class="modal-actions"><button type="button" id="edit-role-modal-cancel-btn"
+                        class="modal-btn btn-secondary"><?= $i18n_messages['cancel'] ?></button><button type="submit"
+                        class="modal-btn btn-primary"><span class="material-symbols-outlined">save</span>
+                        <?= $i18n_messages['save_changes'] ?></button></div>
             </form>
         </div>
     </div>
@@ -450,8 +557,7 @@ $projId = $project['id'] ?? '';
             </form>
         </div>
     </div>
-    
-    <!-- COMENTARIOS-->
+
     <div id="comments-modal" class="modal-overlay hidden">
         <div class="modal-content comments-content">
             <div class="modal-header">
@@ -468,19 +574,55 @@ $projId = $project['id'] ?? '';
             <div class="new-comment-form-container">
                 <form id="new-comment-form" class="new-comment-form">
                     <input type="hidden" name="task_id" id="comment-task-id">
-                    <textarea name="content" id="comment-content" placeholder="<?= i18n('add_comment_placeholder') ?? 'Escribe un comentario...' ?>" rows="3" required></textarea>
-                    <div style="display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:180px;">
-                        <button type="submit" class="modal-btn btn-primary">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:8px;vertical-align:middle;">
+                    <textarea name="content" id="comment-content" placeholder="<?= i18n('add_comment_placeholder') ?? 'Escribe un comentario...' ?>" rows="4" required></textarea>
+                    <p id="comment-error" class="errorRegister" style="display:none;width:100%;margin-top:6px;"></p>
+
+                    <div class="new-comment-actions">
+                        <button type="submit" class="modal-btn btn-primary full-submit">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:8px;">
                                 <line x1="22" y1="2" x2="11" y2="13"></line>
                                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                             </svg>
                             <?= i18n('add_comment') ?? 'Añadir Comentario' ?>
                         </button>
-                        <small style="color:var(--color-text-light);text-align:center;">Ctrl + Enter para enviar</small>
+                        <small class="hint">Ctrl + Enter para enviar</small>
                     </div>
-                    <p id="comment-error" class="errorRegister" style="display:none;width:100%;margin-top:6px;"></p>
                 </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para editar comentario -->
+    <div id="edit-comment-modal" class="modal-overlay hidden" style="z-index: 2000 !important;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><?= i18n('edit_comment') ?? 'Editar Comentario' ?></h2>
+                <button id="close-edit-comment-modal-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="modal-body">
+                <textarea id="edit-comment-content" placeholder="<?= i18n('edit_comment_placeholder') ?? 'Edita tu comentario...' ?>" rows="4"></textarea>
+                <p id="edit-comment-error" class="errorRegister" style="display:none;width:100%;margin-top:6px;"></p>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-edit-comment-btn" class="modal-btn btn-secondary"><?= i18n('cancel') ?? 'Cancelar' ?></button>
+                <button id="save-edit-comment-btn" class="modal-btn btn-primary"><?= i18n('save') ?? 'Guardar' ?></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para confirmar borrado de comentario -->
+    <div id="delete-comment-modal" class="modal-overlay hidden" style="z-index: 2000 !important;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><?= i18n('confirm_delete') ?? 'Confirmar eliminación' ?></h2>
+                <button id="close-delete-comment-modal-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p><?= i18n('delete_comment_confirm') ?? '¿Estás seguro de que quieres eliminar este comentario? Esta acción no se puede deshacer.' ?></p>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-delete-comment-btn" class="modal-btn btn-secondary"><?= i18n('cancel') ?? 'Cancelar' ?></button>
+                <button id="confirm-delete-comment-btn" class="modal-btn delete-confirm-btn"><?= i18n('delete') ?? 'Eliminar' ?></button>
             </div>
         </div>
     </div>
@@ -556,8 +698,9 @@ $projId = $project['id'] ?? '';
                 comments.forEach(comment => {
                     const commentElement = document.createElement('div');
                     commentElement.classList.add('comment-item');
+                    commentElement.setAttribute('data-comment-id', comment.id);
 
-                    const isCurrentUser = Number(currentUserId) === Number(comment.user_id);
+                    const isCurrentUser = Number(currentUserId) === Number(comment.id_user);
                     if (isCurrentUser) {
                         commentElement.classList.add('is-mine');
                     }
@@ -619,6 +762,34 @@ $projId = $project['id'] ?? '';
                         delBtn.title = 'Borrar';
                         delBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m5 0V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path></svg>';
 
+                        // Event listeners para editar
+                        editBtn.addEventListener('click', async (e) => {
+                            e.preventDefault();
+                            const editCommentModal = document.getElementById('edit-comment-modal');
+                            const editCommentContent = document.getElementById('edit-comment-content');
+                            const editCommentError = document.getElementById('edit-comment-error');
+                            
+                            // Obtener el contenido actual del DOM (en caso de que haya sido editado antes)
+                            const currentContent = commentElement.querySelector('.comment-content').textContent;
+                            editCommentContent.value = currentContent;
+                            editCommentError.style.display = 'none';
+                            editCommentModal.classList.remove('hidden');
+                            
+                            // Variable para almacenar el ID del comentario a editar
+                            window.currentEditCommentId = comment.id;
+                            console.log('Opening edit modal for comment:', comment.id, 'content:', currentContent);
+                        });
+
+                        // Event listeners para borrar
+                        delBtn.addEventListener('click', async (e) => {
+                            e.preventDefault();
+                            const deleteCommentModal = document.getElementById('delete-comment-modal');
+                            deleteCommentModal.classList.remove('hidden');
+                            
+                            // Variable para almacenar el ID del comentario a borrar
+                            window.currentDeleteCommentId = comment.id;
+                        });
+
                         actions.appendChild(editBtn);
                         actions.appendChild(delBtn);
                         header.appendChild(actions);
@@ -653,26 +824,40 @@ $projId = $project['id'] ?? '';
                     commentError.style.display = 'none';
 
                     // Petición AJAX para obtener comentarios (añadir cabecera X-Requested-With)
-                    fetch(`index.php?controller=comments&action=get_comments&task_id=${taskId}`, {
+                    const getCommentsUrl = `index.php?controller=comments&action=get_comments&task_id=${taskId}`;
+                    console.debug('Fetching comments URL:', getCommentsUrl);
+                    fetch(getCommentsUrl, {
                         headers: {
                             'X-Requested-With': 'XMLHttpRequest'
                         }
                     })
                         .then(response => {
-                            if (!response.ok) {
-                                throw new Error('Network response was not ok.');
-                            }
-                            return response.json();
+                            console.debug('get_comments response status:', response.status, response.statusText);
+                            return response.text().then(text => {
+                                try {
+                                    const data = JSON.parse(text);
+                                    return { response, data };
+                                } catch (e) {
+                                    console.error('get_comments: invalid JSON response', text);
+                                    throw new Error('Invalid JSON from server');
+                                }
+                            });
                         })
-                        .then(data => {
+                        .then(({ response, data }) => {
                             commentsLoading.style.display = 'none';
+                            if (!response.ok) {
+                                console.error('get_comments server error', response.status, data);
+                                commentsList.innerHTML = `<p class="errorRegister">${data.message || 'Error'} </p>`;
+                                return;
+                            }
                             if (data.success) {
                                 renderComments(data.data.comments, false);
                             } else {
                                 commentsList.innerHTML = `<p class="errorRegister">${data.message}</p>`;
                             }
                         })
-                        .catch(() => {
+                        .catch(err => {
+                            console.error('get_comments fetch error', err);
                             commentsLoading.style.display = 'none';
                             commentsList.innerHTML = `<p class="errorRegister">${i18n_connection_error} al obtener comentarios.</p>`;
                         });
@@ -701,7 +886,9 @@ $projId = $project['id'] ?? '';
                 formData.append('task_id', commentTaskIdInput.value);
                 formData.append('content', content);
 
-                fetch('index.php?controller=comments&action=add_comment', {
+                const addCommentUrl = 'index.php?controller=comments&action=add_comment';
+                console.debug('Posting comment to:', addCommentUrl, 'task_id=', commentTaskIdInput.value);
+                fetch(addCommentUrl, {
                     method: 'POST',
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest'
@@ -709,25 +896,36 @@ $projId = $project['id'] ?? '';
                     body: formData
                 })
                 .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Network response was not ok.');
-                    }
-                    return response.json();
+                    console.debug('add_comment response status:', response.status, response.statusText);
+                    return response.text().then(text => {
+                        try {
+                            const data = JSON.parse(text);
+                            return { response, data };
+                        } catch (e) {
+                            console.error('add_comment: invalid JSON response', text);
+                            throw new Error('Invalid JSON from server');
+                        }
+                    });
                 })
-                .then(data => {
+                .then(({ response, data }) => {
                     submitBtn.disabled = false; // Habilitar botón
+                    if (!response.ok) {
+                        console.error('add_comment server error', response.status, data);
+                        commentError.textContent = data.message || `${i18n_connection_error} al enviar el comentario.`;
+                        commentError.style.display = 'block';
+                        return;
+                    }
                     if (data.success) {
                         commentContentInput.value = ''; // Limpiar el textarea
-                        
                         // Añadir el nuevo comentario a la lista
-                        renderComments([data.data.comment], true); 
-
+                        renderComments([data.data.comment], true);
                     } else {
                         commentError.textContent = data.message;
                         commentError.style.display = 'block';
                     }
                 })
-                .catch(() => {
+                .catch(err => {
+                    console.error('add_comment fetch error', err);
                     submitBtn.disabled = false; // Habilitar botón
                     commentError.textContent = `${i18n_connection_error} al enviar el comentario.`;
                     commentError.style.display = 'block';
@@ -741,6 +939,170 @@ $projId = $project['id'] ?? '';
                     if (commentContentInput.value.trim() !== '') {
                         commentForm.requestSubmit();
                     }
+                }
+            });
+
+            // ===== MODAL DE EDITAR COMENTARIO =====
+            const editCommentModal = document.getElementById('edit-comment-modal');
+            const editCommentContent = document.getElementById('edit-comment-content');
+            const editCommentError = document.getElementById('edit-comment-error');
+            const closeEditCommentBtn = document.getElementById('close-edit-comment-modal-btn');
+            const cancelEditCommentBtn = document.getElementById('cancel-edit-comment-btn');
+            const saveEditCommentBtn = document.getElementById('save-edit-comment-btn');
+
+            closeEditCommentBtn.addEventListener('click', () => {
+                editCommentModal.classList.add('hidden');
+            });
+
+            cancelEditCommentBtn.addEventListener('click', () => {
+                editCommentModal.classList.add('hidden');
+            });
+
+            editCommentModal.addEventListener('click', (e) => {
+                if (e.target === editCommentModal) {
+                    editCommentModal.classList.add('hidden');
+                }
+            });
+
+            saveEditCommentBtn.addEventListener('click', async () => {
+                const editCommentContent = document.getElementById('edit-comment-content');
+                const editCommentError = document.getElementById('edit-comment-error');
+                
+                const newContent = editCommentContent.value.trim();
+                console.log('Save button clicked. currentEditCommentId:', window.currentEditCommentId, 'newContent:', newContent);
+                
+                if (newContent === '') {
+                    editCommentError.textContent = '<?= i18n('comment_cannot_be_empty') ?? 'El comentario no puede estar vacío.' ?>';
+                    editCommentError.style.display = 'block';
+                    return;
+                }
+
+                if (newContent.length > 500) {
+                    editCommentError.textContent = '<?= i18n('comment_too_long') ?? 'El comentario es demasiado largo (máx. 500).' ?>';
+                    editCommentError.style.display = 'block';
+                    return;
+                }
+
+                try {
+                    saveEditCommentBtn.disabled = true;
+                    const formData = new FormData();
+                    formData.append('comment_id', window.currentEditCommentId);
+                    formData.append('content', newContent);
+
+                    console.log('Sending edit request with formData:', {
+                        comment_id: window.currentEditCommentId,
+                        content: newContent
+                    });
+
+                    const response = await fetch('index.php?controller=comments&action=edit_comment', {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: formData
+                    });
+
+                    console.log('Edit response status:', response.status, response.statusText);
+                    const text = await response.text();
+                    console.log('Edit raw response:', text);
+                    
+                    let data;
+                    try {
+                        data = JSON.parse(text);
+                    } catch (e) {
+                        console.error('Failed to parse JSON:', e);
+                        throw new Error('Invalid JSON response: ' + text.substring(0, 100));
+                    }
+                    
+                    console.log('Edit response:', data);
+                    
+                    if (data.success) {
+                        // Actualizar el comentario en el DOM
+                        const commentElement = document.querySelector(`[data-comment-id="${window.currentEditCommentId}"]`);
+                        if (commentElement) {
+                            const contentP = commentElement.querySelector('.comment-content');
+                            if (contentP) {
+                                contentP.textContent = newContent;
+                            }
+                        }
+                        editCommentModal.classList.add('hidden');
+                        commentError.textContent = '';
+                        commentError.style.display = 'none';
+                    } else {
+                        editCommentError.textContent = data.message || '<?= i18n('error_editing_comment') ?? 'Error al editar el comentario.' ?>';
+                        editCommentError.style.display = 'block';
+                    }
+                } catch (err) {
+                    console.error('Error editing comment:', err);
+                    editCommentError.textContent = '<?= i18n('error_editing_comment') ?? 'Error al editar el comentario.' ?>';
+                    editCommentError.style.display = 'block';
+                } finally {
+                    saveEditCommentBtn.disabled = false;
+                }
+            });
+
+            // ===== MODAL DE BORRAR COMENTARIO =====
+            const deleteCommentModal = document.getElementById('delete-comment-modal');
+            const closeDeleteCommentBtn = document.getElementById('close-delete-comment-modal-btn');
+            const cancelDeleteCommentBtn = document.getElementById('cancel-delete-comment-btn');
+            const confirmDeleteCommentBtn = document.getElementById('confirm-delete-comment-btn');
+
+            closeDeleteCommentBtn.addEventListener('click', () => {
+                deleteCommentModal.classList.add('hidden');
+            });
+
+            cancelDeleteCommentBtn.addEventListener('click', () => {
+                deleteCommentModal.classList.add('hidden');
+            });
+
+            deleteCommentModal.addEventListener('click', (e) => {
+                if (e.target === deleteCommentModal) {
+                    deleteCommentModal.classList.add('hidden');
+                }
+            });
+
+            confirmDeleteCommentBtn.addEventListener('click', async () => {
+                try {
+                    confirmDeleteCommentBtn.disabled = true;
+                    const formData = new FormData();
+                    formData.append('comment_id', window.currentDeleteCommentId);
+
+                    const response = await fetch('index.php?controller=comments&action=delete_comment', {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: formData
+                    });
+
+                    const data = await response.json();
+                    if (data.success) {
+                        // Eliminar el comentario del DOM
+                        const commentElement = document.querySelector(`[data-comment-id="${window.currentDeleteCommentId}"]`);
+                        if (commentElement) {
+                            commentElement.remove();
+                        }
+
+                        // Si no hay más comentarios, mostrar mensaje
+                        if (commentsList.children.length === 0) {
+                            commentsList.innerHTML = `<p class="no-comments">${i18n_no_comments}</p>`;
+                        }
+
+                        deleteCommentModal.classList.add('hidden');
+                        commentError.textContent = '';
+                        commentError.style.display = 'none';
+                    } else {
+                        commentError.textContent = data.message || '<?= i18n('error_deleting_comment') ?? 'Error al eliminar el comentario.' ?>';
+                        commentError.style.display = 'block';
+                        deleteCommentModal.classList.add('hidden');
+                    }
+                } catch (err) {
+                    console.error('Error deleting comment:', err);
+                    commentError.textContent = '<?= i18n('error_deleting_comment') ?? 'Error al eliminar el comentario.' ?>';
+                    commentError.style.display = 'block';
+                    deleteCommentModal.classList.add('hidden');
+                } finally {
+                    confirmDeleteCommentBtn.disabled = false;
                 }
             });
 

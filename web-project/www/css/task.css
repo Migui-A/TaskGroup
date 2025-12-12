@@ -929,6 +929,12 @@ li {
     display: none;
 }
 
+/* Modales de editar y borrar comentarios con mayor z-index */
+#edit-comment-modal,
+#delete-comment-modal {
+    z-index: 2000 !important;
+}
+
 .modal-content {
     background-color: var(--color-card-bg);
     padding: 28px;

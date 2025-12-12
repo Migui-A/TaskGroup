@@ -170,20 +170,31 @@ class MembershipController extends BaseController {
       $id = $this->userDAO->obtainFromEmail($_POST["email"]);   // Obtenemos el ID a partir del email
       if ($id !== null) {   // Si ese id existe
         if (!$this->membershipDAO->isUserInProject($_SESSION["currentproject"], $id)) { // Si usuario no esta ya en el proyecto
-          $role = $_POST["role"] == 'admin' ? 1 : ($_POST["role"] == 'creator' ? 2 : ($_POST["role"] == 'lector' ? 3: -1));  // Asignamos el rol correspondiente
+          // Convertir el rol a número entero (1=Admin, 2=Creator, 3=Viewer)
+          $role = (int)$_POST["role"];
           
-          if ($role != -1) {  // Si el rol es valido
+          if ($role >= 1 && $role <= 3) {  // Si el rol es válido (1, 2 o 3)
             $this->membershipDAO->create($id, $_SESSION["currentproject"], $role);   // Añadimos relación
-          }
           
-          if ($this->isAjax()) {
-            $this->jsonResponse(true, i18n('user_added_successfully'));
-          }
+            if ($this->isAjax()) {
+              $this->jsonResponse(true, i18n('user_added_successfully'));
+              return;
+            }
+            
+            $this->view->setFlash(i18n('user_added_successfully'));   // Mostramos mensaje de que se añadio
           
-          $this->view->setFlash(i18n('user_added_successfully'));   // Mostramos mensaje de que se añadio
-        
-          // redirrecionamos a task
-          $this->view->redirect("project", "task");
+            // redirrecionamos a task
+            $this->view->redirect("project", "task");
+          } else {
+            // Rol inválido
+            $errorMsg = "Rol inválido";
+            if ($this->isAjax()) {
+              $this->jsonResponse(false, $errorMsg);
+              return;
+            }
+            $errors["role_invalid"] = $errorMsg;
+            $this->view->setVariable("errors", $errors, true);
+          }
         
         } else {    // Si ya está dentro del proyecto
           $errorMsg = i18n('user_already_in_project');
@@ -225,6 +236,18 @@ class MembershipController extends BaseController {
       throw new Exception("An error ocurred in the project access");
     }
 
+    // Validar que solo el creador del proyecto puede editar roles
+    $project = $this->projectDAO->get($_SESSION["currentproject"]);
+    if (!$project || (int)$project['creator'] !== (int)$_SESSION["currentuser"]) {
+      if ($this->isAjax()) {
+        $this->jsonResponse(false, "Only project creator can edit user roles");
+        return;
+      }
+      $this->view->setFlash("Only project creator can edit user roles");
+      $this->view->redirect("project", "task");
+      return;
+    }
+
     if (isset($_POST['username_user']) && isset($_POST['rol_user'])) {  // Si vienen los datos por POST
           
       // Obtenemos el ID del usuario a modificar y comprobamos que pertenece al proyecto
@@ -236,32 +259,47 @@ class MembershipController extends BaseController {
             // Obtenemos el rol del usuario a modificar
             $roleUserChange = $this->membershipDAO->getRoleUser($idUser, $_SESSION["currentproject"]);
 
-            if ($currentUser['role'] >= $roleUserChange) {  // Comprobamos que el usuario actual tiene permisos para cambiar el rol
-              
-              $newRole = $_POST['rol_user'] == 'admin' ? 1 : ($_POST['rol_user'] == 'creator' ? 2 : ($_POST['rol_user'] == 'lector' ? 3: -1));  // Asignamos el rol correspondiente
-              
-              // Si el rol es valido y el cambio de rol no es superior al rol del usuario actual
-              if ($newRole != -1 && $currentUser['role'] <= $newRole) {  // Si el rol es valido
+            // Convertir el rol a número (1=admin, 2=creator, 3=lector)
+            $newRole = $_POST['rol_user'] == 'admin' ? 1 : ($_POST['rol_user'] == 'creator' ? 2 : ($_POST['rol_user'] == 'lector' ? 3: -1));
+            
+            // El usuario actual debe tener poder suficiente (rol <= al usuario a cambiar) Y no puede asignar un rol superior al suyo
+            if ($newRole != -1 && $currentUser['role'] <= $roleUserChange && $currentUser['role'] <= $newRole) {
                 
                 // Actualizamos el rol del usuario en el proyecto
                 $this->membershipDAO->modifyUserRole($idUser, $_SESSION["currentproject"], $newRole);
                 
-                $this->view->setFlash("User role updated successfully.");
+                $successMsg = "User role updated successfully.";
+                if ($this->isAjax()) {
+                  $this->jsonResponse(true, $successMsg);
+                  return;
+                }
+                $this->view->setFlash($successMsg);
                 // redirrecionamos a task
                 $this->view->redirect("project", "task");
-              } else {
-                $errors['invalid_role'] = $idUser . " don't have permission to assign " . $newRole . " role.";
-                $this->view->setVariable("errors", $errors, true);
-              }
             } else {
-              $errors['not_authorized'] = "You are not authorized to change this user's role.";
+              $errorMsg = "You don't have permission to change this user's role.";
+              if ($this->isAjax()) {
+                $this->jsonResponse(false, $errorMsg);
+                return;
+              }
+              $errors['not_authorized'] = $errorMsg;
               $this->view->setVariable("errors", $errors, true);
             }
 
       } else {
-        $errors['user_not_found'] = "User not found to edit role";
+        $errorMsg = "User not found to edit role";
+        if ($this->isAjax()) {
+          $this->jsonResponse(false, $errorMsg);
+          return;
+        }
+        $errors['user_not_found'] = $errorMsg;
         $this->view->setVariable("errors", $errors, true);
       }
+    }
+
+    if ($this->isAjax()) {
+      $this->jsonResponse(false, "No username or role provided");
+      return;
     }
 
     // Renderizamos task
@@ -307,6 +345,18 @@ class MembershipController extends BaseController {
       throw new Exception("An error ocurred in the project access");
     }
 
+    // Validar que solo el creador del proyecto puede eliminar usuarios
+    $project = $this->projectDAO->get($_SESSION["currentproject"]);
+    if (!$project || (int)$project['creator'] !== (int)$_SESSION["currentuser"]) {
+      if ($this->isAjax()) {
+        $this->jsonResponse(false, "Only project creator can remove users");
+        return;
+      }
+      $this->view->setFlash("Only project creator can remove users");
+      $this->view->redirect("project", "task");
+      return;
+    }
+
     if (isset($_POST['users_to_delete'])) {  // Si vienen los datos por POST
       $usersToDelete = $_POST['users_to_delete'] ?? [];
 
@@ -314,6 +364,8 @@ class MembershipController extends BaseController {
       $usersToDelete = array_values(array_unique(array_filter($usersToDelete, fn($v) => $v !== '')));   // Eliminamos duplicados y vacíos
     
       if (count($usersToDelete) > 0) {
+        $hasError = false;
+        
         foreach ($usersToDelete as $userToDelete) {
           // Obtenemos el ID del usuario a eliminar y comprobamos que pertenece al proyecto
           if (($idUser = $this->userDAO->obtainFromUsername($userToDelete)) !== null && 
@@ -322,16 +374,29 @@ class MembershipController extends BaseController {
             $this->membershipDAO->deleteMembership($idUser, $_SESSION["currentproject"]); // Eliminamos al usuario del proyecto
 
           } else {
-            $errors['user_not_found'] = "User not found to delete from project";
-            $this->view->setVariable("errors", $errors, true);
+            $hasError = true;
+            if ($this->isAjax()) {
+              $this->jsonResponse(false, "User not found to delete from project: " . htmlspecialchars($userToDelete));
+              return;
+            }
           }
         }
 
-        $this->view->setFlash("Users have been removed from the project successfully.");
-        
-        // redirrecionamos a task
-        $this->view->redirect("project", "task");
+        if (!$hasError) {
+          $successMsg = i18n('user_removed_successfully');
+          if ($this->isAjax()) {
+            $this->jsonResponse(true, $successMsg);
+            return;
+          }
+          $this->view->setFlash($successMsg);
+          $this->view->redirect("project", "task");
+        }
       }
+    }
+
+    if ($this->isAjax()) {
+      $this->jsonResponse(false, "No users selected to delete");
+      return;
     }
 
     $this->view->render("layouts", "task");

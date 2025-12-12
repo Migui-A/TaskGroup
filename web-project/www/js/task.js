@@ -195,6 +195,60 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // --- Modal: ELIMINAR USUARIOS DEL PROYECTO ---
+    const removeUsersModal = document.getElementById('remove-users-modal');
+    const closeRemoveUsersModalBtn = document.getElementById('remove-users-modal-close-btn');
+    const cancelRemoveUsersModalBtn = document.getElementById('remove-users-modal-cancel-btn');
+    const openRemoveUsersModalBtns = document.querySelectorAll('.js-open-remove-user-modal');
+
+    const openRemoveUsersModal = () => removeUsersModal.classList.remove('hidden');
+    const closeRemoveUsersModal = () => removeUsersModal.classList.add('hidden');
+
+    openRemoveUsersModalBtns.forEach(btn => btn.addEventListener('click', openRemoveUsersModal));
+    if (closeRemoveUsersModalBtn) closeRemoveUsersModalBtn.addEventListener('click', closeRemoveUsersModal);
+    if (cancelRemoveUsersModalBtn) cancelRemoveUsersModalBtn.addEventListener('click', closeRemoveUsersModal);
+    
+    // Cerrar modal al hacer clic en el overlay
+    if (removeUsersModal) {
+        removeUsersModal.addEventListener('click', (event) => {
+            if (event.target === removeUsersModal) closeRemoveUsersModal();
+        });
+    }
+
+    // --- Modal: EDITAR ROL DE USUARIO ---
+    const editRoleModal = document.getElementById('edit-role-modal');
+    const closeEditRoleModalBtn = document.getElementById('edit-role-modal-close-btn');
+    const cancelEditRoleModalBtn = document.getElementById('edit-role-modal-cancel-btn');
+    const openEditRoleModalBtns = document.querySelectorAll('.js-open-edit-role-modal');
+    const editRoleUsernameInput = document.getElementById('edit-role-username');
+    const editRoleSelect = document.getElementById('edit-role-select');
+    const editRoleSubtitle = document.getElementById('edit-role-subtitle');
+
+    const openEditRoleModal = (e) => {
+        const userAlias = e.currentTarget.getAttribute('data-user-alias');
+        const userRole = e.currentTarget.getAttribute('data-user-role');
+        
+        editRoleUsernameInput.value = userAlias;
+        editRoleSubtitle.textContent = `Cambiar rol de: ${userAlias}`;
+        
+        // Mapear el número de rol al valor del select
+        const roleMap = {'1': 'admin', '2': 'creator', '3': 'lector'};
+        editRoleSelect.value = roleMap[userRole] || '';
+        
+        editRoleModal.classList.remove('hidden');
+    };
+    const closeEditRoleModal = () => editRoleModal.classList.add('hidden');
+
+    openEditRoleModalBtns.forEach(btn => btn.addEventListener('click', openEditRoleModal));
+    if (closeEditRoleModalBtn) closeEditRoleModalBtn.addEventListener('click', closeEditRoleModal);
+    if (cancelEditRoleModalBtn) cancelEditRoleModalBtn.addEventListener('click', closeEditRoleModal);
+    
+    // Cerrar modal al hacer clic en el overlay
+    if (editRoleModal) {
+        editRoleModal.addEventListener('click', (event) => {
+            if (event.target === editRoleModal) closeEditRoleModal();
+        });
+    }
 
     // --- Modal: EDITAR TAREA ---
     const editTaskModal = document.getElementById('edit-task-modal');
@@ -369,6 +423,28 @@ document.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => location.reload(), 1000);
         },
         'index.php?controller=membership&action=add'
+    );
+
+    // --- Manejador del Formulario de Eliminar Usuarios ---
+    setupFormHandler(
+        'remove-users-form',
+        'remove-users-alert',
+        () => {
+            closeRemoveUsersModal();
+            setTimeout(() => location.reload(), 1000);
+        },
+        'index.php?controller=membership&action=deleteUsersFromProject'
+    );
+
+    // --- Manejador del Formulario de Editar Rol de Usuario ---
+    setupFormHandler(
+        'edit-role-form',
+        'edit-role-alert',
+        () => {
+            closeEditRoleModal();
+            setTimeout(() => location.reload(), 1000);
+        },
+        'index.php?controller=membership&action=editRoleUser'
     );
 
 });

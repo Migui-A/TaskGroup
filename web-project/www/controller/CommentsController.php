@@ -120,6 +120,82 @@ class CommentsController extends BaseController {
         $this->view->render("layouts", "task");
     }
 
+    /**
+     * Edita un comentario por AJAX.
+     * URL: index.php?controller=comments&action=edit_comment (POST)
+     * @return void
+     */
+    public function edit_comment() {
+        if (!$this->isAjax() || $_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(403);
+            die("Access denied.");
+        }
+
+        if (!isset($_SESSION["currentuser"]) || !isset($_POST['comment_id']) || !isset($_POST['content'])) {
+            http_response_code(400);
+            $this->jsonResponse(false, i18n('error_missing_data') ?? 'Datos incompletos.');
+            return;
+        }
+
+        $commentId = (int) $_POST['comment_id'];
+        $userId = (int) $_SESSION["currentuser"];
+        $content = trim($_POST['content']);
+
+        // Validación de contenido
+        if (empty($content)) {
+            http_response_code(422);
+            $this->jsonResponse(false, i18n('comment_cannot_be_empty') ?? 'El comentario no puede estar vacío.');
+            return;
+        }
+
+        if (strlen($content) > 500) {
+            http_response_code(422);
+            $this->jsonResponse(false, i18n('comment_too_long') ?? 'El comentario es demasiado largo (máx. 500).');
+            return;
+        }
+
+        try {
+            // 1. Obtener comentario
+            $comment = $this->commentDAO->get($commentId);
+
+            if (!$comment) {
+                http_response_code(404);
+                $this->jsonResponse(false, i18n('comment_not_found') ?? 'Comentario no encontrado.');
+                return;
+            }
+
+            // 2. Verificar que el usuario es el dueño del comentario
+            if ((int)$comment['id_user'] !== $userId) {
+                http_response_code(403);
+                $this->jsonResponse(false, i18n('permission_denied_comment') ?? 'No tienes permiso para editar este comentario.');
+                return;
+            }
+
+            // 3. Obtener tarea para verificar membresía
+            $task = $this->taskDAO->get($comment['id_task']);
+            if (!$task || !$this->membershipDAO->isUserInProject($task['id_project'], $userId)) {
+                http_response_code(403);
+                $this->jsonResponse(false, i18n('permission_denied_comment') ?? 'No tienes permiso para editar este comentario.');
+                return;
+            }
+
+            // 4. Actualizar comentario
+            $this->commentDAO->update($commentId, $content);
+
+            // 5. Obtener comentario actualizado
+            $updatedComment = $this->commentDAO->get($commentId);
+
+            $successMsg = i18n('comment_updated_successfully') ?? 'Comentario actualizado correctamente';
+            $this->jsonResponse(true, $successMsg, ['comment' => $updatedComment]);
+
+        } catch (Exception $e) {
+            http_response_code(500);
+            $errorMsg = "Error al editar el comentario: " . $e->getMessage();
+            error_log("Error interno al editar comentario (CommentID: $commentId, UserID: $userId): " . $e->getMessage() . "\nStack: " . $e->getTraceAsString());
+            $this->jsonResponse(false, $errorMsg);
+        }
+    }
+
      /**
      * Agrega un nuevo comentario a una tarea por AJAX.
      * URL: index.php?controller=project&action=add_comment (POST)
@@ -180,9 +256,21 @@ class CommentsController extends BaseController {
 
             // 4. Obtener el comentario recién creado (con datos de DB)
             $newComment = $this->commentDAO->get($commentId);
+            
+            // 5. Enriquecer con alias del usuario
+            $userAlias = $this->userDAO->getUsername($newComment['id_user']);
+            $enrichedComment = [
+                'id' => $newComment['id'],
+                'id_task' => $newComment['id_task'],
+                'id_user' => $newComment['id_user'],
+                'user_alias' => $userAlias,
+                'content' => $newComment['content'],
+                'created_at' => $newComment['created_at'],
+                'updated_at' => $newComment['updated_at'] ?? null
+            ];
 
             $successMsg = i18n('comment_added_successfully') ?? 'Comentario añadido correctamente';
-            $this->jsonResponse(true, $successMsg, ['comment' => $newComment]);
+            $this->jsonResponse(true, $successMsg, ['comment' => $enrichedComment]);
 
         } catch (Exception $e) {
             http_response_code(500);
@@ -231,11 +319,26 @@ class CommentsController extends BaseController {
                 return;
             }
 
-            // 3. Obtener comentarios
+            // 3. Obtener comentarios con información del usuario
             $comments = $this->commentDAO->getCommentsByTask($taskId);
+            
+            // 4. Enriquecer comentarios con información del usuario
+            $enrichedComments = [];
+            foreach ($comments as $comment) {
+                $userAlias = $this->userDAO->getUsername($comment['id_user']);
+                $enrichedComments[] = [
+                    'id' => $comment['id'],
+                    'id_task' => $comment['id_task'],
+                    'id_user' => $comment['id_user'],
+                    'user_alias' => $userAlias,
+                    'content' => $comment['content'],
+                    'created_at' => $comment['created_at'],
+                    'updated_at' => $comment['updated_at'] ?? null
+                ];
+            }
 
             $successMsg = i18n('comments_fetched_successfully') ?? 'Comentarios obtenidos correctamente';
-            $this->jsonResponse(true, $successMsg, ['comments' => $comments]);
+            $this->jsonResponse(true, $successMsg, ['comments' => $enrichedComments]);
 
         } catch (Exception $e) {
             http_response_code(500);
@@ -266,6 +369,65 @@ class CommentsController extends BaseController {
         $this->commentDAO->delete($_POST['comment_id']);
         $this->view->setFlash("Comment deleted successfully.");
         $this->view->redirect("project", "task");
+    }
+
+    /**
+     * Borra un comentario por AJAX.
+     * URL: index.php?controller=comments&action=delete_comment (POST)
+     * @return void
+     */
+    public function delete_comment() {
+        if (!$this->isAjax() || $_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(403);
+            die("Access denied.");
+        }
+
+        if (!isset($_SESSION["currentuser"]) || !isset($_POST['comment_id'])) {
+            http_response_code(400);
+            $this->jsonResponse(false, i18n('error_missing_data') ?? 'Datos incompletos.');
+            return;
+        }
+
+        $commentId = (int) $_POST['comment_id'];
+        $userId = (int) $_SESSION["currentuser"];
+
+        try {
+            // 1. Obtener comentario
+            $comment = $this->commentDAO->get($commentId);
+
+            if (!$comment) {
+                http_response_code(404);
+                $this->jsonResponse(false, i18n('comment_not_found') ?? 'Comentario no encontrado.');
+                return;
+            }
+
+            // 2. Verificar que el usuario es el dueño del comentario
+            if ((int)$comment['id_user'] !== $userId) {
+                http_response_code(403);
+                $this->jsonResponse(false, i18n('permission_denied_comment') ?? 'No tienes permiso para eliminar este comentario.');
+                return;
+            }
+
+            // 3. Obtener tarea para verificar membresía
+            $task = $this->taskDAO->get($comment['id_task']);
+            if (!$task || !$this->membershipDAO->isUserInProject($task['id_project'], $userId)) {
+                http_response_code(403);
+                $this->jsonResponse(false, i18n('permission_denied_comment') ?? 'No tienes permiso para eliminar este comentario.');
+                return;
+            }
+
+            // 4. Eliminar comentario
+            $this->commentDAO->delete($commentId);
+
+            $successMsg = i18n('comment_deleted_successfully') ?? 'Comentario eliminado correctamente';
+            $this->jsonResponse(true, $successMsg, ['comment_id' => $commentId]);
+
+        } catch (Exception $e) {
+            http_response_code(500);
+            error_log("Error interno al eliminar comentario (CommentID: $commentId, UserID: $userId): " . $e->getMessage());
+            $errorMsg = i18n('error_deleting_comment') ?? 'Error al eliminar el comentario';
+            $this->jsonResponse(false, $errorMsg);
+        }
     }
 
 }

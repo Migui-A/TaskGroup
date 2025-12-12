@@ -33,7 +33,7 @@ class CommentDAO
     }
 
     public function update ($id, $content) {
-        $stmt = $this->db->prepare("UPDATE comment SET content = ?, updated_at = NOW() WHERE id = ?");
+        $stmt = $this->db->prepare("UPDATE comment SET content = ? WHERE id = ?");
         $stmt->execute(array($content, $id));
     }
 

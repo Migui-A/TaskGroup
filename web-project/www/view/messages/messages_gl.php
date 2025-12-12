@@ -90,8 +90,6 @@ $i18n_messages = array(
     // Perfil adicionales
     'manage_personal_info' => 'Xestiona a túa información personal e preferencias',
     'alias_no_spaces' => 'Alias (sen espazos)',
-    'change_password_optional' => 'Cambiar Contrasinal (opcional)',
-    'new_password' => 'Inserte novo contrasinal',
     'repeat_new_password' => 'Repite o novo contrasinal',
     
     // Modales de tareas
@@ -126,6 +124,25 @@ $i18n_messages = array(
     'user_already_in_project' => 'O usuario xa está no proxecto',
     'user_email_not_found' => 'O email non está asociado a ningún usuario',
     
+    // Roles
+    'role' => 'Rol',
+    'role_admin' => 'Administrador',
+    'role_creator' => 'Creador',
+    'role_viewer' => 'Lector',
+    'role_admin_description' => 'Control total do proxecto',
+    'role_creator_description' => 'Crear e editar tarefas',
+    'role_viewer_description' => 'Solo lectura',
+    
+    // Xestión de usuarios no proxecto
+    'remove_user' => 'Eliminar Usuario',
+    'remove_users' => 'Eliminar Usuarios',
+    'remove_users_from_project' => 'Eliminar Usuarios do Proxecto',
+    'select_users_to_remove' => 'Selecciona os usuarios que desexas eliminar do proxecto',
+    'user_removed_successfully' => 'Usuarios eliminados do proxecto correctamente',
+    'cannot_remove_yourself' => 'Non podes eliminarte a ti mesmo do proxecto',
+    'edit_role' => 'Editar Rol',
+    'change_user_role' => 'Cambiar Rol do Usuario',
+    
     // Validación de lonxitude
     'loginFallido' => 'Credenciais incorrectas. Inténtao de novo',
     'username_length_invalid' => 'A lonxitude do alias non é válida',
@@ -136,5 +153,7 @@ $i18n_messages = array(
     'project_name_length_invalid' => 'A lonxitude do nome do proxecto non é válida',
     'project_description_length_invalid' => 'A lonxitude da descrición non é válida',
     'task_name_length_invalid' => 'A lonxitude do nome da tarefa non é válida',
+    'only_creator_can_remove_users' => 'Só o creador do proxecto pode eliminar usuarios',
+    'only_creator_can_edit_roles' => 'Só o creador do proxecto pode editar os roles dos usuarios',
 )
 ?>
