@@ -762,22 +762,111 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                         delBtn.title = 'Borrar';
                         delBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m5 0V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path></svg>';
 
-                        // Event listeners para editar
-                        editBtn.addEventListener('click', async (e) => {
+                        // Event listeners para editar (inline)
+                        editBtn.addEventListener('click', (e) => {
                             e.preventDefault();
-                            const editCommentModal = document.getElementById('edit-comment-modal');
-                            const editCommentContent = document.getElementById('edit-comment-content');
-                            const editCommentError = document.getElementById('edit-comment-error');
-                            
-                            // Obtener el contenido actual del DOM (en caso de que haya sido editado antes)
-                            const currentContent = commentElement.querySelector('.comment-content').textContent;
-                            editCommentContent.value = currentContent;
-                            editCommentError.style.display = 'none';
-                            editCommentModal.classList.remove('hidden');
-                            
-                            // Variable para almacenar el ID del comentario a editar
-                            window.currentEditCommentId = comment.id;
-                            console.log('Opening edit modal for comment:', comment.id, 'content:', currentContent);
+
+                            // Evitar abrir múltiples editores inline
+                            if (commentElement.querySelector('.inline-edit-textarea')) return;
+
+                            const contentP = commentElement.querySelector('.comment-content');
+                            const originalText = contentP.textContent || '';
+
+                            // Crear textarea inline
+                            const textarea = document.createElement('textarea');
+                            textarea.classList.add('inline-edit-textarea');
+                            textarea.rows = 3;
+                            textarea.value = originalText;
+
+                            // Crear contenedor de acciones Guardar/Cancelar
+                            const inlineActions = document.createElement('div');
+                            inlineActions.classList.add('inline-edit-actions');
+
+                            const saveBtnInline = document.createElement('button');
+                            saveBtnInline.type = 'button';
+                            saveBtnInline.classList.add('inline-save-btn', 'modal-btn', 'btn-primary');
+                            saveBtnInline.textContent = '<?= i18n("save") ?? 'Guardar' ?>';
+
+                            const cancelBtnInline = document.createElement('button');
+                            cancelBtnInline.type = 'button';
+                            cancelBtnInline.classList.add('inline-cancel-btn', 'modal-btn', 'btn-secondary');
+                            cancelBtnInline.textContent = '<?= i18n("cancel") ?? 'Cancelar' ?>';
+
+                            const inlineError = document.createElement('p');
+                            inlineError.classList.add('errorRegister');
+                            inlineError.style.display = 'none';
+                            inlineError.style.marginTop = '6px';
+
+                            inlineActions.appendChild(saveBtnInline);
+                            inlineActions.appendChild(cancelBtnInline);
+
+                            // Ocultar el párrafo y añadir editor
+                            contentP.style.display = 'none';
+                            body.appendChild(textarea);
+                            body.appendChild(inlineActions);
+                            body.appendChild(inlineError);
+                            textarea.focus();
+
+                            // Cancelar edición
+                            cancelBtnInline.addEventListener('click', () => {
+                                textarea.remove();
+                                inlineActions.remove();
+                                inlineError.remove();
+                                contentP.style.display = 'block';
+                            });
+
+                            // Guardar edición (AJAX)
+                            saveBtnInline.addEventListener('click', async () => {
+                                const newContent = textarea.value.trim();
+                                inlineError.style.display = 'none';
+
+                                if (newContent === '') {
+                                    inlineError.textContent = '<?= i18n("comment_cannot_be_empty") ?? 'El comentario no puede estar vacío.' ?>';
+                                    inlineError.style.display = 'block';
+                                    return;
+                                }
+                                if (newContent.length > 500) {
+                                    inlineError.textContent = '<?= i18n("comment_too_long") ?? 'El comentario es demasiado largo (máx. 500).' ?>';
+                                    inlineError.style.display = 'block';
+                                    return;
+                                }
+
+                                try {
+                                    saveBtnInline.disabled = true;
+                                    const formData = new FormData();
+                                    formData.append('comment_id', comment.id);
+                                    formData.append('content', newContent);
+
+                                    const response = await fetch('index.php?controller=comments&action=edit_comment', {
+                                        method: 'POST',
+                                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                                        body: formData
+                                    });
+
+                                    const text = await response.text();
+                                    let data;
+                                    try { data = JSON.parse(text); } catch (e) { throw new Error('Invalid JSON response'); }
+
+                                    if (response.ok && data.success) {
+                                        // Actualizar DOM
+                                        contentP.textContent = newContent;
+                                        // Limpiar editor
+                                        textarea.remove();
+                                        inlineActions.remove();
+                                        inlineError.remove();
+                                        contentP.style.display = 'block';
+                                    } else {
+                                        inlineError.textContent = data.message || '<?= i18n("error_editing_comment") ?? 'Error al editar el comentario.' ?>';
+                                        inlineError.style.display = 'block';
+                                    }
+                                } catch (err) {
+                                    console.error('Error editing comment inline:', err);
+                                    inlineError.textContent = '<?= i18n("error_editing_comment") ?? 'Error al editar el comentario.' ?>';
+                                    inlineError.style.display = 'block';
+                                } finally {
+                                    saveBtnInline.disabled = false;
+                                }
+                            });
                         });
 
                         // Event listeners para borrar

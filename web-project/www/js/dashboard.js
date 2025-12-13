@@ -170,6 +170,37 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         card.style.cursor = 'pointer';
     });
+
+    // --- Category filter chips ---
+    const categoryChips = document.querySelectorAll('.category-chip');
+    const projectsGrid = document.querySelectorAll('.project-card');
+
+    function setActiveChip(clicked) {
+        categoryChips.forEach(c => c.classList.remove('active'));
+        clicked.classList.add('active');
+    }
+
+    categoryChips.forEach(chip => {
+        chip.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const selectedRaw = chip.getAttribute('data-category') || '';
+            const selected = selectedRaw.trim().toLowerCase();
+            setActiveChip(chip);
+
+            // Re-obtenemos las tarjetas en tiempo real por si el DOM ha cambiado
+            const currentCards = document.querySelectorAll('.project-card');
+
+            currentCards.forEach(card => {
+                const catRaw = card.getAttribute('data-category') || '';
+                const cat = catRaw.trim().toLowerCase();
+                if (selected === 'all' || selected === cat) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    });
 });
 
 function togglePasswordVisibility(button) {

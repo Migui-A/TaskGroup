@@ -124,6 +124,20 @@ $i18n_messages = array(
     'user_already_in_project' => 'O usuario xa está no proxecto',
     'user_email_not_found' => 'O email non está asociado a ningún usuario',
     
+    // Comentarios
+    'loading_comments' => 'Cargando comentarios...',
+    'add_comment_placeholder' => 'Escribe un comentario...',
+    'add_comment' => 'Engadir Comentario',
+    'edit_comment' => 'Editar Comentario',
+    'edit_comment_placeholder' => 'Edita o teu comentario...',
+    'save' => 'Gardar',
+    'confirm_delete' => 'Confirmar eliminación',
+    'delete_comment_confirm' => 'Estás seguro de que queres eliminar este comentario? Esta acción non se pode desfacer.',
+    'delete' => 'Eliminar',
+    'comment_posted_success' => 'Comentario engadido correctamente',
+    'comment_deleted_success' => 'Comentario eliminado correctamente',
+    'comment_update_success' => 'Comentario actualizado correctamente',
+    
     // Roles
     'role' => 'Rol',
     'role_admin' => 'Administrador',
@@ -132,6 +146,7 @@ $i18n_messages = array(
     'role_admin_description' => 'Control total do proxecto',
     'role_creator_description' => 'Crear e editar tarefas',
     'role_viewer_description' => 'Solo lectura',
+        'all' => 'Todas',
     
     // Xestión de usuarios no proxecto
     'remove_user' => 'Eliminar Usuario',
@@ -155,5 +170,11 @@ $i18n_messages = array(
     'task_name_length_invalid' => 'A lonxitude do nome da tarefa non é válida',
     'only_creator_can_remove_users' => 'Só o creador do proxecto pode eliminar usuarios',
     'only_creator_can_edit_roles' => 'Só o creador do proxecto pode editar os roles dos usuarios',
+    'priority_low' => 'Baixa',
+    'priority_medium' => 'Media',
+    'priority_high' => 'Alta',
+    'task_priority_invalid' => 'Prioridade de tarefa inválida',
+    'task_priority_invalid_range' => 'A prioridade debe ser 1 (baixa), 2 (media) ou 3 (alta).',
+    'category_name_length_invalid' => 'A lonxitude do nome da categoría non é válida',
 )
 ?>

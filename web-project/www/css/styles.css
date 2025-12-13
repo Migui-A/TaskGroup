@@ -733,3 +733,62 @@ input:focus {
     opacity: 0;
     transform: rotate(-180deg) scale(0.7); /* CAMBIO: Añadido giro negativo */
 }
+/* =============================== */
+/* Mejora global Modo Oscuro (ajustes adicionales) */
+/* =============================== */
+:root[data-theme="dark"] body {
+  background: linear-gradient(to bottom right, var(--taskgroup-bg-light), var(--taskgroup-bg-dark));
+  color: var(--text-dark);
+}
+
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .project-card,
+:root[data-theme="dark"] .modal-content,
+:root[data-theme="dark"] .task-item {
+  background-color: var(--card-bg);
+  border: 1px solid var(--input-border);
+  color: var(--text-dark);
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .tab,
+:root[data-theme="dark"] .btn,
+:root[data-theme="dark"] button {
+  color: var(--text-dark);
+}
+
+:root[data-theme="dark"] .tab.active {
+  background: rgba(255,255,255,0.03);
+  color: var(--text-dark);
+}
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+  background: var(--input-bg);
+  color: var(--text-dark);
+  border: 1px solid var(--input-border);
+}
+
+:root[data-theme="dark"] .project-description {
+  color: var(--text-muted);
+}
+
+:root[data-theme="dark"] .task-summary {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--input-border);
+  color: var(--text-muted);
+}
+
+:root[data-theme="dark"] .project-category-tag {
+  background: rgba(255,255,255,0.03);
+}
+
+:root[data-theme="dark"] a {
+  color: var(--taskgroup-green);
+}
+
+/* Mejora contraste de iconos SVG */
+:root[data-theme="dark"] .icon-taskgroup svg path {
+  stroke: white !important;
+}

@@ -123,6 +123,20 @@ $i18n_messages = array(
     'user_added_successfully' => 'User added to project successfully',
     'user_already_in_project' => 'The user is already in the project',
     'user_email_not_found' => 'The email is not associated with any user',
+
+    // Comments
+    'loading_comments' => 'Loading comments...',
+    'add_comment_placeholder' => 'Write a comment...',
+    'add_comment' => 'Add Comment',
+    'edit_comment' => 'Edit Comment',
+    'edit_comment_placeholder' => 'Edit your comment...',
+    'save' => 'Save',
+    'confirm_delete' => 'Confirm deletion',
+    'delete_comment_confirm' => 'Are you sure you want to delete this comment? This action cannot be undone.',
+    'delete' => 'Delete',
+    'comment_posted_success' => 'Comment added successfully',
+    'comment_deleted_success' => 'Comment deleted successfully',
+    'comment_update_success' => 'Comment updated successfully',
     
     // Roles
     'role' => 'Role',
@@ -153,7 +167,15 @@ $i18n_messages = array(
     'project_name_length_invalid' => 'Project name length is not valid',
     'project_description_length_invalid' => 'Project description length is not valid',
     'task_name_length_invalid' => 'Task name length is not valid',
+    'all' => 'All',
     'only_creator_can_remove_users' => 'Only project creator can remove users',
     'only_creator_can_edit_roles' => 'Only project creator can edit user roles',
+    // Priority labels and validation
+    'priority_low' => 'Low',
+    'priority_medium' => 'Medium',
+    'priority_high' => 'High',
+    'task_priority_invalid' => 'Invalid task priority',
+    'task_priority_invalid_range' => 'Priority must be 1 (low), 2 (medium) or 3 (high).',
+    'category_name_length_invalid' => 'Category name length is not valid',
 )
 ?>

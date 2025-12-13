@@ -2224,3 +2224,61 @@ li {
 
 /* Smooth scroll for comments */
 #comments-list { scroll-behavior: smooth; }
+
+/* =============================== */
+/* Mejora global Modo Oscuro para task.css */
+/* =============================== */
+:root[data-theme="dark"] body {
+    background: linear-gradient(135deg, var(--color-bg-light), #0b1220);
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .project-card,
+:root[data-theme="dark"] .task-item,
+:root[data-theme="dark"] .modal-content {
+    background-color: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] a,
+:root[data-theme="dark"] .link-like {
+    color: var(--color-text-emerald);
+}
+
+:root[data-theme="dark"] .task-title,
+:root[data-theme="dark"] .project-title {
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .project-description,
+:root[data-theme="dark"] .task-meta {
+    color: var(--color-text-medium);
+}
+
+:root[data-theme="dark"] .btn-primary,
+:root[data-theme="dark"] .new-project-button {
+    background: var(--color-primary-turquoise, #00bfa6);
+    color: #071422;
+}
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+    background: var(--color-bg-light);
+    color: var(--color-text-dark);
+    border: 1px solid var(--color-border);
+}
+
+:root[data-theme="dark"] .category-chip,
+:root[data-theme="dark"] .project-category-tag {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--color-border);
+}
+
+:root[data-theme="dark"] .chip-count,
+:root[data-theme="dark"] .category-chip .chip-count {
+    background: rgba(255,255,255,0.04);
+    color: var(--color-text-medium);
+}

@@ -24,7 +24,7 @@ $currentLanguage = $_SESSION['__currentlang__'] ?? 'es';
 $user = $view->getVariable("user", []);
 $projects = $view->getVariable("projects", []);
 // NUEVO: Obtener las categorías, necesarias para el modal de añadir proyecto
-$categories = $view->getVariable("categories", []); 
+$categories = $view->getVariable("categories", []);
 
 $userName = $user['name'] ?? '';
 $userEmail = $user['email'] ?? '';
@@ -168,6 +168,47 @@ $old = $view->getVariable('old', []);
                 </button>
             </div>
 
+            <?php
+            // Mapa de colores para cada categoría
+            $categoryColors = [
+                'Desarrollo' => '#3B82F6',      // Azul
+                'Diseño' => '#EC4899',          // Rosa
+                'Marketing' => '#F59E0B',       // Ámbar
+                'Investigación' => '#8B5CF6',   // Púrpura
+                'Documentación' => '#10B981'    // Verde
+            ];
+
+            // Calculamos recuento por categoría para los chips
+            $categoryCounts = [];
+            foreach ($projects as $p) {
+                $cn = $p['category_name'] ?? 'Sin categoría';
+                if (!isset($categoryCounts[$cn]))
+                    $categoryCounts[$cn] = 0;
+                $categoryCounts[$cn]++;
+            }
+            $totalProjects = count($projects);
+            ?>
+
+            <div class="category-filter">
+                <label class="category-filter-label">Filtrar por categoría:</label>
+                <div class="category-chips">
+                    <button class="category-chip active" data-category="all">
+                        <span class="chip-dot"></span>
+                        <span class="chip-name"><?= htmlspecialchars($i18n_messages['all'] ?? 'Todas') ?></span>
+                        <span class="chip-count"><?= $totalProjects ?></span>
+                    </button>
+                    <?php foreach ($categoryCounts as $catName => $count):
+                        $dotColor = $categoryColors[$catName] ?? '#9CA3AF';
+                        ?>
+                        <button class="category-chip" data-category="<?= htmlspecialchars($catName) ?>">
+                            <span class="chip-dot" style="background-color: <?= htmlspecialchars($dotColor) ?>;"></span>
+                            <span class="chip-name"><?= htmlspecialchars($catName) ?></span>
+                            <span class="chip-count"><?= $count ?></span>
+                        </button>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
             <div class="projects-grid">
                 <?php if (empty($projects)): ?>
                     <div class="no-projects">
@@ -175,8 +216,8 @@ $old = $view->getVariable('old', []);
                         <p><?= htmlspecialchars($i18n_messages['create_first_project'] ?? 'Crea tu primer proyecto para empezar a colaborar con tu equipo.') ?>
                         </p>
                     </div>
-                <?php else: ?> 
-                    <?php foreach ($projects as $project): 
+                <?php else: ?>
+                    <?php foreach ($projects as $project):
                         $projId = isset($project['ID']) ? $project['ID'] : ($project['id'] ?? '');
                         $projName = $project['name'] ?? ($project['title'] ?? 'Proyecto');
                         $projDesc = $project['description'] ?? '';
@@ -185,10 +226,12 @@ $old = $view->getVariable('old', []);
                         $percent = isset($project['percent']) ? round($project['percent']) : ($total > 0 ? round(($completed * 100) / $total) : 0);
                         $memberCount = isset($project['numUsers']) ? (int) $project['numUsers'] : (isset($project['members']) ? count($project['members']) : 0);
                         // NUEVO: Obtener el nombre de la categoría del resultado del DAO
-                        $projCategoryName = $project['category_name'] ?? null; 
+                        $projCategoryName = $project['category_name'] ?? null;
+                        $dotColor = $categoryColors[$projCategoryName] ?? '#9CA3AF';
                         ?>
 
-                        <article class="project-card">
+                        <article class="project-card"
+                            data-category="<?= htmlspecialchars($projCategoryName ?? 'Sin categoría') ?>">
                             <div class="card-title-row">
 
                                 <a href="index.php?controller=project&action=task&currentproject=<?= htmlspecialchars($projId) ?>"
@@ -199,15 +242,15 @@ $old = $view->getVariable('old', []);
                                     <?= htmlspecialchars($i18n_messages['tasks'] ?? 'tareas') ?></span>
                             </div>
 
-                            <p class="project-description"><?= htmlspecialchars($projDesc) ?></p>
-                            
-                            <?php if (!empty($projCategoryName)): ?>
-                                <div class="project-info-row">
-                                    <span class="project-category-tag">
-                                        <?= htmlspecialchars($i18n_messages['category'] ?? 'Categoría') ?>: <?= htmlspecialchars($projCategoryName) ?>
-                                    </span>
+                            <?php if ($projCategoryName): ?>
+                                <div class="project-category-tag">
+                                    <span class="category-dot" style="background-color: <?= htmlspecialchars($dotColor) ?>;"></span>
+                                    <span class="category-name"><?= htmlspecialchars($projCategoryName) ?></span>
                                 </div>
                             <?php endif; ?>
+
+                            <p class="project-description"><?= htmlspecialchars($projDesc) ?></p>
+
                             <div class="progress-section">
                                 <div class="progress-info">
                                     <span
@@ -224,7 +267,7 @@ $old = $view->getVariable('old', []);
                                     <svg class="icon-members" width="18" height="18">
                                         <use href="#icon-members"></use>
                                     </svg>
-                                    <?= $memberCount ?>        <?= htmlspecialchars($i18n_messages['members'] ?? 'miembros') ?>
+                                    <?= $memberCount ?>         <?= htmlspecialchars($i18n_messages['members'] ?? 'miembros') ?>
                                 </span>
 
                             </div>
@@ -284,16 +327,14 @@ $old = $view->getVariable('old', []);
                 <?php endif; ?>
 
                 <label for="project-category"><?= $i18n_messages['select_category'] ?? 'Selecciona categoría' ?></label>
-                <select name="category_id">
-                    <option value="">Selecciona una categoría</option>
-                    <?php foreach ($categories as $cat): ?>
-                        <option value="<?= $cat['id'] ?>"><?= htmlspecialchars($cat['name']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-
-
-                <?php if (isset($errors["category_id"])): ?>
-                    <p class="error"><?= $errors["category_id"] ?></p>
+                <div class="form-group">
+                    <select name="category_id">
+                        <option value="">Selecciona una categoría</option>
+                        <?php foreach ($categories as $cat): ?>
+                            <option value="<?= $cat['id'] ?>"><?= htmlspecialchars($cat['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div <?php if (isset($errors["category_id"])): ?> <p class="error"><?= $errors["category_id"] ?></p>
                 <?php endif; ?>
 
                 <div class="modal-actions">
@@ -306,7 +347,7 @@ $old = $view->getVariable('old', []);
 
         </div>
     </div>
-    
+
     <div id="profile-modal" class="modal-overlay profile-modal-overlay">
         <div class="modal-content profile-content">
             <button id="close-profile-modal-btn" class="close-button" aria-label="Cerrar">&times;</button>

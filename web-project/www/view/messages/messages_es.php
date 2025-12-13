@@ -123,6 +123,20 @@ $i18n_messages = array(
     'user_added_successfully' => 'Usuario añadido al proyecto correctamente',
     'user_already_in_project' => 'El usuario ya está en el proyecto',
     'user_email_not_found' => 'El email no está asociado con ningún usuario',
+
+        // Comentarios
+        'loading_comments' => 'Cargando comentarios...',
+        'add_comment_placeholder' => 'Escribe un comentario...',
+        'add_comment' => 'Añadir Comentario',
+        'edit_comment' => 'Editar Comentario',
+        'edit_comment_placeholder' => 'Edita tu comentario...',
+        'save' => 'Guardar',
+        'confirm_delete' => 'Confirmar eliminación',
+        'delete_comment_confirm' => '¿Estás seguro de que quieres eliminar este comentario? Esta acción no se puede deshacer.',
+        'delete' => 'Eliminar',
+        'comment_posted_success' => 'Comentario añadido correctamente',
+        'comment_deleted_success' => 'Comentario eliminado correctamente',
+        'comment_update_success' => 'Comentario actualizado correctamente',
     
     // Roles
     'role' => 'Rol',
@@ -153,7 +167,16 @@ $i18n_messages = array(
     'project_name_length_invalid' => 'La longitud del nombre del proyecto no es válida',
     'project_description_length_invalid' => 'La longitud de la descripción no es válida',
     'task_name_length_invalid' => 'La longitud del nombre de la tarea no es válida',
+    'all' => 'Todas',
     'only_creator_can_remove_users' => 'Solo el creador del proyecto puede eliminar usuarios',
     'only_creator_can_edit_roles' => 'Solo el creador del proyecto puede editar roles de usuarios',
+    // Prioridades y validaciones adicionales
+    'priority_low' => 'Baja',
+    'priority_medium' => 'Media',
+    'priority_high' => 'Alta',
+    'task_priority_invalid' => 'Prioridad de la tarea inválida',
+    'task_priority_invalid_range' => 'La prioridad debe ser 1 (baja), 2 (media) o 3 (alta).',
+    'category_name_length_invalid' => 'La longitud del nombre de la categoría no es válida',
+    'team_members' => 'Miembros del Equipo',
 );
 ?>
