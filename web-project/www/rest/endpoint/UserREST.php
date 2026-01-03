@@ -1,0 +1,139 @@
+<?php
+
+require_once(__DIR__ . "/../BaseREST.php");
+require_once(__DIR__ . "/../URIDispatcher.php");
+require_once(__DIR__ . "/../../model/entity/User.php");
+require_once(__DIR__ . "/../../model/dao/UserDAO.php");
+require_once(__DIR__ . "/../../core/ValidationException.php");
+
+/**
+ * UserREST.php
+ * 
+ * 
+ * Authors: Miguel Ángel Seara Losada & David Simón Nóvoa
+ */
+
+class UserREST extends BaseREST {
+
+    private $userDAO;
+
+    public function __construct() {
+        parent::__construct();
+        $this->userDAO = new UserDAO();
+    }
+
+    /**
+     * Loguea a un usuario
+     * @param mixed $username Alias del usuario a loguear
+     * @return void
+     */
+    public function login ($username) {
+
+        $currentUser = parent::authenticateUser();      // Autentificamos al usuario (la sesión ya se inicia en BaseREST)
+
+        if ($currentUser->getUsername() === $username) {    // Si el usuario autenticado es el mismo que el que se quiere loguear, damos permiso
+            header($_SERVER['SERVER_PROTOCOL'].' 200 OK');
+                
+                // Iniciamos sesión y guardamos el ID del usuario
+                if (session_status() == PHP_SESSION_NONE) {
+                    session_start();
+                }
+                $_SESSION['currentuser'] = $currentUser->getId();
+        } else {
+            header($_SERVER['SERVER_PROTOCOL'].' 403 FORBIDDEN');   // Si no, error 403
+            die('You are not allowed to access this resource');
+        }
+    }
+
+    /**
+     * Registra a un nuevo usuario
+     * @param mixed $data Datos (username, email, password) del usuario a registrar
+     * @return void
+     */
+    public function register ($data) {
+        $user = new User(null, $data->username, $data->email, $data->password);
+        try {
+            $user->checkAttributes();       // Comprobamos los atributos
+            
+            $this->userDAO->create($user->getUsername(), $user->getEmail(), $user->getPassword());  // Registramos
+            header($_SERVER['SERVER_PROTOCOL'].' 201 Created');
+        
+        } catch (ValidationException $ve) {
+            http_response_code(400);
+            header("Content-Type: application/json");
+            die(json_encode(array("errors" => $ve->getErrors())));
+        }
+    }
+
+    /**
+     * Edita un usuario existente
+     * @param mixed $id ID del usuario a editar
+     * @param mixed $data Datos a actualizar del usuario
+     * @return void
+     */
+    public function edit ($id, $data) {
+        $currentUser = parent::authenticateUser();      // Autentificamos el usuario
+
+        // Verificamos si es el usuario logueado el que intenta editar su perfil
+        if ($currentUser->getId() != $id) {
+            header($_SERVER['SERVER_PROTOCOL'].' 403 FORBIDDEN');
+            die('You are not allowed to edit this profile');
+        }
+
+        $userDB = $this->userDAO->get($currentUser->getId());   // Obtenemos los datos actuales del usuario
+        $userUpdate = new User($currentUser->getId());      // Creamos un nuevo usuario para actualizar sus datos
+        
+        // Si el username/email vienen definidos, se actualizan; si no, se mantienen los actuales
+        $userUpdate->setUsername(isset($data->username) ? $data->username : $userDB['username']);
+        $userUpdate->setEmail(isset($data->email) ? $data->email : $userDB['email']);
+        
+        if (isset($data->current_password)) {   // Si se quiere actualizar la contraseña
+            // Comprobamos que la contraseña actual es correcta
+            if ($this->userDAO->checkPasswordUpdate($currentUser->getId(), $data->current_password)) {
+                // Y si las nuevas contraseñas coinciden se actualiza
+                if(isset($data->new_password) && isset($data->confirm_password) && 
+                    $data->new_password === $data->confirm_password) {
+                        $userUpdate->setPassword($data->new_password);
+                } else {    // Si no coinciden las nuevas contraseñas, error
+                    http_response_code(400);
+                    die('Passwords do not match');
+                }
+            } else {    // Si la contraseña actual no es correcta, error
+                http_response_code(400);
+                die('Current password is incorrect');
+            }
+        } else {        // Si no se quiere actualizar la contraseña, se mantiene la actual
+            $userUpdate->setPassword($userDB['passwd']);
+        }
+
+        try {
+            $userUpdate->checkAttributes();
+            $this->userDAO->update($userUpdate->getId(), $userUpdate->getUsername(), 
+                $userUpdate->getEmail(), $userUpdate->getPassword());
+            
+            header($_SERVER['SERVER_PROTOCOL'].' 200 OK');
+            
+        } catch(ValidationException $ve) {
+            http_response_code(400);
+            header("Content-Type: application/json");
+            die(json_encode(array("errors" => $ve->getMessage())));
+        }
+    }
+
+}
+
+$userREST = new UserREST();     // Creamos instancia del endpoint para usuario
+
+// RUTAS DISPONIBLES usuario
+// Sigue el siguiente formato:
+//  (
+//      metodo HTTP,
+//      ruta que le asociamos, 
+//      funcion dentro del endpoint a llamar, 
+//      pasarle parametros JSON de la petición HTTP (opcional)
+//  )
+URIDispatcher::getInstance()
+    ->map("GET", "/user/$1", array($userREST, "login"))
+    ->map("POST", "/user", array($userREST, "register"), true)
+    ->map("PUT", "/user/$1", array($userREST, "edit"), true);
+?>

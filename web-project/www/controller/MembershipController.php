@@ -131,9 +131,9 @@ class MembershipController extends BaseController {
 
     $this->view->setVariable("user", $user);    // Enviamos información usuario
         
-        // Cargar categorías para el modal de añadir proyecto
-        $categories = $this->categoryDAO->getAll();
-        $this->view->setVariable('categories', $categories);
+    // Cargar categorías para el modal de añadir proyecto
+    $categories = $this->categoryDAO->getAll();
+    $this->view->setVariable('categories', $categories);
 
 
     // Renderizamos el dashboard 

@@ -258,15 +258,12 @@ class ProjectController extends BaseController
                 $project->setCreator($_SESSION["currentuser"]);
                 $project->setName($_POST["project_name"]);
                 $project->setDescription($_POST["project_description"]);
+                $project->setCategoryId((int) $_POST['category_id']);
                 $project->checkAttributes();  // Comprobamos atributos
 
-                // Obtenemos categoría seleccionada (si existe)
-                $categoryId = isset($_POST['category_id']) && $_POST['category_id'] !== ''
-                    ? (int) $_POST['category_id']
-                    : null;
-
                 // Creamos el proyecto con categoría
-                $projectID = $this->projectDAO->create($project->getCreator(), $project->getName(), $project->getDescription(), $categoryId);
+                $projectID = $this->projectDAO->create($project->getCreator(), $project->getName(), $project->getDescription(), 
+                    $project->getCategoryId());
 
                 $this->statsDAO->create($projectID);  // Añadimos estadísticas iniciales
                 $this->membershipDAO->create($this->currentUser->getId(), $projectID, 1); // Vinculamos usuario al proyecto como administrador
