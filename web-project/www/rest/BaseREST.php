@@ -52,26 +52,30 @@ class BaseREST {
      * @return User
      */
     public function authenticateUser () {
-        if (!isset($_SERVER['PHP_AUTH_USER'])) {    // Si no hay credenciales, se pide autenticación
-            
-            header($_SERVER['SERVER_PROTOCOL'].' 401 Unauthorized');
-            header('WWW-Authenticate: Basic realm="REST API of TaskGroup"');
-            
-            die('This operation requires authentication');
-        } else {    // En caso contratio, si se han proporcionado credenciales, se validan
-            
-            // Y si son correctas, se devuelve el usuario autenticado
-            if (($idUser = $this->userDao->checkLogin($_SERVER['PHP_AUTH_USER'], 
-            $_SERVER['PHP_AUTH_PW'])) !== null){
-                
-                return new User($idUser, $_SERVER['PHP_AUTH_USER']);
-            
-            } else {    // En caso contrario, error
-                
-                http_response_code(400);                
-                die(json_encode(['errors' => 'Invalid credentials']));
-            }
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
         }
+
+        // Preferimos cabecera Authorization si llega
+        if (isset($_SERVER['PHP_AUTH_USER'])) {
+            if (($idUser = $this->userDao->checkLogin($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) !== null) {
+                return new User($idUser, $_SERVER['PHP_AUTH_USER']);
+            }
+
+            http_response_code(400);
+            die(json_encode(['errors' => 'Invalid credentials']));
+        }
+
+        // Fallback a sesión existente
+        if (isset($_SESSION['currentuser'])) {
+            $id = $_SESSION['currentuser'];
+            $username = $this->userDao->getUsername($id);
+            return new User($id, $username);
+        }
+
+        header($_SERVER['SERVER_PROTOCOL'].' 401 Unauthorized');
+        header('WWW-Authenticate: Basic realm="REST API of TaskGroup"');
+        die('This operation requires authentication');
     }
 
     /**
