@@ -308,7 +308,7 @@ $old = $view->getVariable('old', []);
 
             <div id="project-alert" class="alert-message"></div>
 
-            <form id="project-form" action="index.php?controller=project&amp;action=add" method="POST">
+            <form id="project-form">
                 <label for="project-name"><?= $i18n_messages['enter_project_name'] ?></label>
                 <input type="text" id="project-name" name="project_name"
                     placeholder="<?= $i18n_messages['project_placeholder'] ?>" required
@@ -365,7 +365,7 @@ $old = $view->getVariable('old', []);
                 </div>
             </div>
 
-            <form id="profile-form" data-user-id="<?= htmlspecialchars($userId) ?>" action="index.php?controller=user&amp;action=edit" method="POST">
+            <form id="profile-form" data-user-id="<?= htmlspecialchars($userId) ?>">
 
                 <label for="alias-input" class="form-label">
                     <svg class="input-icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="none"

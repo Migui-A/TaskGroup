@@ -102,8 +102,7 @@ $isRegister = $view->getVariable("isRegister") ?? false;   // Comprobamos si deb
         </div>
 
         <!-- FORMULARIO LOGIN -->
-        <form id="login-form" class="form <?= !$isRegister ? 'active' : '' ?>"
-              action="index.php?controller=user&amp;action=login" method="POST">
+        <form id="login-form" class="form <?= !$isRegister ? 'active' : '' ?>">
 
           <label for="alias"><?= $i18n_messages['alias'] ?></label>
           <input type="text" id="alias" name="username" placeholder="<?= $i18n_messages['login_alias_placeholder'] ?>">
@@ -134,8 +133,7 @@ $isRegister = $view->getVariable("isRegister") ?? false;   // Comprobamos si deb
         </form>
 
         <!-- FORMULARIO REGISTRO -->
-        <form id="register-form" class="form <?= $isRegister ? 'active' : '' ?>"
-              action="index.php?controller=user&amp;action=register" method="POST">
+        <form id="register-form" class="form <?= $isRegister ? 'active' : '' ?>">
 
           <label for="alias-reg"><?= $i18n_messages['alias'] ?></label>
           <input type="text" id="alias-reg" name="username" placeholder="<?= $i18n_messages['register_alias_placeholder'] ?>">

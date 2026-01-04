@@ -318,7 +318,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
             </div>
             <p class="modal-subtitle"><?= $i18n_messages['modify_task_fields'] ?></p>
             <div id="edit-task-alert" class="alert-message"></div>
-            <form id="edit-task-form" action="index.php?controller=task&amp;action=edit" method="POST">
+            <form id="edit-task-form">
 
                 <input type="hidden" id="edit-task-id" name="id_task"
                     value="<?= htmlspecialchars($old['id_task'] ?? '') ?>">
@@ -377,7 +377,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
             </div>
             <p class="modal-subtitle"><?= $i18n_messages['add_new_task'] ?></p>
             <div id="create-task-alert" class="alert-message"></div>
-            <form id="create-task-form" method="POST" action="index.php?controller=task&amp;action=add">
+            <form id="create-task-form">
                 <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
                 <div class="form-group"><label for="task-name"><?= $i18n_messages['task_name'] ?></label><input
                         type="text" id="task-name" name="task-name"
@@ -423,7 +423,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
             </div>
             <p class="modal-subtitle"><?= $i18n_messages['introduce_user_email'] ?></p>
             <div id="add-user-alert" class="alert-message"></div>
-            <form id="add-user-form" method="POST" action="index.php?controller=membership&action=add">
+            <form id="add-user-form">
                 <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
                 <div class="form-group"><label for="user-email"><?= $i18n_messages['user_email'] ?></label><input
                         type="email" id="user-email" name="email"
@@ -461,7 +461,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
             </div>
             <p class="modal-subtitle"><?= $i18n_messages['select_users_to_remove'] ?></p>
             <div id="remove-users-alert" class="alert-message"></div>
-            <form id="remove-users-form" method="POST" action="index.php?controller=membership&action=deleteUsersFromProject">
+            <form id="remove-users-form">
                 <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
                 
                 <div style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; border-radius: 4px; padding: 10px;">
@@ -496,7 +496,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
             </div>
             <p class="modal-subtitle" id="edit-role-subtitle"></p>
             <div id="edit-role-alert" class="alert-message"></div>
-            <form id="edit-role-form" method="POST" action="index.php?controller=membership&action=editRoleUser">
+            <form id="edit-role-form">
                 <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
                 <input type="hidden" name="username_user" id="edit-role-username" value="">
                 
@@ -525,7 +525,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
             </div>
             <p class="modal-subtitle"><?= $i18n_messages['delete_project_warning'] ?></p>
             <div id="delete-project-alert" class="alert-message"></div>
-            <form id="delete-project-form" method="POST" action="index.php?controller=project&action=remove">
+            <form id="delete-project-form">
                 <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
                 <div class="modal-actions" style="margin-top: 24px;"><button type="button" id="delete-modal-cancel-btn"
                         class="modal-btn btn-secondary"><?= $i18n_messages['cancel'] ?></button><button type="submit"
