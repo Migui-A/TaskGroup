@@ -502,7 +502,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                 
                 <div class="form-group"><label for="edit-role-select"><?= $i18n_messages['role'] ?></label>
                     <select id="edit-role-select" name="rol_user" required>
-                        <option value="" selected>-- <?= $i18n_messages['role'] ?> --</option>
+                        <option value="" >-- <?= $i18n_messages['role'] ?> --</option>
                         <option value="1"><?= $i18n_messages['role_admin'] ?> (<?= $i18n_messages['role_admin_description'] ?>)</option>
                         <option value="2"><?= $i18n_messages['role_creator'] ?> (<?= $i18n_messages['role_creator_description'] ?>)</option>
                         <option value="3"><?= $i18n_messages['role_viewer'] ?> (<?= $i18n_messages['role_viewer_description'] ?>)</option>

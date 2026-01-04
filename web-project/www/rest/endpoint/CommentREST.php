@@ -53,8 +53,10 @@ class CommentREST extends BaseREST {
                         $commentDB = $this->commentDAO->get($idComment);
                         echo json_encode(['comment' => $commentDB]);
 
-                    } catch (ValidationException $e) {
-                        parent::sendError(400, $e->getMessage());
+                    } catch (ValidationException $ve) {
+                        $errors =  $ve->getErrors();
+                        $message = is_array($errors) ? implode('\n', $errors) : $errors;    // Convertimos el array en un string
+                        $this->sendError(400, $message);
                     }
                 } else {
                     parent::sendError(403, 'You are not allowed to edit this comment');
@@ -93,8 +95,10 @@ class CommentREST extends BaseREST {
                 header($_SERVER['SERVER_PROTOCOL'].' 201 Created');
                 echo json_encode(['comment' => $commentAdded]);
 
-            } catch (ValidationException $e) {
-                parent::sendError(400, $e->getMessage());
+            } catch (ValidationException $ve) {
+                $errors =  $ve->getErrors();
+                $message = is_array($errors) ? implode('\n', $errors) : $errors;    // Convertimos el array en un string
+                $this->sendError(400, $message);
             }
         }
 

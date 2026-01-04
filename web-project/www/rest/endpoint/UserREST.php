@@ -5,6 +5,7 @@ require_once(__DIR__ . "/../URIDispatcher.php");
 require_once(__DIR__ . "/../../model/entity/User.php");
 require_once(__DIR__ . "/../../model/dao/UserDAO.php");
 require_once(__DIR__ . "/../../core/ValidationException.php");
+require_once(__DIR__ . "/../../core/I18n.php");
 
 /**
  * UserREST.php
@@ -48,8 +49,9 @@ class UserREST extends BaseREST {
                 }
                 $_SESSION['currentuser'] = $currentUser->getId();
         } else {
-            header($_SERVER['SERVER_PROTOCOL'].' 403 FORBIDDEN');   // Si no, error 403
-            die('You are not allowed to access this resource');
+            http_response_code(401);
+            header('Content-Type: application/json');
+            die(json_encode(array('errors' => array('loginFallido' => i18n('login_error') ?? 'Usuario o contraseña incorrectos'))));
         }
     }
 
@@ -67,9 +69,10 @@ class UserREST extends BaseREST {
             header($_SERVER['SERVER_PROTOCOL'].' 201 Created');
         
         } catch (ValidationException $ve) {
+            $errors =  $ve->getErrors();
             http_response_code(400);
-            header("Content-Type: application/json");
-            die(json_encode(array("errors" => $ve->getErrors())));
+            header('Content-Type: application/json');
+            die(json_encode(array('errors' => $errors)));
         }
     }
 
@@ -96,19 +99,24 @@ class UserREST extends BaseREST {
         $userUpdate->setEmail(isset($data->email) ? $data->email : $userDB['email']);
         
         if (isset($data->current_password)) {   // Si se quiere actualizar la contraseña
+            
             // Comprobamos que la contraseña actual es correcta
             if ($this->userDAO->checkPasswordUpdate($currentUser->getId(), $data->current_password)) {
+               
                 // Y si las nuevas contraseñas coinciden se actualiza
                 if(isset($data->new_password) && isset($data->confirm_password) && 
                     $data->new_password === $data->confirm_password) {
                         $userUpdate->setPassword($data->new_password);
+                
                 } else {    // Si no coinciden las nuevas contraseñas, error
                     http_response_code(400);
-                    die('Passwords do not match');
+                    header('Content-Type: application/json');
+                    die(json_encode(array('errors' => array('passwords_do_not_match' => i18n('passwords_do_not_match')))));
                 }
             } else {    // Si la contraseña actual no es correcta, error
                 http_response_code(400);
-                die('Current password is incorrect');
+                header('Content-Type: application/json');
+                die(json_encode(array('errors' => array('current_password_incorrect' => i18n('current_password_incorrect')))));
             }
         } else {        // Si no se quiere actualizar la contraseña, se mantiene la actual
             $userUpdate->setPassword($userDB['passwd']);
@@ -122,9 +130,10 @@ class UserREST extends BaseREST {
             header($_SERVER['SERVER_PROTOCOL'].' 200 OK');
             
         } catch(ValidationException $ve) {
+            $errors =  $ve->getErrors();
             http_response_code(400);
-            header("Content-Type: application/json");
-            die(json_encode(array("errors" => $ve->getMessage())));
+            header('Content-Type: application/json');
+            die(json_encode(array('errors' => $errors)));
         }
     }
 

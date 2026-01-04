@@ -233,7 +233,9 @@ class ProjectREST extends BaseREST {
                 header($_SERVER['SERVER_PROTOCOL'].' 201 Created');
 
             } catch (ValidationException $ve) {     // Si hay error de validación
-                parent::sendError(400, $ve->getErrors());
+                $errors =  $ve->getErrors();
+                $message = is_array($errors) ? implode('\n', $errors) : $errors;    // Convertimos el array en un string
+                $this->sendError(400, $message);
             }
         } 
     }

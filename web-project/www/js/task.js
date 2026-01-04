@@ -241,9 +241,8 @@ document.addEventListener('DOMContentLoaded', () => {
         editRoleUsernameInput.value = userAlias;
         editRoleSubtitle.textContent = `Cambiar rol de: ${userAlias}`;
         
-        // Mapear el número de rol al valor del select
-        const roleMap = {'1': 'admin', '2': 'creator', '3': 'lector'};
-        editRoleSelect.value = roleMap[userRole] || '';
+        // El valor del select coincide con el número de rol (1, 2, 3)
+        editRoleSelect.value = userRole || '';
         
         editRoleModal.classList.remove('hidden');
     };

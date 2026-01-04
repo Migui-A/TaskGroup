@@ -241,7 +241,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 const payloadErr = await res.json().catch(() => ({}));
-                const msg = Array.isArray(payloadErr.errors) ? payloadErr.errors.join(', ') : payloadErr.errors || payloadErr.message || `Error ${res.status}`;
+                let msg = '';
+                
+                if (payloadErr.errors && typeof payloadErr.errors === 'object') {
+                    // Si es un objeto con claves, extraemos los mensajes
+                    msg = Object.values(payloadErr.errors).join(', ');
+                } else if (Array.isArray(payloadErr.errors)) {
+                    msg = payloadErr.errors.join(', ');
+                } else {
+                    msg = payloadErr.message || payloadErr.errors || `Error ${res.status}`;
+                }
+                
                 showAlert(profileAlert, msg, 'error');
             } catch (err) {
                 console.error(err);

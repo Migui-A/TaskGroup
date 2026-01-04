@@ -62,8 +62,9 @@ class BaseREST {
                 return new User($idUser, $_SERVER['PHP_AUTH_USER']);
             }
 
-            http_response_code(400);
-            die(json_encode(['errors' => 'Invalid credentials']));
+            http_response_code(401);
+            header('Content-Type: application/json');
+            die(json_encode(['errors' => ['loginFallido' => i18n('loginFallido')]]));
         }
 
         // Fallback a sesión existente

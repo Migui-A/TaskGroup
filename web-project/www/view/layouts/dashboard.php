@@ -28,6 +28,7 @@ $categories = $view->getVariable("categories", []);
 
 $userName = $user['name'] ?? '';
 $userEmail = $user['email'] ?? '';
+$userId = $_SESSION['currentuser'] ?? '';
 $errors = $view->getVariable("errors", []);   // Obtenemos array de errores
 $openModal = $view->getVariable('open_modal', null);
 $old = $view->getVariable('old', []);
@@ -364,7 +365,7 @@ $old = $view->getVariable('old', []);
                 </div>
             </div>
 
-            <form id="profile-form" action="index.php?controller=user&amp;action=edit" method="POST">
+            <form id="profile-form" data-user-id="<?= htmlspecialchars($userId) ?>" action="index.php?controller=user&amp;action=edit" method="POST">
 
                 <label for="alias-input" class="form-label">
                     <svg class="input-icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="none"
