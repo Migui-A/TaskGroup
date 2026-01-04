@@ -25,27 +25,149 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // --- Login ---
-    // Solo validamos campos vacíos antes de enviar, no hacemos redirección manual
     loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
         const alias = document.getElementById('alias').value.trim();
         const password = document.getElementById('password').value.trim();
+        const errorElement = loginForm.querySelector('.error');
+
+        // Limpiar error previo
+        if (errorElement) {
+            errorElement.textContent = '';
+            errorElement.style.display = 'none';
+        }
 
         if (alias === '' || password === '') {
-            e.preventDefault(); // Evita el envío si hay campos vacíos
-            alert('Por favor, completa todos los campos.');
+            if (errorElement) {
+                errorElement.textContent = 'Por favor, completa todos los campos.';
+                errorElement.style.display = 'block';
+            }
+            return;
         }
-        // Si todo está bien, dejamos que se envíe el formulario al PHP
+
+        // Crear credenciales Basic Auth
+        const credentials = btoa(alias + ':' + password);
+
+        fetch(`rest/user/${alias}`, {
+            method: 'GET',
+            headers: {
+                'Authorization': 'Basic ' + credentials
+            }
+        })
+        .then(async response => {
+            if (response.ok) {
+                window.location.href = 'index.php?controller=membership&action=dashboard';
+            } else if (response.status === 401 || response.status === 403) {
+                const data = await response.json();
+                if (data && data.errors && data.errors.loginFallido) {
+                    if (errorElement) {
+                        errorElement.textContent = data.errors.loginFallido;
+                        errorElement.style.display = 'block';
+                    }
+                } else {
+                    if (errorElement) {
+                        errorElement.textContent = 'Error al iniciar sesión';
+                        errorElement.style.display = 'block';
+                    }
+                }
+            } else {
+                if (errorElement) {
+                    errorElement.textContent = 'Error al iniciar sesión';
+                    errorElement.style.display = 'block';
+                }
+            }
+        })
+        .catch(error => {
+            if (errorElement) {
+                errorElement.textContent = 'Error de conexión';
+                errorElement.style.display = 'block';
+            }
+        });
     });
 
     // --- Registro ---
     registerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
         const aliasReg = document.getElementById('alias-reg').value.trim();
+        const emailReg = document.getElementById('correo-reg').value.trim();
         const passwordReg = document.getElementById('password-reg').value.trim();
+        
+        // Buscar elementos de error por ID
+        const usernameError = document.getElementById('error-register-username');
+        const emailError = document.getElementById('error-register-email');
+        const passwordError = document.getElementById('error-register-password');
 
-        if (aliasReg === '' || passwordReg === '') {
-            e.preventDefault(); // Evita envío si faltan campos
-            alert('Por favor, completa todos los campos para registrarte.');
+        // Limpiar errores previos
+        [usernameError, emailError, passwordError].forEach(el => {
+            if (el) {
+                el.textContent = '';
+                el.style.display = 'none';
+            }
+        });
+
+        if (aliasReg === '' || emailReg === '' || passwordReg === '') {
+            if (usernameError && aliasReg === '') {
+                usernameError.textContent = 'El alias es requerido';
+                usernameError.style.display = 'block';
+            }
+            if (emailError && emailReg === '') {
+                emailError.textContent = 'El email es requerido';
+                emailError.style.display = 'block';
+            }
+            if (passwordError && passwordReg === '') {
+                passwordError.textContent = 'La contraseña es requerida';
+                passwordError.style.display = 'block';
+            }
+            return;
         }
+
+        const data = {
+            username: aliasReg,
+            email: emailReg,
+            password: passwordReg
+        };
+
+        fetch('rest/user', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => {
+            if (response.ok) {
+                window.location.href = 'index.php?controller=user&action=index';
+            } else if (response.status === 400) {
+                return response.json();
+            } else {
+                throw new Error('Error en el registro');
+            }
+        })
+        .then(data => {
+            if (data && data.errors) {
+                // Los errores vienen como objeto con claves específicas
+                if (data.errors.username && usernameError) {
+                    usernameError.textContent = data.errors.username;
+                    usernameError.style.display = 'block';
+                }
+                if (data.errors.email && emailError) {
+                    emailError.textContent = data.errors.email;
+                    emailError.style.display = 'block';
+                }
+                if (data.errors.password && passwordError) {
+                    passwordError.textContent = data.errors.password;
+                    passwordError.style.display = 'block';
+                }
+            }
+        })
+        .catch(error => {
+            if (usernameError) {
+                usernameError.textContent = 'Error de conexión';
+                usernameError.style.display = 'block';
+            }
+        });
     });
 
     // --- Selector de lenguaje ---

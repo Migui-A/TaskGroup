@@ -2,12 +2,10 @@
 
 /**
  * dashboard.php
- * 
- * Panel de control a mostrar una vez se ha iniciado sesión. Se mostrará información sobre el usuario registrado, puediendo
+ * * Panel de control a mostrar una vez se ha iniciado sesión. Se mostrará información sobre el usuario registrado, puediendo
  * editar dicha informacion. Además, se hará un recuento de los proyectos que colabora, al mismo tiempo que podrá iniciar
  * nuevos proyectos. Dispondrá también del cierre o logaot.
- * 
- * Authors: Miguel Ángel Seara Losada & David Simón Nóvoa
+ * * Authors: Miguel Ángel Seara Losada & David Simón Nóvoa
  */
 
 require_once(__DIR__ . "/../../core/ViewManager.php");
@@ -25,9 +23,12 @@ $currentLanguage = $_SESSION['__currentlang__'] ?? 'es';
 // Obtenemos: lista de proyectos del usuario y sus datos
 $user = $view->getVariable("user", []);
 $projects = $view->getVariable("projects", []);
+// NUEVO: Obtener las categorías, necesarias para el modal de añadir proyecto
+$categories = $view->getVariable("categories", []);
 
 $userName = $user['name'] ?? '';
 $userEmail = $user['email'] ?? '';
+$userId = $_SESSION['currentuser'] ?? '';
 $errors = $view->getVariable("errors", []);   // Obtenemos array de errores
 $openModal = $view->getVariable('open_modal', null);
 $old = $view->getVariable('old', []);
@@ -42,7 +43,6 @@ $old = $view->getVariable('old', []);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TaskGroup - <?= $i18n_messages['my_projects'] ?></title>
 
-    <!-- css -->
     <link rel="stylesheet" href="css/dashboard.css">
 </head>
 
@@ -70,10 +70,8 @@ $old = $view->getVariable('old', []);
         </symbol>
     </svg>
 
-    <!-- Cabezera de app (parte superior) -->
     <header class="app-header">
 
-        <!-- Icono TaskGroup-->
         <div class="header-group left-group">
             <div class="app-logo-and-text-group">
                 <div class="logo-icon-dashboard" aria-hidden="true">
@@ -98,9 +96,7 @@ $old = $view->getVariable('old', []);
             </div>
         </div>
 
-        <!-- Información usuario y Selector de idioma-->
         <div class="header-group right-group">
-            <!-- Selector de idioma -->
             <div class="language-selector">
                 <button class="lang-btn-toggle" aria-label="<?= $i18n_messages['language'] ?>">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -117,7 +113,6 @@ $old = $view->getVariable('old', []);
                         ?>
                     </span>
                 </button>
-                <!-- Dropdown de opciones -->
                 <div class="lang-dropdown">
                     <div class="lang-label"><?= $i18n_messages['language'] ?? 'LANGUAGE' ?></div>
                     <button type="button" class="lang-option" data-lang="es" <?= $currentLanguage === 'es' ? 'data-active="true"' : '' ?>>
@@ -138,7 +133,6 @@ $old = $view->getVariable('old', []);
                 </div>
             </div>
 
-            <!-- Información usuario -->
             <div class="user-profile js-open-profile-modal">
                 <div class="user-avatar-lg avatar-de"><?= $userName ? strtoupper(substr($userName, 0, 2)) : '??' ?>
                 </div>
@@ -148,7 +142,6 @@ $old = $view->getVariable('old', []);
                 </div>
             </div>
 
-            <!-- Botón de deslogueo -->
             <button class="logout-btn" aria-label="Cerrar sesión"
                 onclick="window.location.href='index.php?controller=user&action=logout'">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -170,36 +163,77 @@ $old = $view->getVariable('old', []);
                     </p>
                 </div>
 
-                <!-- Boton para añadir nuevos proyectos -->
                 <button id="open-new-project-modal" class="new-project-button open-new-project">
                     <span aria-hidden="true">+</span>
                     <?= htmlspecialchars($i18n_messages['new_project'] ?? 'Nuevo Proyecto') ?>
                 </button>
             </div>
 
-            <!-- Obtener proyectos recibidos y mostralos -->
+            <?php
+            // Mapa de colores para cada categoría
+            $categoryColors = [
+                'Desarrollo' => '#3B82F6',      // Azul
+                'Diseño' => '#EC4899',          // Rosa
+                'Marketing' => '#F59E0B',       // Ámbar
+                'Investigación' => '#8B5CF6',   // Púrpura
+                'Documentación' => '#10B981'    // Verde
+            ];
+
+            // Calculamos recuento por categoría para los chips
+            $categoryCounts = [];
+            foreach ($projects as $p) {
+                $cn = $p['category_name'] ?? 'Sin categoría';
+                if (!isset($categoryCounts[$cn]))
+                    $categoryCounts[$cn] = 0;
+                $categoryCounts[$cn]++;
+            }
+            $totalProjects = count($projects);
+            ?>
+
+            <div class="category-filter">
+                <label class="category-filter-label">Filtrar por categoría:</label>
+                <div class="category-chips">
+                    <button class="category-chip active" data-category="all">
+                        <span class="chip-dot"></span>
+                        <span class="chip-name"><?= htmlspecialchars($i18n_messages['all'] ?? 'Todas') ?></span>
+                        <span class="chip-count"><?= $totalProjects ?></span>
+                    </button>
+                    <?php foreach ($categoryCounts as $catName => $count):
+                        $dotColor = $categoryColors[$catName] ?? '#9CA3AF';
+                        ?>
+                        <button class="category-chip" data-category="<?= htmlspecialchars($catName) ?>">
+                            <span class="chip-dot" style="background-color: <?= htmlspecialchars($dotColor) ?>;"></span>
+                            <span class="chip-name"><?= htmlspecialchars($catName) ?></span>
+                            <span class="chip-count"><?= $count ?></span>
+                        </button>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
             <div class="projects-grid">
-                <?php if (empty($projects)): ?> <!-- Si no hay proyectos -->
+                <?php if (empty($projects)): ?>
                     <div class="no-projects">
                         <h2><?= htmlspecialchars($i18n_messages['no_projects_yet'] ?? 'No tienes proyectos aún') ?></h2>
-                        <p><?= htmlspecialchars($i18n_messages['create_first_project'] ?? 'Crea tu primer proyecto para empezar a colaborar con tu equipo.') ?></p>
+                        <p><?= htmlspecialchars($i18n_messages['create_first_project'] ?? 'Crea tu primer proyecto para empezar a colaborar con tu equipo.') ?>
+                        </p>
                     </div>
-                <?php else: ?> <!-- Si tenemos proyectos -->
-                    <?php foreach ($projects as $project):      // Para cada proyecto que haya
-                            $projId = isset($project['ID']) ? $project['ID'] : ($project['id'] ?? '');
-                            $projName = $project['name'] ?? ($project['title'] ?? 'Proyecto');
-                            $projDesc = $project['description'] ?? '';
-                            $completed = isset($project['num_tasks_completed']) ? (int) $project['num_tasks_completed'] : (int) ($project['completedTasks'] ?? 0);
-                            $total = isset($project['totalTasks']) ? (int) $project['totalTasks'] : (int) ($project['total_tasks'] ?? 0);
-                            $percent = isset($project['percent']) ? round($project['percent']) : ($total > 0 ? round(($completed * 100) / $total) : 0);
-                            $memberCount = isset($project['numUsers']) ? (int) $project['numUsers'] : (isset($project['members']) ? count($project['members']) : 0);
+                <?php else: ?>
+                    <?php foreach ($projects as $project):
+                        $projId = isset($project['ID']) ? $project['ID'] : ($project['id'] ?? '');
+                        $projName = $project['name'] ?? ($project['title'] ?? 'Proyecto');
+                        $projDesc = $project['description'] ?? '';
+                        $completed = isset($project['num_tasks_completed']) ? (int) $project['num_tasks_completed'] : (int) ($project['completedTasks'] ?? 0);
+                        $total = isset($project['totalTasks']) ? (int) $project['totalTasks'] : (int) ($project['total_tasks'] ?? 0);
+                        $percent = isset($project['percent']) ? round($project['percent']) : ($total > 0 ? round(($completed * 100) / $total) : 0);
+                        $memberCount = isset($project['numUsers']) ? (int) $project['numUsers'] : (isset($project['members']) ? count($project['members']) : 0);
+                        // NUEVO: Obtener el nombre de la categoría del resultado del DAO
+                        $projCategoryName = $project['category_name'] ?? null;
+                        $dotColor = $categoryColors[$projCategoryName] ?? '#9CA3AF';
                         ?>
 
-                        <!-- Vista de proyecto -->
-                        <article class="project-card">
+                        <article class="project-card"
+                            data-category="<?= htmlspecialchars($projCategoryName ?? 'Sin categoría') ?>">
                             <div class="card-title-row">
-
-                                <!-- Link para redirigir a un proyecto especifico - Nombre proyecto -->
 
                                 <a href="index.php?controller=project&action=task&currentproject=<?= htmlspecialchars($projId) ?>"
                                     class="project-title-link">
@@ -209,10 +243,15 @@ $old = $view->getVariable('old', []);
                                     <?= htmlspecialchars($i18n_messages['tasks'] ?? 'tareas') ?></span>
                             </div>
 
-                            <!-- Descripción del proyecto -->
+                            <?php if ($projCategoryName): ?>
+                                <div class="project-category-tag">
+                                    <span class="category-dot" style="background-color: <?= htmlspecialchars($dotColor) ?>;"></span>
+                                    <span class="category-name"><?= htmlspecialchars($projCategoryName) ?></span>
+                                </div>
+                            <?php endif; ?>
+
                             <p class="project-description"><?= htmlspecialchars($projDesc) ?></p>
 
-                            <!-- Progreso del proyecto -->
                             <div class="progress-section">
                                 <div class="progress-info">
                                     <span
@@ -224,7 +263,6 @@ $old = $view->getVariable('old', []);
                                 </div>
                             </div>
 
-                            <!-- Participantes -->
                             <div class="card-footer">
                                 <span class="member-count">
                                     <svg class="icon-members" width="18" height="18">
@@ -239,9 +277,28 @@ $old = $view->getVariable('old', []);
                 <?php endif; ?>
             </div>
         </section>
+
+        <button class="theme-toggle-btn" aria-label="Cambiar tema" title="Cambiar tema">
+            <svg width="20" height="20" class="theme-icon sun-icon" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+
+            <svg class="theme-icon moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+        </button>
     </main>
 
-    <!-- CREACIÓN DE PROYECTO -->
     <div id="modal-overlay" class="modal-overlay">
         <div class="modal-content">
             <button id="close-modal-btn" class="close-button">&times;</button>
@@ -251,13 +308,12 @@ $old = $view->getVariable('old', []);
 
             <div id="project-alert" class="alert-message"></div>
 
-            <form id="project-form" action="index.php?controller=project&amp;action=add" method="POST">
+            <form id="project-form">
                 <label for="project-name"><?= $i18n_messages['enter_project_name'] ?></label>
                 <input type="text" id="project-name" name="project_name"
                     placeholder="<?= $i18n_messages['project_placeholder'] ?>" required
                     value="<?= htmlspecialchars($old['project_name'] ?? '') ?>">
 
-                <!-- Error con el nombre del proyecto -->
                 <?php if (isset($errors["name"])): ?>
                     <p class="error"><?= $errors["name"] ?></p>
                 <?php endif; ?>
@@ -267,9 +323,19 @@ $old = $view->getVariable('old', []);
                     placeholder="<?= $i18n_messages['description_placeholder'] ?>"
                     rows="10"><?= htmlspecialchars($old['project_description'] ?? '') ?></textarea>
 
-                <!-- Error con la descripción del proyecto -->
                 <?php if (isset($errors["description"])): ?>
                     <p class="error"><?= $errors["description"] ?></p>
+                <?php endif; ?>
+
+                <label for="project-category"><?= $i18n_messages['select_category'] ?? 'Selecciona categoría' ?></label>
+                <div class="form-group">
+                    <select name="category_id">
+                        <option value="">Selecciona una categoría</option>
+                        <?php foreach ($categories as $cat): ?>
+                            <option value="<?= $cat['id'] ?>"><?= htmlspecialchars($cat['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div <?php if (isset($errors["category_id"])): ?> <p class="error"><?= $errors["category_id"] ?></p>
                 <?php endif; ?>
 
                 <div class="modal-actions">
@@ -277,11 +343,12 @@ $old = $view->getVariable('old', []);
                         class="btn btn-secondary"><?= $i18n_messages['cancel'] ?></button>
                     <button type="submit" class="btn btn-primary"><?= $i18n_messages['new_project'] ?></button>
                 </div>
+
             </form>
+
         </div>
     </div>
 
-    <!-- ACTUALIAR PERFIL -->
     <div id="profile-modal" class="modal-overlay profile-modal-overlay">
         <div class="modal-content profile-content">
             <button id="close-profile-modal-btn" class="close-button" aria-label="Cerrar">&times;</button>
@@ -289,7 +356,6 @@ $old = $view->getVariable('old', []);
             <h2 class="profile-title"><?= $i18n_messages['profile'] ?></h2>
             <p class="profile-subtitle"><?= $i18n_messages['manage_personal_info'] ?></p>
 
-            <!-- Targeta con información actual -->
             <div class="user-info-card">
                 <div class="user-avatar-lg avatar-de"><?= $userName ? strtoupper(substr($userName, 0, 2)) : 'DE' ?>
                 </div>
@@ -299,8 +365,7 @@ $old = $view->getVariable('old', []);
                 </div>
             </div>
 
-            <!-- Formulario de edición -->
-            <form id="profile-form" action="index.php?controller=user&amp;action=edit" method="POST">
+            <form id="profile-form" data-user-id="<?= htmlspecialchars($userId) ?>">
 
                 <label for="alias-input" class="form-label">
                     <svg class="input-icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="none"
@@ -314,7 +379,6 @@ $old = $view->getVariable('old', []);
                         required class="profile-input has-icon">
                 </div>
 
-                <!-- Mostrador de error de alias -->
                 <?php if (isset($errors["username"])): ?>
                     <p class="errorRegister"><?= $errors["username"] ?></p>
                 <?php endif; ?>
@@ -332,7 +396,6 @@ $old = $view->getVariable('old', []);
                         required class="profile-input has-icon">
                 </div>
 
-                <!-- Mostrador de error de email -->
                 <?php if (isset($errors["email"])): ?>
                     <p class="errorRegister"><?= $errors["email"] ?></p>
                 <?php endif; ?>
@@ -347,22 +410,25 @@ $old = $view->getVariable('old', []);
                     </svg>
                     <?= $i18n_messages['current_password'] ?>
                 </label>
-                <div class="password-input-group">
+                <div class="password-input-group-profile">
                     <input type="password" id="current-password" name="current_password"
                         placeholder="<?= $i18n_messages['current_password_placeholder'] ?>" class="profile-input">
-                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility(this)">
-                        <svg class="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <button type="button" class="password-toggle-profile" onclick="togglePasswordVisibility(this)">
+                        <svg class="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
                             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                             <circle cx="12" cy="12" r="3"></circle>
                         </svg>
-                        <svg class="eye-off-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
-                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                        <svg class="eye-off-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" style="display:none;">
+                            <path
+                                d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+                            </path>
                             <line x1="1" y1="1" x2="23" y2="23"></line>
                         </svg>
                     </button>
                 </div>
 
-                <!-- Mostrador de error de contraseña -->
                 <?php if (isset($errors["password"])): ?>
                     <p class="errorRegister"><?= $errors["password"] ?></p>
                 <?php elseif (isset($errors["current_password_incorrect"])): ?>
@@ -370,38 +436,45 @@ $old = $view->getVariable('old', []);
                 <?php endif; ?>
 
                 <label for="new-password" class="form-label"><?= $i18n_messages['new_password'] ?></label>
-                <div class="password-input-group">
+                <div class="password-input-group-profile">
                     <input type="password" id="new-password" name="new_password"
                         placeholder="<?= $i18n_messages['new_password'] ?>" class="profile-input">
-                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility(this)">
-                        <svg class="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <button type="button" class="password-toggle-profile" onclick="togglePasswordVisibility(this)">
+                        <svg class="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
                             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                             <circle cx="12" cy="12" r="3"></circle>
                         </svg>
-                        <svg class="eye-off-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
-                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                        <svg class="eye-off-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" style="display:none;">
+                            <path
+                                d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+                            </path>
                             <line x1="1" y1="1" x2="23" y2="23"></line>
                         </svg>
                     </button>
                 </div>
 
                 <label for="confirm-password" class="form-label"><?= $i18n_messages['confirm_password'] ?></label>
-                <div class="password-input-group">
+                <div class="password-input-group-profile">
                     <input type="password" id="confirm-password" name="confirm_password"
                         placeholder="<?= $i18n_messages['repeat_new_password'] ?>" class="profile-input">
-                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility(this)">
-                        <svg class="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <button type="button" class="password-toggle-profile" onclick="togglePasswordVisibility(this)">
+                        <svg class="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
                             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                             <circle cx="12" cy="12" r="3"></circle>
                         </svg>
-                        <svg class="eye-off-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
-                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                        <svg class="eye-off-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" style="display:none;">
+                            <path
+                                d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+                            </path>
                             <line x1="1" y1="1" x2="23" y2="23"></line>
                         </svg>
                     </button>
                 </div>
 
-                <!-- Mostrador de error de validación de contraseña -->
                 <?php if ((isset($errors["new_password_ver_failed"]))): ?>
                     <p class="errorRegister"><?= $errors["new_password_ver_failed"] ?></p>
                 <?php endif; ?>
@@ -418,11 +491,13 @@ $old = $view->getVariable('old', []);
                 </div>
             </form>
         </div>
+
     </div>
 
-    <?php include(__DIR__."/i18n-alerts.php"); ?>
+    <?php include(__DIR__ . "/i18n-alerts.php"); ?>
 
     <script src="js/modal-handler.js"></script>
+    <script src="js/theme-toggle.js"></script>
     <script src="js/dashboard.js"></script>
 </body>
 

@@ -102,8 +102,7 @@ $isRegister = $view->getVariable("isRegister") ?? false;   // Comprobamos si deb
         </div>
 
         <!-- FORMULARIO LOGIN -->
-        <form id="login-form" class="form <?= !$isRegister ? 'active' : '' ?>"
-              action="index.php?controller=user&amp;action=login" method="POST">
+        <form id="login-form" class="form <?= !$isRegister ? 'active' : '' ?>">
 
           <label for="alias"><?= $i18n_messages['alias'] ?></label>
           <input type="text" id="alias" name="username" placeholder="<?= $i18n_messages['login_alias_placeholder'] ?>">
@@ -126,14 +125,15 @@ $isRegister = $view->getVariable("isRegister") ?? false;   // Comprobamos si deb
           <!-- Error de inicio de sesión -->
           <?php if (isset($errors["loginFallido"])): ?>
             <p class="error"><?= $errors["loginFallido"] ?></p>
+          <?php else: ?>
+            <p id="error-login" class="error" style="display: none;"></p>
           <?php endif; ?>
 
           <button type="submit" class="btn btn-primary"><?= $i18n_messages['login'] ?></button>
         </form>
 
         <!-- FORMULARIO REGISTRO -->
-        <form id="register-form" class="form <?= $isRegister ? 'active' : '' ?>"
-              action="index.php?controller=user&amp;action=register" method="POST">
+        <form id="register-form" class="form <?= $isRegister ? 'active' : '' ?>">
 
           <label for="alias-reg"><?= $i18n_messages['alias'] ?></label>
           <input type="text" id="alias-reg" name="username" placeholder="<?= $i18n_messages['register_alias_placeholder'] ?>">
@@ -141,6 +141,8 @@ $isRegister = $view->getVariable("isRegister") ?? false;   // Comprobamos si deb
           <!-- Alias no valido -->
           <?php if (isset($errors["username"])): ?>
           <p class="errorRegister"><?= $errors["username"] ?></p>
+          <?php else: ?>
+          <p id="error-register-username" class="errorRegister" style="display: none;"></p>
           <?php endif; ?>
 
           <label for="correo-reg"><?= $i18n_messages['email'] ?></label>
@@ -149,6 +151,8 @@ $isRegister = $view->getVariable("isRegister") ?? false;   // Comprobamos si deb
           <!-- Email no valido -->
           <?php if (isset($errors["email"])): ?>
           <p class="errorRegister"><?= $errors["email"] ?></p>
+          <?php else: ?>
+          <p id="error-register-email" class="errorRegister" style="display: none;"></p>
           <?php endif; ?>
 
           <label for="password-reg"><?= $i18n_messages['password'] ?></label>
@@ -157,15 +161,39 @@ $isRegister = $view->getVariable("isRegister") ?? false;   // Comprobamos si deb
           <!-- Contraseña no valida -->
           <?php if (isset($errors["password"])): ?>
           <p class="errorRegister"><?= $errors["password"] ?></p>
+          <?php else: ?>
+          <p id="error-register-password" class="errorRegister" style="display: none;"></p>
           <?php endif; ?>
 
           <button type="submit" class="btn btn-primary"><?= $i18n_messages['register'] ?></button>
         </form>
 
       </div>
+
+      <button class="theme-toggle-btn" aria-label="Cambiar tema" title="Cambiar tema">
+        <svg width="20" height="20" class="theme-icon sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+
+        <svg class="theme-icon moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+
     </main>
 
     <script src="js/main.js"></script>
+    <script src="js/theme-toggle.js"></script>
 
 </body>
 </html>

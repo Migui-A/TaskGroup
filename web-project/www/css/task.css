@@ -20,6 +20,313 @@
     --color-avatar-orange: #dd6b20;
 }
 
+/* =============================== */
+/* Variables de Modo Oscuro */
+/* =============================== */
+:root[data-theme="dark"] {
+    /* Modo Oscuro General (ajustado a TaskGroup) */
+    --color-bg-light: #0f172a;
+    /* Fondo oscuro principal */
+    --color-card-bg: #1e293b;
+    /* Fondo de tarjetas/header oscuro */
+    --color-text-dark: #f1f5f9;
+    /* Texto claro principal */
+    --color-text-medium: #cbd5e1;
+    /* Texto claro secundario */
+    --color-text-light: #94a3b8;
+    /* Texto más sutil */
+    --color-border: #334155;
+    /* Bordes oscuros */
+    --color-text-emerald: #00bfa6;
+    /* Mantener el verde */
+    
+    /* Variables específicas de la vista (colores más claros para contraste) */
+    --color-primary-turquoise: #00bfa6; 
+    --color-delete-red: #fca5a5; 
+    --color-pending-orange: #fcd34d; 
+}
+
+/* =============================== */
+/* Botón de toggle de tema (Animado) */
+/* =============================== */
+
+/* Botón de toggle de tema */
+.theme-toggle-btn {
+  position: fixed;
+  /* POSICION: Abajo a la derecha */
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* TAMAÑO: Más pequeño */
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(to right, rgba(0, 191, 166, 0.1), rgba(0, 191, 166, 0.05));
+  border: 1px solid var(--taskgroup-green);
+  color: var(--taskgroup-green);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 999;
+  padding: 0;
+}
+
+.theme-toggle-btn:hover {
+    background: linear-gradient(to right, rgba(0, 191, 166, 0.15), rgba(0, 191, 166, 0.1));
+    box-shadow: 0 2px 8px rgba(0, 191, 166, 0.15);
+}
+
+/* Reglas comunes para ambos iconos */
+.theme-toggle-btn .theme-icon {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    color: var(--color-primary-green);
+    /* Transición de Opacidad y Transformación para la animación */
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+
+/* Modo CLARO: Mostrar Sol, Ocultar Luna (Valores iniciales) */
+
+/* Sol: Visible, sin rotación */
+.theme-toggle-btn .sun-icon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+}
+
+/* Luna: Oculta, gira a -180deg y se encoge. */
+.theme-toggle-btn .moon-icon {
+    opacity: 0;
+    transform: rotate(-180deg) scale(0.7);
+}
+
+/* Modo OSCURO: Ocultar Sol, Mostrar Luna */
+:root[data-theme="dark"] .theme-toggle-btn .sun-icon {
+    opacity: 0;
+    transform: rotate(180deg) scale(0.7);
+    /* Sol se oculta y gira */
+}
+
+:root[data-theme="dark"] .theme-toggle-btn .moon-icon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+    /* Luna aparece y vuelve a 0deg */
+}
+
+
+/* =============================== */
+/* Estilos de Elementos en Modo Oscuro (task.css) */
+/* =============================== */
+
+/* Cabecera, Enlaces, Botones */
+:root[data-theme="dark"] .project-detail-header {
+    background-color: var(--color-card-bg);
+    border-bottom: 1px solid var(--color-border);
+}
+
+:root[data-theme="dark"] .back-link:hover {
+    background-color: var(--color-border);
+}
+
+:root[data-theme="dark"] .delete-btn {
+    color: var(--color-delete-red);
+}
+
+:root[data-theme="dark"] .delete-btn:hover {
+    background-color: #451a1a;
+    border-color: var(--color-delete-red);
+}
+
+:root[data-theme="dark"] .add-user-btn:hover {
+    background-color: #00bfa630;
+    border-color: var(--color-primary-turquoise);
+}
+
+
+/* Tarjetas y Estadísticas */
+:root[data-theme="dark"] .card {
+    background-color: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+}
+
+:root[data-theme="dark"] .pending-value {
+    color: var(--color-pending-orange);
+}
+
+:root[data-theme="dark"] .resolved-value {
+    color: var(--color-primary-turquoise);
+}
+
+:root[data-theme="dark"] .progress-bar-bg-lg {
+    background-color: var(--color-border);
+}
+
+:root[data-theme="dark"] .progress-bar-small-container {
+    background-color: var(--color-border);
+}
+
+
+/* Filtros de Tarea */
+:root[data-theme="dark"] .task-filters {
+    background-color: var(--color-border);
+}
+
+:root[data-theme="dark"] .filter-btn.active {
+    background-color: var(--color-card-bg);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+
+/* Listado de Tareas */
+:root[data-theme="dark"] .task-item {
+    background-color: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+}
+
+:root[data-theme="dark"] .task-item:hover {
+    background-color: #2b394d;
+    border-color: var(--color-primary-turquoise);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+:root[data-theme="dark"] .task-checkbox {
+    accent-color: var(--color-primary-turquoise);
+}
+
+:root[data-theme="dark"] .resolved-item .task-title {
+    color: var(--color-text-light);
+}
+
+:root[data-theme="dark"] .resolved-item .task-meta {
+    color: var(--color-text-light);
+}
+
+/* Acciones de Tarea (Editar/Eliminar) */
+:root[data-theme="dark"] .task-actions .edit-icon:hover {
+    border: 2px solid var(--color-border);
+    background-color: var(--color-border);
+    color: var(--color-primary-turquoise);
+}
+
+:root[data-theme="dark"] .task-actions .trash-icon {
+    color: var(--color-delete-red);
+}
+
+:root[data-theme="dark"] .task-actions .trash-icon:hover {
+    border: 2px solid var(--color-border);
+    background-color: var(--color-border);
+}
+
+:root[data-theme="dark"] .add-user-small-btn {
+    border: 1px dashed var(--color-primary-turquoise);
+}
+
+:root[data-theme="dark"] .add-user-small-btn:hover {
+    background-color: #00bfa630;
+    border: 1px solid var(--color-primary-turquoise);
+    color: var(--color-primary-turquoise);
+}
+
+/* Modal */
+:root[data-theme="dark"] .modal-content {
+    background-color: var(--color-card-bg);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+}
+
+:root[data-theme="dark"] .modal-content input,
+:root[data-theme="dark"] .modal-content select {
+    background-color: var(--color-bg-light);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .modal-content input:focus,
+:root[data-theme="dark"] .modal-content select:focus {
+    border-color: var(--color-primary-turquoise);
+}
+
+:root[data-theme="dark"] .modal-close-btn {
+    color: var(--color-text-medium);
+}
+
+:root[data-theme="dark"] .btn-secondary {
+    background-color: var(--color-border);
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .btn-secondary:hover {
+    background-color: #475569;
+}
+
+/* Estilos de Alerta en modo oscuro */
+:root[data-theme="dark"] .alert-error {
+    background-color: #451a1a;
+    border: 1px solid #7f1d1d;
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .alert-success {
+    background-color: #064e3b;
+    border: 1px solid #047857;
+    color: #a7f3d0;
+}
+
+:root[data-theme="dark"] .alert-info {
+    background-color: #1e3a8a;
+    border: 1px solid #3b82f6;
+    color: #bfdbfe;
+}
+
+
+/* Estilos de Modo Oscuro para el Selector de Idioma (en la cabecera de la vista de detalle) */
+:root[data-theme="dark"] .project-actions .language-selector .lang-btn-toggle {
+    background: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .project-actions .language-selector .lang-btn-toggle:hover {
+    background-color: var(--color-border);
+    box-shadow: none;
+}
+
+:root[data-theme="dark"] .project-actions .language-selector .lang-dropdown {
+    background: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="dark"] .project-actions .language-selector .lang-label {
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-light);
+}
+
+:root[data-theme="dark"] .project-actions .language-selector .lang-option {
+    background: var(--color-card-bg);
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .project-actions .language-selector .lang-option:hover {
+    background-color: var(--color-border);
+}
+
+:root[data-theme="dark"] .project-actions .language-selector .lang-option[data-active="true"] {
+    background-color: #0f3f38;
+    color: var(--color-primary-turquoise);
+}
+
+:root[data-theme="dark"] .project-actions .language-selector .lang-native {
+    color: var(--color-text-light);
+}
+
+:root[data-theme="dark"] .project-actions .language-selector .lang-option[data-active="true"] .lang-native {
+    color: var(--color-primary-turquoise);
+}
+
+
+
 /* Estilos Generales y Reset */
 body {
     font-family: 'Inter', sans-serif;
@@ -42,9 +349,14 @@ li {
 
 /* --- Cabecera (Header) de la Vista de Detalle --- */
 .project-detail-header {
-    background-color: var(--color-card-bg);
+    background-color: var(--color-card-bg); /* <--- AÑADIR/MODIFICAR ESTA LÍNEA */
+    color: var(--color-text-dark); /* Asegura que el texto también usa variable */
+    padding: 20px 30px;
     border-bottom: 1px solid var(--color-border);
-    padding: 20px 60px;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    transition: background-color 0.3s, border-color 0.3s;
 }
 
 .header-content {
@@ -285,15 +597,16 @@ li {
     flex-direction: column;
     gap: 20px;
 }
-
-/* --- Estilos de Tarjeta General --- */
+/* Tarjetas (Summary, Members, Stats) */
 .card {
-    background-color: var(--color-card-bg);
-    border-radius: 8px;
+    background-color: var(--color-card-bg); /* <--- VERIFICAR ESTA LÍNEA */
+    color: var(--color-text-dark); /* <--- VERIFICAR ESTA LÍNEA */
     padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
     border: 1px solid var(--color-border);
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    border-color: var(--color-primary-turquoise);
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s, box-shadow 0.3s;
+    margin-bottom: 20px; /* Separación entre tarjetas */
 }
 
 .card h2 {
@@ -350,17 +663,12 @@ li {
 
 .task-filters {
     display: flex;
-    max-width: 100%;
-    /* justify-content: space-between; (Ya lo tienes, lo conservamos) */
-    
-    background-color: #ececf0; /* Fondo blanco, como en la imagen 2 */
-    border-radius: 8px; /* Menos redondeado (similar a la card general) */
-    padding: 3px; /* Pequeño padding interno */
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); /* Sombra sutil como en la imagen 2 */
-    
-    margin-top: 30px;
+    gap: 10px;
     margin-bottom: 20px;
-    /* max-width: 360px; <-- Asegúrate de que esta línea esté eliminada si quieres 100% de ancho */
+    padding: 8px; /* Asegura que se oscurezca toda la barra de filtros */
+    background-color: var(--color-border); /* <--- AÑADIR/MODIFICAR ESTA LÍNEA (Usamos el color de borde para un tono sutil) */
+    border-radius: 8px;
+    transition: background-color 0.3s;
 }
 
 .filter-btn {
@@ -619,6 +927,12 @@ li {
 
 .modal-overlay.hidden {
     display: none;
+}
+
+/* Modales de editar y borrar comentarios con mayor z-index */
+#edit-comment-modal,
+#delete-comment-modal {
+    z-index: 2000 !important;
 }
 
 .modal-content {
@@ -1697,4 +2011,274 @@ li {
         height: 22px;
         font-size: 9px;
     }
+}
+
+/* ================================ */
+/* Estilos para el Modal de Comentarios */
+/* ================================ */
+
+/* Overlay del modal */
+#comments-modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10, 12, 20, 0.45);
+    z-index: 1200;
+}
+
+#comments-modal.hidden { display: none; }
+
+.comments-content {
+    width: min(820px, 96%);
+    max-height: 80vh;
+    background: var(--color-card-bg);
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(12, 20, 40, 0.45);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-border);
+}
+
+.comments-content .modal-header {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--color-border);
+    background: linear-gradient(90deg, rgba(0,0,0,0.02), rgba(0,0,0,0));
+}
+
+.comments-content .modal-header h2 {
+    font-size: 16px;
+    margin: 0;
+    color: var(--color-text-dark);
+}
+
+.comments-list-container {
+    padding: 12px 16px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+}
+
+#comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.comment-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.01), rgba(0,0,0,0.00));
+    border: 1px solid transparent;
+    transition: background 0.15s, transform 0.12s;
+}
+
+.comment-item:hover {
+    background: rgba(0,0,0,0.03);
+    transform: translateY(-2px);
+}
+
+.comment-item.is-mine {
+    background: linear-gradient(90deg, rgba(0,191,166,0.06), rgba(0,191,166,0.02));
+    border-color: rgba(0,191,166,0.12);
+}
+
+.comment-item .comment-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    justify-content: space-between;
+}
+
+.comment-author {
+    font-weight: 600;
+    color: var(--color-text-dark);
+    font-size: 13px;
+}
+
+.comment-date {
+    font-size: 12px;
+    color: var(--color-text-medium);
+}
+
+.comment-content {
+    margin-top: 6px;
+    color: var(--color-text-medium);
+    line-height: 1.4;
+    font-size: 14px;
+    white-space: pre-wrap;
+}
+
+/* Avatar y acciones */
+.comment-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, var(--color-avatar-blue), rgba(0,0,0,0.04));
+    color: white;
+    font-weight: 700;
+    flex: 0 0 40px;
+}
+
+.comment-body {
+    flex: 1 1 auto;
+}
+
+.comment-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.comment-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.comment-edit, .comment-delete {
+    background: transparent;
+    border: none;
+    padding: 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--color-text-medium);
+}
+
+.comment-edit:hover { background: rgba(0,0,0,0.04); }
+.comment-delete:hover { background: rgba(255,0,0,0.06); color: var(--color-delete-red); }
+
+.you-badge { margin-left:6px; }
+
+.new-comment-form-container {
+    border-top: 1px solid var(--color-border);
+    padding: 12px 16px;
+    background: transparent;
+}
+
+.new-comment-form {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+}
+
+.new-comment-form textarea {
+    flex: 1 1 auto;
+    min-height: 56px;
+    max-height: 160px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--color-border);
+    resize: vertical;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--color-text-dark);
+    background: var(--color-bg-light);
+}
+
+.new-comment-form button[type="submit"] {
+    background: var(--color-primary-turquoise);
+    color: white;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.new-comment-form button[type="submit"]:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Dark mode tweaks */
+:root[data-theme="dark"] .comments-content {
+    background: var(--color-card-bg);
+}
+
+:root[data-theme="dark"] .comment-item:hover {
+    background: rgba(255,255,255,0.02);
+}
+
+:root[data-theme="dark"] .comment-item.is-mine {
+    background: linear-gradient(90deg, rgba(0,191,166,0.08), rgba(0,191,166,0.02));
+}
+
+:root[data-theme="dark"] .new-comment-form textarea {
+    background: var(--color-bg-light);
+    color: var(--color-text-dark);
+    border: 1px solid var(--color-border);
+}
+
+/* Smooth scroll for comments */
+#comments-list { scroll-behavior: smooth; }
+
+/* =============================== */
+/* Mejora global Modo Oscuro para task.css */
+/* =============================== */
+:root[data-theme="dark"] body {
+    background: linear-gradient(135deg, var(--color-bg-light), #0b1220);
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .project-card,
+:root[data-theme="dark"] .task-item,
+:root[data-theme="dark"] .modal-content {
+    background-color: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] a,
+:root[data-theme="dark"] .link-like {
+    color: var(--color-text-emerald);
+}
+
+:root[data-theme="dark"] .task-title,
+:root[data-theme="dark"] .project-title {
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .project-description,
+:root[data-theme="dark"] .task-meta {
+    color: var(--color-text-medium);
+}
+
+:root[data-theme="dark"] .btn-primary,
+:root[data-theme="dark"] .new-project-button {
+    background: var(--color-primary-turquoise, #00bfa6);
+    color: #071422;
+}
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+    background: var(--color-bg-light);
+    color: var(--color-text-dark);
+    border: 1px solid var(--color-border);
+}
+
+:root[data-theme="dark"] .category-chip,
+:root[data-theme="dark"] .project-category-tag {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--color-border);
+}
+
+:root[data-theme="dark"] .chip-count,
+:root[data-theme="dark"] .category-chip .chip-count {
+    background: rgba(255,255,255,0.04);
+    color: var(--color-text-medium);
 }

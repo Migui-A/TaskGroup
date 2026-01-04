@@ -3,14 +3,17 @@
 require_once(__DIR__."/../../core/ValidationException.php");
 require_once(__DIR__."/../../core/I18n.php");
 
-
 /**
  * Task.php
  * 
  * Entidad que representa las tareas que hay dentro de un proyecto.
  * 
- * Contará con un id referencia al proyecto asociado, junto al usuario del proyeto que debe realizar la tarea, el nombre y un estado
- * de la tarea. También contará con validaciones a comprobarse antes de enviar/manipular los datos.
+ * Contará con un id referencia al proyecto asociado, junto al usuario del proyecto que debe realizar la tarea, 
+ * el nombre, estado de la tarea y prioridad.
+ * 
+ * Validaciones:
+ *  - name: obligatoria, longitud > 0 y <= 150
+ *  - priority: entero entre 1 y 3 (1=baja,2=media,3=alta)
  * 
  * Authors: Miguel Ángel Seara Losada & David Simón Novoa
  */
@@ -42,10 +45,16 @@ class Task {
     private $name;
 
     /**
-     * Estado de la tarea (finalizado o en proceso)
-     * @var bool
+     * Estado de la tarea (0 = pendiente, 1 = resuelta)
+     * @var bool|int
      */
     private $state;
+
+    /**
+     * Prioridad de la tarea (1 = baja, 2 = media, 3 = alta)
+     * @var int
+     */
+    private $priority;
 
     /**
      * Constructor de Task
@@ -53,14 +62,16 @@ class Task {
      * @param integer $id_project Identificador del proyecto
      * @param integer $id_user Identificador del usuario
      * @param string $name Nombre de la tarea
-     * @param bool $state Estado de la tarea. Por defecto falso
+     * @param bool|int $state Estado de la tarea (0/1). Por defecto 0 (pendiente)
+     * @param int $priority Prioridad (1..3). Por defecto 2 (media)
      */
-    public function __construct($id = NULL, $id_project = NULL, $id_user = NULL, $name = NULL, $state = false) {
+    public function __construct($id = NULL, $id_project = NULL, $id_user = NULL, $name = NULL, $state = 0, $priority = 2) {
         $this->id = $id;
         $this->id_project = $id_project;
         $this->id_user = $id_user;
         $this->name = $name;
         $this->state = $state;
+        $this->priority = (int)$priority;
     }
 
     /**
@@ -113,7 +124,7 @@ class Task {
 
     /**
      * Muestra el estado de la tarea
-     * @return bool estado de la tarea
+     * @return int estado de la tarea (0 o 1)
      */
     public function isState() {
         return $this->state;
@@ -121,11 +132,28 @@ class Task {
 
     /**
      * Modifica el estado de la tarea
-     * @param bool $state Estado de la tarea 
+     * @param bool|int $state Estado de la tarea 
      * @return void
      */
     public function setState ($state) {
         $this->state = $state;
+    }
+
+    /**
+     * Devuelve la prioridad
+     * @return int Prioridad (1..3)
+     */
+    public function getPriority() {
+        return $this->priority;
+    }
+
+    /**
+     * Establece la prioridad
+     * @param int $priority Prioridad (1..3)
+     * @return void
+     */
+    public function setPriority($priority) {
+        $this->priority = (int)$priority;
     }
 
     /**
@@ -139,6 +167,16 @@ class Task {
         // VARCHAR(150) NOT NULL
         if ($this->name === NULL || strlen($this->name) <= 0 || strlen($this->name) > 150) {
             $errors["name"] = i18n("task_name_length_invalid");
+        }
+
+        // PRIORIDAD: 1..3
+        if (!is_int($this->priority) && !ctype_digit((string)$this->priority)) {
+            $errors["priority"] = i18n("task_priority_invalid");
+        } else {
+            $p = (int)$this->priority;
+            if ($p < 1 || $p > 3) {
+                $errors["priority"] = i18n("task_priority_invalid_range") ?? "La prioridad debe ser 1 (baja), 2 (media) o 3 (alta).";
+            }
         }
 
         if (count($errors) > 0) {

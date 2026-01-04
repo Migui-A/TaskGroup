@@ -24,6 +24,272 @@
     font-size: 16px;
 }
 
+/* =============================== */
+/* Variables de Modo Oscuro */
+/* =============================== */
+:root[data-theme="dark"] {
+    --color-bg-light: #0f172a;
+    /* Fondo oscuro principal */
+    --color-card-bg: #1e293b;
+    /* Fondo de tarjetas/header oscuro */
+    --color-text-dark: #f1f5f9;
+    /* Texto claro principal */
+    --color-text-medium: #cbd5e1;
+    /* Texto claro secundario */
+    --color-text-light: #94a3b8;
+    /* Texto más sutil */
+    --color-border: #334155;
+    /* Bordes oscuros */
+    --color-progress-bar-bg: #334155;
+    /* Fondo de hover/progress oscuro */
+    --color-text-emerald: #00bfa6;
+    /* Mantener el verde */
+}
+
+/* Estilos de elementos en Modo Oscuro */
+:root[data-theme="dark"] .logout-btn:hover {
+    background-color: var(--color-progress-bar-bg);
+    border: 5px solid var(--color-progress-bar-bg);
+}
+
+:root[data-theme="dark"] .logout-btn:hover svg {
+    color: var(--color-text-medium);
+}
+
+:root[data-theme="dark"] .language-selector .lang-btn-toggle {
+    background: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .language-selector .lang-btn-toggle:hover {
+    background-color: var(--color-progress-bar-bg);
+    box-shadow: none;
+}
+
+:root[data-theme="dark"] .language-selector .lang-btn-toggle svg {
+    color: var(--color-text-dark);
+}
+
+
+:root[data-theme="dark"] .language-selector .lang-dropdown {
+    background: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="dark"] .language-selector .lang-label {
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-light);
+}
+
+:root[data-theme="dark"] .language-selector .lang-option {
+    background: var(--color-card-bg);
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .language-selector .lang-option:hover {
+    background-color: var(--color-progress-bar-bg);
+}
+
+:root[data-theme="dark"] .language-selector .lang-option[data-active="true"] {
+    background-color: #c8f7f3;
+    color: var(--color-primary-green);
+}
+
+:root[data-theme="dark"] .language-selector .lang-native {
+    color: var(--color-text-light);
+}
+
+:root[data-theme="dark"] .language-selector .lang-option[data-active="true"] .lang-native {
+    color: var(--color-primary-green);
+}
+
+:root[data-theme="dark"] .user-profile:hover {
+    background-color: var(--color-progress-bar-bg);
+}
+
+:root[data-theme="dark"] .project-card {
+    background-color: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+}
+
+:root[data-theme="dark"] .project-card:hover {
+    background-color: #2b394d;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+:root[data-theme="dark"] .progress-bar-bg {
+    background-color: var(--color-progress-bar-bg);
+}
+
+/* Modal oscuro */
+:root[data-theme="dark"] .modal-content {
+    background-color: var(--color-card-bg);
+    color: var(--color-text-dark);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+}
+
+:root[data-theme="dark"] .modal-content input,
+:root[data-theme="dark"] .modal-content textarea {
+    background-color: var(--color-bg-light);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .modal-content input:focus,
+:root[data-theme="dark"] .modal-content textarea:focus {
+    border-color: var(--color-primary-green);
+}
+
+:root[data-theme="dark"] .close-button {
+    color: var(--color-text-medium);
+}
+
+:root[data-theme="dark"] .alert-message {
+    background-color: #2b394d;
+    border: 1px solid #334155;
+    color: #f1f5f9;
+}
+
+:root[data-theme="dark"] .btn-secondary {
+    background-color: var(--color-progress-bar-bg);
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .btn-secondary:hover {
+    background-color: #475569;
+}
+
+:root[data-theme="dark"] .profile-input {
+    background-color: var(--color-bg-light);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .profile-input:focus {
+    border-color: var(--color-primary-green);
+    background-color: #1e293b;
+}
+
+:root[data-theme="dark"] .input-icon-svg {
+    color: var(--color-text-medium);
+}
+
+:root[data-theme="dark"] .password-toggle-profile {
+    color: var(--color-text-medium);
+}
+
+:root[data-theme="dark"] .password-toggle-profile:hover {
+    color: var(--color-primary-green);
+}
+
+:root[data-theme="dark"] .errorRegister {
+    color: #fca5a5;
+}
+
+/* =============================== */
+/* Botón de toggle de tema (Animado) */
+/* =============================== */
+
+/* Botón de toggle de tema */
+.theme-toggle-btn {
+    position: fixed;
+    /* POSICION: Abajo a la derecha */
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* TAMAÑO: Más pequeño */
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(to right, rgba(0, 191, 166, 0.1), rgba(0, 191, 166, 0.05));
+    border: 1px solid var(--taskgroup-green);
+    color: var(--taskgroup-green);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    z-index: 999;
+    padding: 0;
+}
+
+.theme-toggle-btn:hover {
+    background: linear-gradient(to right, rgba(0, 191, 166, 0.15), rgba(0, 191, 166, 0.1));
+    box-shadow: 0 2px 8px rgba(0, 191, 166, 0.15);
+}
+
+/* Reglas comunes para ambos iconos */
+.theme-toggle-btn .theme-icon {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    color: var(--color-primary-green);
+    /* Transición de Opacidad y Transformación para la animación */
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+
+/* Modo CLARO: Mostrar Sol, Ocultar Luna (Valores iniciales) */
+
+/* Sol: Visible, sin rotación */
+.theme-toggle-btn .sun-icon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+}
+
+/* Luna: Oculta, gira a -180deg y se encoge. */
+.theme-toggle-btn .moon-icon {
+    opacity: 0;
+    transform: rotate(-180deg) scale(0.7);
+}
+
+/* Modo OSCURO: Ocultar Sol, Mostrar Luna */
+:root[data-theme="dark"] .theme-toggle-btn .sun-icon {
+    opacity: 0;
+    transform: rotate(180deg) scale(0.7);
+    /* Sol se oculta y gira */
+}
+
+:root[data-theme="dark"] .theme-toggle-btn .moon-icon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+    /* Luna aparece y vuelve a 0deg */
+}
+
+/* ===== Ajustes específicos de modo oscuro para dashboard ===== */
+:root[data-theme="dark"] .no-projects {
+    background-color: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="dark"] .no-projects h2 {
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .no-projects p {
+    color: var(--color-text-medium);
+}
+
+:root[data-theme="dark"] .no-projects h2::before {
+    /* Ajuste del icono previo (emoji) si se necesita suavizar el color */
+    filter: none;
+}
+
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .project-card {
+    background-color: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-dark);
+}
+
+:root[data-theme="dark"] .project-title,
+:root[data-theme="dark"] .project-description {
+    color: var(--color-text-dark);
+}
+
 /* Estilos Generales y Reset */
 * {
     box-sizing: border-box;
@@ -943,6 +1209,53 @@ p {
     text-align: center;
 }
 
+.form-group input,
+
+.form-group select {
+
+    width: 100%;
+
+    padding: 10px;
+
+    border: 1px solid var(--color-border);
+
+    border-radius: 6px;
+    /* Esquinas redondeadas del campo de selección */
+
+    font-family: 'Inter', sans-serif;
+
+    font-size: 14px;
+
+    box-sizing: border-box;
+
+    /* Añado estilos de apariencia limpia */
+
+    -webkit-appearance: none;
+
+    -moz-appearance: none;
+
+    appearance: none;
+
+    /* Necesitas un icono o flecha personalizada aquí, como se explicó antes. */
+
+}
+
+
+
+.form-group select:focus {
+
+    /* Resalta el borde al enfocar */
+
+    border-color: var(--color-primary-turquoise);
+
+    /* Sombra sutil para profundidad */
+
+    box-shadow: 0 0 0 1px var(--color-primary-turquoise);
+
+    outline: none;
+
+}
+
 /* ==================================================== */
 /* =========== ESTILOS MODAL PERFIL ESPECÍFICOS: INPUTS CON ÍCONO (NUEVOS) === */
 /* ==================================================== */
@@ -1033,23 +1346,33 @@ p {
 @media (max-width: 1024px) {
 
     .main-content {
-        padding: 20px;        /* mantiene el margen interno */
-        width: 100%;           /* ocupa todo el ancho disponible */
-        max-width: 100%;       /* sin límite */
+        padding: 20px;
+        /* mantiene el margen interno */
+        width: 100%;
+        /* ocupa todo el ancho disponible */
+        max-width: 100%;
+        /* sin límite */
     }
 
     .projects-container {
-        max-width: none;       /* elimina límite de 1400px */
-        margin: 0 auto;        /* centrado horizontal */
-        padding: 0 10px;       /* margen lateral “respirable” */
+        max-width: none;
+        /* elimina límite de 1400px */
+        margin: 0 auto;
+        /* centrado horizontal */
+        padding: 0 10px;
+        /* margen lateral “respirable” */
         width: 100%;
     }
 
     .no-projects {
-        width: 100%;           /* ocupa todo el ancho del contenedor */
-        max-width: 700px;      /* mantener un ancho máximo razonable */
-        margin: 0 auto;        /* centrado horizontal */
-        padding: 50px 20px;    /* deja espacio interno */
+        width: 100%;
+        /* ocupa todo el ancho del contenedor */
+        max-width: 700px;
+        /* mantener un ancho máximo razonable */
+        margin: 0 auto;
+        /* centrado horizontal */
+        padding: 50px 20px;
+        /* deja espacio interno */
     }
 
     /* Grid de proyectos: se adapta a 1 o 2 columnas */
@@ -2048,7 +2371,7 @@ p {
     background: none;
     border: none;
     cursor: pointer;
-    color: var(--color-text-light);
+    color: var(--text-muted);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2057,5 +2380,156 @@ p {
 }
 
 .password-toggle-profile:hover {
-    color: var(--color-primary-green);
+    color: var(--taskgroup-green);
+}
+
+/* ========================= */
+/* Category filter chips */
+/* ========================= */
+.category-filter {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.category-filter-label {
+    color: var(--color-text-medium);
+    font-weight: 500;
+    font-size: 14px;
+    min-width: 150px;
+}
+
+.category-chips {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.category-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--color-bg-light);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-medium);
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.18s ease;
+}
+
+.category-chip .chip-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #9CA3AF;
+    flex-shrink: 0;
+    transition: all 0.18s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.category-chip .chip-count {
+    background: var(--color-border);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    color: var(--color-text-medium);
+}
+
+.category-chip:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.06);
+}
+
+.category-chip.active {
+    background: var(--color-button-green);
+    border-color: var(--color-button-green);
+    color: white;
+}
+
+.category-chip.active .chip-dot {
+    background: white;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.category-chip.active .chip-count {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+}
+
+/* Categoría tag en las tarjetas de proyecto */
+.project-category-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: rgba(0, 0, 0, 0.04);
+    border-radius: 999px;
+    margin-bottom: 16px;
+    width: fit-content;
+}
+
+.project-category-tag .category-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.project-category-tag .category-name {
+    font-size: 13px;
+    color: var(--color-text-medium);
+    font-weight: 500;
+}
+
+:root[data-theme="dark"] .project-category-tag {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="dark"] .project-category-tag .category-name {
+    color: var(--color-text-medium);
+}
+
+/* Category filter en modo oscuro */
+:root[data-theme="dark"] .category-filter-label {
+    color: var(--color-text-medium);
+}
+
+:root[data-theme="dark"] .category-chip {
+    background: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-medium);
+}
+
+:root[data-theme="dark"] .category-chip .chip-dot {
+    box-shadow: none;
+}
+
+:root[data-theme="dark"] .category-chip .chip-count {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--color-text-medium);
+}
+
+:root[data-theme="dark"] .category-chip:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--color-text-light);
+}
+
+:root[data-theme="dark"] .category-chip.active {
+    background: var(--color-primary-green);
+    border-color: var(--color-primary-green);
+    color: #0f172a;
+}
+
+:root[data-theme="dark"] .category-chip.active .chip-dot {
+    background: #0f172a;
+    box-shadow: 0 2px 6px rgba(0, 191, 166, 0.3);
+}
+
+:root[data-theme="dark"] .category-chip.active .chip-count {
+    background: rgba(15, 23, 42, 0.3);
+    color: #0f172a;
 }

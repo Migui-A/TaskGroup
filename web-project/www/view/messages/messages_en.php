@@ -90,8 +90,6 @@ $i18n_messages = array(
     // Profile additional
     'manage_personal_info' => 'Manage your personal information and preferences',
     'alias_no_spaces' => 'Alias (no spaces)',
-    'change_password_optional' => 'Change Password (optional)',
-    'new_password' => 'Insert new password',
     'repeat_new_password' => 'Repeat new password',
     
     // Task modals
@@ -125,6 +123,39 @@ $i18n_messages = array(
     'user_added_successfully' => 'User added to project successfully',
     'user_already_in_project' => 'The user is already in the project',
     'user_email_not_found' => 'The email is not associated with any user',
+
+    // Comments
+    'loading_comments' => 'Loading comments...',
+    'add_comment_placeholder' => 'Write a comment...',
+    'add_comment' => 'Add Comment',
+    'edit_comment' => 'Edit Comment',
+    'edit_comment_placeholder' => 'Edit your comment...',
+    'save' => 'Save',
+    'confirm_delete' => 'Confirm deletion',
+    'delete_comment_confirm' => 'Are you sure you want to delete this comment? This action cannot be undone.',
+    'delete' => 'Delete',
+    'comment_posted_success' => 'Comment added successfully',
+    'comment_deleted_success' => 'Comment deleted successfully',
+    'comment_update_success' => 'Comment updated successfully',
+    
+    // Roles
+    'role' => 'Role',
+    'role_admin' => 'Administrator',
+    'role_creator' => 'Creator',
+    'role_viewer' => 'Viewer',
+    'role_admin_description' => 'Full project control',
+    'role_creator_description' => 'Create and edit tasks',
+    'role_viewer_description' => 'Read only',
+    
+    // User management in project
+    'remove_user' => 'Remove User',
+    'remove_users' => 'Remove Users',
+    'remove_users_from_project' => 'Remove Users from Project',
+    'select_users_to_remove' => 'Select the users you want to remove from the project',
+    'user_removed_successfully' => 'Users removed from project successfully',
+    'cannot_remove_yourself' => 'You cannot remove yourself from the project',
+    'edit_role' => 'Edit Role',
+    'change_user_role' => 'Change User Role',
     
     // Length validation
     'loginFallido'=> 'Incorrect credentials. Try again',
@@ -136,5 +167,15 @@ $i18n_messages = array(
     'project_name_length_invalid' => 'Project name length is not valid',
     'project_description_length_invalid' => 'Project description length is not valid',
     'task_name_length_invalid' => 'Task name length is not valid',
+    'all' => 'All',
+    'only_creator_can_remove_users' => 'Only project creator can remove users',
+    'only_creator_can_edit_roles' => 'Only project creator can edit user roles',
+    // Priority labels and validation
+    'priority_low' => 'Low',
+    'priority_medium' => 'Medium',
+    'priority_high' => 'High',
+    'task_priority_invalid' => 'Invalid task priority',
+    'task_priority_invalid_range' => 'Priority must be 1 (low), 2 (medium) or 3 (high).',
+    'category_name_length_invalid' => 'Category name length is not valid',
 )
 ?>

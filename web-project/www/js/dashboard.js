@@ -137,27 +137,128 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- Manejador del Formulario de Nuevo Proyecto ---
-    setupFormHandler(
-        'project-form',
-        'project-alert',
-        () => {
-            closeModal();
-            setTimeout(() => location.reload(), 1500);
-        },
-        'index.php?controller=project&action=add'
-    );
+    // --- Manejador del Formulario de Nuevo Proyecto (REST) ---
+    const projectForm = document.getElementById('project-form');
+    const projectAlert = document.getElementById('project-alert');
 
-    // --- Manejador del Formulario de Perfil ---
-    setupFormHandler(
-        'profile-form',
-        'profile-alert',
-        () => {
-            closeProfileModal();
-            setTimeout(() => location.reload(), 1500);
-        },
-        'index.php?controller=user&action=edit'
-    );
+    if (projectForm) {
+        projectForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = (document.getElementById('project-name')?.value || '').trim();
+            const description = (document.getElementById('project-description')?.value || '').trim();
+            const categoryIdRaw = projectForm.querySelector('select[name="category_id"]')?.value || '';
+            const categoryId = categoryIdRaw !== '' ? parseInt(categoryIdRaw, 10) : null;
+
+            if (!name) {
+                showAlert(projectAlert, window.i18nAlerts?.field_required || 'Campo requerido', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/rest/project', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name,
+                        description,
+                        category_id: categoryId
+                    })
+                });
+
+                if (res.status === 201) {
+                    showAlert(projectAlert, window.i18nAlerts?.project_created_successfully || 'Proyecto creado', 'success');
+                    setTimeout(() => {
+                        closeModal();
+                        location.reload();
+                    }, 1200);
+                    return;
+                }
+
+                const payload = await res.json().catch(() => ({}));
+                const msg = Array.isArray(payload.errors) ? payload.errors.join(', ') : payload.errors || payload.message || `Error ${res.status}`;
+                showAlert(projectAlert, msg, 'error');
+            } catch (err) {
+                console.error(err);
+                showAlert(projectAlert, 'No se pudo crear el proyecto. Inténtalo de nuevo.', 'error');
+            }
+        });
+    }
+
+    // --- Manejador del Formulario de Perfil (REST) ---
+    const profileFormEl = document.getElementById('profile-form');
+    const profileAlert = document.getElementById('profile-alert');
+
+    if (profileFormEl) {
+        const currentUserId = profileFormEl.dataset.userId;
+
+        profileFormEl.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!currentUserId) {
+                showAlert(profileAlert, 'No se pudo identificar al usuario en sesión.', 'error');
+                return;
+            }
+
+            const username = (document.getElementById('alias-input')?.value || '').trim();
+            const email = (document.getElementById('email-input')?.value || '').trim();
+            const currentPassword = (document.getElementById('current-password')?.value || '').trim();
+            const newPassword = (document.getElementById('new-password')?.value || '').trim();
+            const confirmPassword = (document.getElementById('confirm-password')?.value || '').trim();
+
+            if (!username || !email) {
+                showAlert(profileAlert, window.i18nAlerts?.field_required || 'Campo requerido', 'error');
+                return;
+            }
+
+            const payload = { username, email };
+            if (currentPassword) {
+                payload.current_password = currentPassword;
+                payload.new_password = newPassword;
+                payload.confirm_password = confirmPassword;
+            }
+
+            try {
+                const res = await fetch(`/rest/user/${encodeURIComponent(currentUserId)}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    showAlert(profileAlert, window.i18nAlerts?.operation_success || 'Cambios guardados', 'success');
+                    setTimeout(() => {
+                        closeProfileModal();
+                        location.reload();
+                    }, 1200);
+                    return;
+                }
+
+                const payloadErr = await res.json().catch(() => ({}));
+                let msg = '';
+                
+                if (payloadErr.errors && typeof payloadErr.errors === 'object') {
+                    // Si es un objeto con claves, extraemos los mensajes
+                    msg = Object.values(payloadErr.errors).join(', ');
+                } else if (Array.isArray(payloadErr.errors)) {
+                    msg = payloadErr.errors.join(', ');
+                } else {
+                    msg = payloadErr.message || payloadErr.errors || `Error ${res.status}`;
+                }
+                
+                showAlert(profileAlert, msg, 'error');
+            } catch (err) {
+                console.error(err);
+                showAlert(profileAlert, 'No se pudo actualizar el perfil. Inténtalo de nuevo.', 'error');
+            }
+        });
+    }
 
     // --- Project Card Navigation ---
     const projectCards = document.querySelectorAll('.project-card');
@@ -169,6 +270,37 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
         card.style.cursor = 'pointer';
+    });
+
+    // --- Category filter chips ---
+    const categoryChips = document.querySelectorAll('.category-chip');
+    const projectsGrid = document.querySelectorAll('.project-card');
+
+    function setActiveChip(clicked) {
+        categoryChips.forEach(c => c.classList.remove('active'));
+        clicked.classList.add('active');
+    }
+
+    categoryChips.forEach(chip => {
+        chip.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const selectedRaw = chip.getAttribute('data-category') || '';
+            const selected = selectedRaw.trim().toLowerCase();
+            setActiveChip(chip);
+
+            // Re-obtenemos las tarjetas en tiempo real por si el DOM ha cambiado
+            const currentCards = document.querySelectorAll('.project-card');
+
+            currentCards.forEach(card => {
+                const catRaw = card.getAttribute('data-category') || '';
+                const cat = catRaw.trim().toLowerCase();
+                if (selected === 'all' || selected === cat) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
     });
 });
 
