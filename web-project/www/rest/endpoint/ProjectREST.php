@@ -8,30 +8,68 @@ require_once(__DIR__ . "/../../model/entity/User.php");
 require_once(__DIR__ . "/../../model/entity/Project.php");
 require_once(__DIR__ . "/../../core/ValidationException.php");
 
-require_once __DIR__ . '/../model/dao/CategoryDAO.php';
-require_once(__DIR__ . "/../model/dao/ProjectDAO.php");
-require_once(__DIR__ . "/../model/dao/MembershipDAO.php");
-require_once(__DIR__ . "/../model/dao/StatsDAO.php");
-require_once(__DIR__ . "/../model/dao/TaskDAO.php");
-require_once(__DIR__ . "/../model/dao/UserDAO.php");
-require_once(__DIR__ . "/../model/dao/CommentDAO.php");
+require_once __DIR__ . '/../../model/dao/CategoryDAO.php';
+require_once(__DIR__ . "/../../model/dao/ProjectDAO.php");
+require_once(__DIR__ . "/../../model/dao/MembershipDAO.php");
+require_once(__DIR__ . "/../../model/dao/StatsDAO.php");
+require_once(__DIR__ . "/../../model/dao/TaskDAO.php");
+require_once(__DIR__ . "/../../model/dao/UserDAO.php");
+require_once(__DIR__ . "/../../model/dao/CommentDAO.php");
 
 /**
  * ProjectREST.php
  * 
+ * Endpoint REST para la gestión de proyectos
  * 
  * Authors: Miguel Ángel Seara Losada & David Simón Nóvoa
  */
 class ProjectREST extends BaseREST {
 
+    /**
+     * DAO para proyectos
+     * @var ProjectDAO
+     */
     private $projectDAO;
+
+    /**
+     * DAO para las relaciones usuario-proyecto
+     * @var MembershipDAO
+     */
     private $membershipDAO;
+
+    /**
+     * DAO para categorías
+     * @var CategoryDAO
+     */
     private $categoryDAO;
+
+    /**
+     * DAO para estadísticas
+     * @var StatsDAO
+     */
     private $statsDAO;
+
+    /**
+     * DAO para tareas
+     * @var TaskDAO
+     */
     private $taskDAO;
+
+    /**
+     * DAO para usuarios
+     * @var UserDAO
+     */
     private $userDAO;
+
+    /**
+     * DAO para comentarios
+     * @var CommentDAO
+     */
     private $commentDAO;
 
+    /**
+     * Constructor del endpoint ProjectREST
+     */
     public function __construct() {
         parent::__construct();
 
@@ -44,9 +82,13 @@ class ProjectREST extends BaseREST {
         $this->commentDAO = new CommentDAO();
     }
 
-
+    /**
+     * Obtiene la información completa de un proyecto
+     * @param mixed $idProject Identificador del proyecto a obtener
+     * @return void
+     */
     public function task($idProject) {
-        $currentProject = parent::authenticateProject();
+        $currentProject = parent::authenticateProject($idProject);
 
         if ($currentProject->getId() != $idProject) {
             parent::sendError(403, 'You are not allowed to access this resource');
@@ -158,16 +200,25 @@ class ProjectREST extends BaseREST {
 
     }
 
+    /**
+     * Añade un nuevo proyecto
+     * @param mixed $data Datos del proyecto a crear
+     * @return void
+     */
     public function add($data) {
-        $user = parent::authenticateUser();
+        $user = parent::authenticateUser();     // Autentificamos el usuario
 
+         // Comprobamos que el usuario está en sesión
         if ($_SESSION['currentuser'] != $user->getId()) {
             parent::sendError(403, 'Not in a session. Cannot create project');
         }
 
+        // Vereficamos que se han enviado todos los datos necesarios
         if (isset($data->name) && isset($data->description) && isset($data->category_id)) {
+            
             $project = new Project(null, $user->getId(), $data->name, $data->description, 
                 $data->category_id);
+            
             try {
                 $project->checkAttributes();    // Validamos atributos
 
@@ -181,22 +232,28 @@ class ProjectREST extends BaseREST {
 
                 header($_SERVER['SERVER_PROTOCOL'].' 201 Created');
 
-            } catch (ValidationException $ve) {
+            } catch (ValidationException $ve) {     // Si hay error de validación
                 parent::sendError(400, $ve->getErrors());
             }
         } 
     }
 
 
+    /**
+     * Eliminamos un proyecto
+     * @param mixed $idProject Identificador del proyecto a eliminar
+     * @return void
+     */
     public function remove($idProject) {
-        $currentProject = parent::authenticateProject();
 
-        if ($currentProject->getId() != $idProject) {
+        $currentProject = parent::authenticateProject($idProject);      // Autentificamos el proyecto
+
+        if ($currentProject->getId() != $idProject) {       // Si el proyecto no es el mismo lanzamos error
             parent::sendError(403, 'You are not allowed to access this resource');
         }
 
 
-        $this->commentDAO->deleteCommentsByProject($idProject);
+        $this->commentDAO->deleteCommentsByProject($idProject); // Borramos los comentarios asociados al proyecto
 
         $this->taskDAO->deleteTasksProject($idProject);  // Borramos las tareas asociadas al proyecto
         $this->statsDAO->delete($idProject);    // Borramos las estadisticas del proyecto
@@ -213,7 +270,7 @@ class ProjectREST extends BaseREST {
 
 $projectREST = new ProjectREST();       // Creamos instancia del endpoint para usuario
 
-// RUTAS DISPONIBLES PERTENECE_A
+// RUTAS DISPONIBLES project
 // Sigue el siguiente formato:
 //  (
 //      metodo HTTP,

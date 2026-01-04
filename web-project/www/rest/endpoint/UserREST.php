@@ -9,14 +9,22 @@ require_once(__DIR__ . "/../../core/ValidationException.php");
 /**
  * UserREST.php
  * 
+ * Endpoint REST para la gestión de usuarios.
  * 
  * Authors: Miguel Ángel Seara Losada & David Simón Nóvoa
  */
 
 class UserREST extends BaseREST {
 
+    /**
+     * DAO del usuario
+     * @var 
+     */
     private $userDAO;
 
+    /**
+     * Constructor del endpoint para usuario
+     */
     public function __construct() {
         parent::__construct();
         $this->userDAO = new UserDAO();

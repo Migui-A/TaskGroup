@@ -76,8 +76,12 @@ class MembershipController extends BaseController {
     // Si esta usuario logueado
     if (!isset($_SESSION["currentuser"])) {
       throw new Exception("Not in session. Please login to access to TaskGroup"); 
-    } 
-        
+    }
+    
+    // Limpiar proyecto actual al entrar al dashboard
+    if (isset($_SESSION['currentproject'])) {
+      unset($_SESSION['currentproject']);
+    }
     $userId = $_SESSION["currentuser"];
 
     // ---------------------- Envio de proyectos asociados al usuario ----------------------------

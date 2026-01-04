@@ -5,10 +5,10 @@ require_once(__DIR__ . "/../URIDispatcher.php");
 
 require_once(__DIR__ . "/../../model/entity/Comment.php");
 
-require_once (__DIR__ . "/../model/dao/MembershipDAO.php");
-require_once (__DIR__ . "/../model/dao/CommentDAO.php");
-require_once (__DIR__ . "/../model/dao/TaskDAO.php");
-require_once (__DIR__ . "/../model/dao/UserDAO.php");
+require_once (__DIR__ . "/../../model/dao/MembershipDAO.php");
+require_once (__DIR__ . "/../../model/dao/CommentDAO.php");
+require_once (__DIR__ . "/../../model/dao/TaskDAO.php");
+require_once (__DIR__ . "/../../model/dao/UserDAO.php");
 /**
  * CommentREST.php
  * 
@@ -34,7 +34,7 @@ class CommentREST extends BaseREST {
 
     public function edit($idProject, $idTask, $idComment, $data) {
         
-        $currentProject = parent::authenticateProject();
+        $currentProject = parent::authenticateProject($idProject);
 
         if ($currentProject->getId() != $idProject) {
             parent::sendError(403, 'You are not allowed to access this project');
@@ -67,7 +67,7 @@ class CommentREST extends BaseREST {
 
     public function add ($idProject, $idTask, $data) {
         
-        $currentProject = parent::authenticateProject();
+        $currentProject = parent::authenticateProject($idProject);
 
         if ($currentProject->getId() != $idProject) {
             parent::sendError(403, 'You are not allowed to access this project');
@@ -103,7 +103,7 @@ class CommentREST extends BaseREST {
 
     public function getAll($idProject, $idTask) {
         
-        $currentProject = parent::authenticateProject();
+        $currentProject = parent::authenticateProject($idProject);
 
         if ($currentProject->getId() != $idProject) {
             parent::sendError(403, 'You are not allowed to access this project');
@@ -134,7 +134,7 @@ class CommentREST extends BaseREST {
 
     public function remove($idProject, $idTask, $idComment) {
         
-        $currentProject = parent::authenticateProject();
+        $currentProject = parent::authenticateProject($idProject);
 
         if ($currentProject->getId() != $idProject) {
             parent::sendError(403, 'You are not allowed to access this project');

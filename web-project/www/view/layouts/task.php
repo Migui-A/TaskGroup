@@ -502,10 +502,10 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                 
                 <div class="form-group"><label for="edit-role-select"><?= $i18n_messages['role'] ?></label>
                     <select id="edit-role-select" name="rol_user" required>
-                        <option value="">-- <?= $i18n_messages['role'] ?> --</option>
-                        <option value="admin"><?= $i18n_messages['role_admin'] ?> (<?= $i18n_messages['role_admin_description'] ?>)</option>
-                        <option value="creator"><?= $i18n_messages['role_creator'] ?> (<?= $i18n_messages['role_creator_description'] ?>)</option>
-                        <option value="lector"><?= $i18n_messages['role_viewer'] ?> (<?= $i18n_messages['role_viewer_description'] ?>)</option>
+                        <option value="" selected>-- <?= $i18n_messages['role'] ?> --</option>
+                        <option value="1"><?= $i18n_messages['role_admin'] ?> (<?= $i18n_messages['role_admin_description'] ?>)</option>
+                        <option value="2"><?= $i18n_messages['role_creator'] ?> (<?= $i18n_messages['role_creator_description'] ?>)</option>
+                        <option value="3"><?= $i18n_messages['role_viewer'] ?> (<?= $i18n_messages['role_viewer_description'] ?>)</option>
                     </select>
                 </div>
 
@@ -524,7 +524,8 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                     class="modal-close-btn" aria-label="Cerrar">&times;</button>
             </div>
             <p class="modal-subtitle"><?= $i18n_messages['delete_project_warning'] ?></p>
-            <form method="POST" action="index.php?controller=project&action=remove">
+            <div id="delete-project-alert" class="alert-message"></div>
+            <form id="delete-project-form" method="POST" action="index.php?controller=project&action=remove">
                 <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
                 <div class="modal-actions" style="margin-top: 24px;"><button type="button" id="delete-modal-cancel-btn"
                         class="modal-btn btn-secondary"><?= $i18n_messages['cancel'] ?></button><button type="submit"

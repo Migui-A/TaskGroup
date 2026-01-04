@@ -49,7 +49,7 @@ class BaseREST {
 
     /**
      * Autentifica a un usuario que intenta acceder a TaskGroup
-     * @return User
+     * @return User Usuario autenticado
      */
     public function authenticateUser () {
         if (session_status() === PHP_SESSION_NONE) {
@@ -80,15 +80,21 @@ class BaseREST {
 
     /**
      * Autentifica que el usuaio logueado actualmente tiene acceso al proyecto seleccionado
+     * @param int $projectID ID del proyecto a verificar
      * @return Project Devuelve el proyecto que se quiere acceder (solo su identificador)
      */
-    public function authenticateProject() {
+    public function authenticateProject($projectID) {
 
         $currentUser = $this->authenticateUser();      // Autentificamos el usuario 
+        
+        // Solo actualizar si no existe o es diferente al proyecto actual
+        if (!isset($_SESSION["currentproject"]) || $_SESSION["currentproject"] != $projectID) {
+            $_SESSION["currentproject"] = $projectID;
+        }
 
-        if ($currentUser->getId() != null && $this->membershipDAO->isUserInProject($_SESSION["currentproject"], 
+        if ($currentUser->getId() != null && $this->membershipDAO->isUserInProject($projectID, 
             $currentUser->getId())) {       // Comprobamos que el usuario pertenece al proyecto actual
-            return new Project($_SESSION["currentproject"]);
+            return new Project($projectID);
         } else {
             header($_SERVER['SERVER_PROTOCOL'].' 403 FORBIDDEN');
             die('You are not allowed to access this project');
