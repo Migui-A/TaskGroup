@@ -663,6 +663,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
 
             // ID del usuario actual de PHP (necesario para marcar comentarios propios)
             const currentUserId = <?= $_SESSION["currentuser"] ?? 'null' ?>; 
+            const projId = <?= (int)$projId ?>; 
             
             // Mensajes i18n
             const i18n_no_comments = '<?= i18n('no_comments_yet') ?? 'Aún no hay comentarios. Sé el primero.' ?>';
@@ -834,21 +835,20 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
 
                                 try {
                                     saveBtnInline.disabled = true;
-                                    const formData = new FormData();
-                                    formData.append('comment_id', comment.id);
-                                    formData.append('content', newContent);
 
-                                    const response = await fetch('index.php?controller=comments&action=edit_comment', {
-                                        method: 'POST',
-                                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                                        body: formData
+                                    const response = await fetch(`/rest/project/${encodeURIComponent(projId)}/task/${encodeURIComponent(commentTaskIdInput.value)}/comment/${encodeURIComponent(comment.id)}`, {
+                                        method: 'PUT',
+                                        headers: { 
+                                            'Content-Type': 'application/json'
+                                        },
+                                        body: JSON.stringify({ content: newContent })
                                     });
 
                                     const text = await response.text();
                                     let data;
                                     try { data = JSON.parse(text); } catch (e) { throw new Error('Invalid JSON response'); }
 
-                                    if (response.ok && data.success) {
+                                    if (response.ok && data.comment) {
                                         // Actualizar DOM
                                         contentP.textContent = newContent;
                                         // Limpiar editor
@@ -857,7 +857,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                                         inlineError.remove();
                                         contentP.style.display = 'block';
                                     } else {
-                                        inlineError.textContent = data.message || '<?= i18n("error_editing_comment") ?? 'Error al editar el comentario.' ?>';
+                                        inlineError.textContent = data.error || '<?= i18n("error_editing_comment") ?? 'Error al editar el comentario.' ?>';
                                         inlineError.style.display = 'block';
                                     }
                                 } catch (err) {
@@ -913,8 +913,8 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                     commentsLoading.style.display = 'block';
                     commentError.style.display = 'none';
 
-                    // Petición AJAX para obtener comentarios (añadir cabecera X-Requested-With)
-                    const getCommentsUrl = `index.php?controller=comments&action=get_comments&task_id=${taskId}`;
+                    // Petición AJAX para obtener comentarios
+                    const getCommentsUrl = `/rest/project/${encodeURIComponent(projId)}/task/${encodeURIComponent(taskId)}/comments`;
                     console.debug('Fetching comments URL:', getCommentsUrl);
                     fetch(getCommentsUrl, {
                         headers: {
@@ -937,13 +937,13 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                             commentsLoading.style.display = 'none';
                             if (!response.ok) {
                                 console.error('get_comments server error', response.status, data);
-                                commentsList.innerHTML = `<p class="errorRegister">${data.message || 'Error'} </p>`;
+                                commentsList.innerHTML = `<p class="errorRegister">${data.error || 'Error'} </p>`;
                                 return;
                             }
-                            if (data.success) {
-                                renderComments(data.data.comments, false);
+                            if (data.comments) {
+                                renderComments(data.comments, false);
                             } else {
-                                commentsList.innerHTML = `<p class="errorRegister">${data.message}</p>`;
+                                commentsList.innerHTML = `<p class="errorRegister">Error al cargar comentarios</p>`;
                             }
                         })
                         .catch(err => {
@@ -972,18 +972,13 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                 const submitBtn = this.querySelector('button[type="submit"]');
                 submitBtn.disabled = true;
 
-                const formData = new FormData();
-                formData.append('task_id', commentTaskIdInput.value);
-                formData.append('content', content);
-
-                const addCommentUrl = 'index.php?controller=comments&action=add_comment';
-                console.debug('Posting comment to:', addCommentUrl, 'task_id=', commentTaskIdInput.value);
+                const addCommentUrl = `/rest/project/${encodeURIComponent(projId)}/task/${encodeURIComponent(commentTaskIdInput.value)}/comment`;
                 fetch(addCommentUrl, {
                     method: 'POST',
                     headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
+                        'Content-Type': 'application/json'
                     },
-                    body: formData
+                    body: JSON.stringify({ content: content })
                 })
                 .then(response => {
                     console.debug('add_comment response status:', response.status, response.statusText);
@@ -1001,16 +996,16 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                     submitBtn.disabled = false; // Habilitar botón
                     if (!response.ok) {
                         console.error('add_comment server error', response.status, data);
-                        commentError.textContent = data.message || `${i18n_connection_error} al enviar el comentario.`;
+                        commentError.textContent = data.error || `${i18n_connection_error} al enviar el comentario.`;
                         commentError.style.display = 'block';
                         return;
                     }
-                    if (data.success) {
+                    if (data.comment) {
                         commentContentInput.value = ''; // Limpiar el textarea
                         // Añadir el nuevo comentario a la lista
-                        renderComments([data.data.comment], true);
+                        renderComments([data.comment], true);
                     } else {
-                        commentError.textContent = data.message;
+                        commentError.textContent = 'Error al añadir comentario';
                         commentError.style.display = 'block';
                     }
                 })
@@ -1075,21 +1070,19 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
 
                 try {
                     saveEditCommentBtn.disabled = true;
-                    const formData = new FormData();
-                    formData.append('comment_id', window.currentEditCommentId);
-                    formData.append('content', newContent);
 
-                    console.log('Sending edit request with formData:', {
+                    console.log('Sending edit request:', {
                         comment_id: window.currentEditCommentId,
                         content: newContent
                     });
 
-                    const response = await fetch('index.php?controller=comments&action=edit_comment', {
-                        method: 'POST',
+                    const response = await fetch(`/rest/project/${encodeURIComponent(projId)}/task/${encodeURIComponent(commentTaskIdInput.value)}/comment/${encodeURIComponent(window.currentEditCommentId)}`, {
+                        method: 'PUT',
                         headers: {
-                            'X-Requested-With': 'XMLHttpRequest'
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Content-Type': 'application/json'
                         },
-                        body: formData
+                        body: JSON.stringify({ content: newContent })
                     });
 
                     console.log('Edit response status:', response.status, response.statusText);
@@ -1106,7 +1099,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                     
                     console.log('Edit response:', data);
                     
-                    if (data.success) {
+                    if (response.ok && data.comment) {
                         // Actualizar el comentario en el DOM
                         const commentElement = document.querySelector(`[data-comment-id="${window.currentEditCommentId}"]`);
                         if (commentElement) {
@@ -1154,19 +1147,15 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
             confirmDeleteCommentBtn.addEventListener('click', async () => {
                 try {
                     confirmDeleteCommentBtn.disabled = true;
-                    const formData = new FormData();
-                    formData.append('comment_id', window.currentDeleteCommentId);
 
-                    const response = await fetch('index.php?controller=comments&action=delete_comment', {
-                        method: 'POST',
+                    const response = await fetch(`/rest/project/${encodeURIComponent(projId)}/task/${encodeURIComponent(commentTaskIdInput.value)}/comment/${encodeURIComponent(window.currentDeleteCommentId)}`, {
+                        method: 'DELETE',
                         headers: {
                             'X-Requested-With': 'XMLHttpRequest'
-                        },
-                        body: formData
+                        }
                     });
 
-                    const data = await response.json();
-                    if (data.success) {
+                    if (response.ok) {
                         // Eliminar el comentario del DOM
                         const commentElement = document.querySelector(`[data-comment-id="${window.currentDeleteCommentId}"]`);
                         if (commentElement) {
@@ -1182,6 +1171,8 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                         commentError.textContent = '';
                         commentError.style.display = 'none';
                     } else {
+                        const data = await response.json().catch(() => ({}));
+                        throw new Error(data.error || 'Error al eliminar comentario');
                         commentError.textContent = data.message || '<?= i18n('error_deleting_comment') ?? 'Error al eliminar el comentario.' ?>';
                         commentError.style.display = 'block';
                         deleteCommentModal.classList.add('hidden');
