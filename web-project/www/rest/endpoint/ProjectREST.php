@@ -189,8 +189,7 @@ class ProjectREST extends BaseREST {
         $idProject);
 
 
-        header('Content-Type: application/json');
-        echo json_encode([
+        parent::sendResponse(200, [
             'project' => $project,
             'stats' => $stats,
             'tasks' => $tasksToView,
@@ -230,7 +229,35 @@ class ProjectREST extends BaseREST {
                 $this->membershipDAO->create($project->getCreator(), 
                 $newProjectID, 1);
 
-                header($_SERVER['SERVER_PROTOCOL'].' 201 Created');
+                $creatorUser = $this->userDAO->get($project->getCreator());
+                
+                // Enviamos respuesta con los datos del nuevo proyecto
+                parent::sendResponse(201, [
+                    'project' => [
+                        'id' => $newProjectID,
+                        'creator' => $project->getCreator(),
+                        'name' => $project->getName(),
+                        'description' => $project->getDescription()
+                    ],
+                    'stats' => [
+                        'total_tasks' => 0,
+                        'num_tasks_pending' => 0,
+                        'num_tasks_completed' => 0,
+                        'percent' => 0
+                    ],
+                    'tasks' => [],
+                    'members' => [
+                        [
+                            'id' => $project->getCreator(),
+                            'role' => 1,
+                            'alias' => $creatorUser['username'],
+                            'percent' => 0,
+                            'tasks_completed' => 0,
+                            'total_tasks' => 0
+                        ]
+                    ],
+                    'user_role' => 1
+                ]);
 
             } catch (ValidationException $ve) {     // Si hay error de validación
                 $errors =  $ve->getErrors();
@@ -264,7 +291,7 @@ class ProjectREST extends BaseREST {
 
         unset($_SESSION["currentproject"]);   // Eliminamos la variable del ID del proyecto
 
-        header($_SERVER['SERVER_PROTOCOL'] . ' 200 OK');
+        parent::sendResponse(200, ['project_id' => $idProject], 'Project successfully deleted');
 
     }
 }

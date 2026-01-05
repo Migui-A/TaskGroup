@@ -93,12 +93,20 @@ class TaskREST extends BaseREST {
                 $task->checkAttributes();   // Comprobamos los atributos
 
                 // Si todo es correcto, creamos la tarea y actualizamos estadisticas
-                $this->taskDAO->create($task->getId_project(), $task->getId_user(), $task->getName(), $task->getPriority());
+                $newTaskID = $this->taskDAO->create($task->getId_project(), $task->getId_user(), $task->getName(), $task->getPriority());
                 $this->statsDAO->updateAddTaskPending($task->getId_project());
 
-                http_response_code(201);
-                header('Content-Type: application/json');
-                echo json_encode(['success' => true, 'message' => 'Task created successfully']);
+                parent::sendResponse(201, [
+                    'task' => [
+                        'id' => $newTaskID,
+                        'name' => $task->getName(),
+                        'state' => 0,
+                        'priority' => $task->getPriority(),
+                        'assigned_alias' => $data->task_user,
+                        'id_user' => $task->getId_user(),
+                        'comments' => []
+                    ]
+                ]);
 
             } catch (ValidationException $ve) {    // Si hay error de validación, lo enviamos
                 $errors =  $ve->getErrors();
@@ -156,10 +164,31 @@ class TaskREST extends BaseREST {
                         }
                     }
 
-                    // Si todo salio bien, devolvemos exito
-                    http_response_code(200);
-                    header('Content-Type: application/json');
-                    echo json_encode(['success' => true, 'message' => 'Task updated successfully']);
+                    // Si todo salio bien, devolvemos la tarea actualizada
+                    $taskComments = $this->commentDAO->getCommentsByTask($taskID);
+                    $comments = [];
+                    foreach ($taskComments as $tc) {
+                        $usernameUserComment = $this->userDAO->getUsername((int) $tc['id_user']);
+                        $comments[] = [
+                            'id' => (int) $tc['id'],
+                            'id_task' => $taskID,
+                            'user_alias' => $usernameUserComment,
+                            'content' => $tc['content'],
+                            'created_at' => $tc['created_at'],
+                        ];
+                    }
+
+                    parent::sendResponse(200, [
+                        'task' => [
+                            'id' => $task->getId(),
+                            'name' => $task->getName(),
+                            'state' => $task->isState(),
+                            'priority' => $task->getPriority(),
+                            'assigned_alias' => $this->userDAO->getUsername($task->getId_user()),
+                            'id_user' => $task->getId_user(),
+                            'comments' => $comments
+                        ]
+                    ]);
 
                 } catch (ValidationException $ve) {     // Si hay error de validación, lo enviamos
                     $errors =  $ve->getErrors();
@@ -204,9 +233,7 @@ class TaskREST extends BaseREST {
                     $this->statsDAO->updateDeleteTaskPending($projectID);
                 }
 
-                http_response_code(200);
-                header('Content-Type: application/json');
-                echo json_encode(['success' => true, 'message' => 'Task deleted successfully']);
+                parent::sendResponse(200, ['task_id' => $taskID], 'Task deleted successfully');
 
             } catch (Exception $e) {    // Si hay otro tipo de error, enviamos error 500
                 $this->sendError(500, 'An error occurred while deleting the task');
@@ -253,9 +280,12 @@ class TaskREST extends BaseREST {
                     }
                 }
 
-                http_response_code(200);
-                header('Content-Type: application/json');
-                echo json_encode(['success' => true, 'message' => 'Task state toggled successfully']);
+                parent::sendResponse(200, [
+                    'task' => [
+                        'id' => $taskID,
+                        'state' => $newStateInt
+                    ]
+                ]);
             
             } catch (Exception $e) {    // Si hay otro tipo de error, enviamos error 500
                 $this->sendError(500, 'An error occurred while toggling the task state');

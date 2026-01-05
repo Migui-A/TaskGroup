@@ -87,10 +87,20 @@ class CommentREST extends BaseREST {
                         $comment->checkAttributes();    // Validamos los atributos
                         
                         $this->commentDAO->update($comment->getId(), $comment->getContent());
-                        header($_SERVER['SERVER_PROTOCOL'].' 200 OK');
 
                         $commentDB = $this->commentDAO->get($idComment);
-                        echo json_encode(['comment' => $commentDB]);
+                        $userAlias = $this->userDAO->getUsername($commentDB['id_user']);
+                        
+                        parent::sendResponse(200, [
+                            'comment' => [
+                                'id' => (int) $commentDB['id'],
+                                'id_task' => (int) $commentDB['id_task'],
+                                'id_user' => (int) $commentDB['id_user'],
+                                'user_alias' => $userAlias,
+                                'content' => $commentDB['content'],
+                                'created_at' => $commentDB['created_at']
+                            ]
+                        ]);
 
                     } catch (ValidationException $ve) {     // Si hay error de validación
                         $errors =  $ve->getErrors();
@@ -131,17 +141,18 @@ class CommentREST extends BaseREST {
                 $newId = $this->commentDAO->create($comment->getTaskId(), $comment->getUserId(), $comment->getContent());
         
                 $userAlias = $this->userDAO->getUsername($comment->getUserId());        // Obtenemos el alias del usuario
-                $commentAdded = [
-                    'id' => $newId,
-                    'id_task' => $comment->getTaskId(),
-                    'id_user' => $comment->getUserId(),
-                    'user_alias' => $userAlias,
-                    'content' => $comment->getContent(),
-                    'created_at' => $comment->getCreatedAt(),
-                ];
-
-                header($_SERVER['SERVER_PROTOCOL'].' 201 Created');
-                echo json_encode(['comment' => $commentAdded]);     // Devolvemos el comentario añadido
+                $commentCreated = $this->commentDAO->get($newId);
+                
+                parent::sendResponse(201, [
+                    'comment' => [
+                        'id' => $newId,
+                        'id_task' => $comment->getTaskId(),
+                        'id_user' => $comment->getUserId(),
+                        'user_alias' => $userAlias,
+                        'content' => $comment->getContent(),
+                        'created_at' => $commentCreated['created_at']
+                    ]
+                ]);
 
             } catch (ValidationException $ve) {    // Si hay error de validación
                 $errors =  $ve->getErrors();
@@ -183,8 +194,8 @@ class CommentREST extends BaseREST {
                     'created_at' => $comment['created_at'],
                 ];
             }   
-            header($_SERVER['SERVER_PROTOCOL'].' 200 OK');
-            echo json_encode(['comments' => $commentsToRet]);       // Devolvemos los comentarios obtenidos
+            
+            parent::sendResponse(200, ['comments' => $commentsToRet]);
         
         } catch (Exception $e) {    // Cualquier otro error desconocido 500
             parent::sendError(500, $e->getMessage());
@@ -215,7 +226,7 @@ class CommentREST extends BaseREST {
                 
                 try {
                     $this->commentDAO->delete($idComment);
-                    header($_SERVER['SERVER_PROTOCOL'].' 200 OK');
+                    parent::sendResponse(200, ['comment_id' => $idComment], 'Comment deleted successfully');
 
                 } catch (Exception $e) {    // Cualquier otro error desconocido 500
                     parent::sendError(500, $e->getMessage());

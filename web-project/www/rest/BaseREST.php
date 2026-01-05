@@ -35,6 +35,34 @@ class BaseREST {
         $this->membershipDAO = new MembershipDAO();
     }
 
+
+    /**
+     * Envia una respuesta en formato JSON
+     * @param mixed $statusCode Codigo HTTP de la respuesta 
+     * @param mixed $data Datos a enviar en la respuesta
+     * @param mixed $message Mensaje a enviar en la respuesta
+     * @return never
+     */
+    public function sendResponse($statusCode = 200, $data = null, $message = null) {
+        http_response_code($statusCode);
+        header('Content-Type: application/json');
+
+        $payload = [
+            'success' => ($statusCode >= 200 && $statusCode < 300),
+        ];
+
+        if ($data !== null) {
+            $payload['data'] = $data;
+        }
+
+        if ($message !== null) {
+            $payload['message'] = $message;
+        }
+
+        die(json_encode($payload));
+
+    }
+
     /**
      * Envía un error de respuesta en formato JSON y termina la ejecución
      * @param int $statusCode Código HTTP de error (400, 403, 404, etc.)
@@ -44,7 +72,21 @@ class BaseREST {
     public function sendError($statusCode, $message) {
         http_response_code($statusCode);
         header('Content-Type: application/json');
-        die(json_encode(['errors' => $message]));
+
+        $payload = [
+            'success' => false,
+        ];
+
+        if (is_array($message)) {
+            // Permite pasar un array asociativo de errores de validación
+            $payload['errors'] = $message;
+        } else {
+            // Para mensajes simples, lo exponemos en errors y message
+            $payload['errors'] = ['message' => $message];
+            $payload['message'] = $message;
+        }
+
+        die(json_encode($payload));
     }
 
     /**
