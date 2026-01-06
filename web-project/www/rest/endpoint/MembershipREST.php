@@ -77,7 +77,7 @@ class MembershipREST extends BaseREST {
     public function dashboard($idUser) {
         
         $currentUser = parent::authenticateUser();
-        if ($currentUser->getId() !== $idUser) {
+        if ($currentUser->getId() != $idUser) {  // Use loose comparison for string/int match
             parent::sendError(403, 'You are not allowed to access this resource');
         }
 
@@ -122,8 +122,9 @@ class MembershipREST extends BaseREST {
         $username = $this->userDAO->getUsername($idUser);
         $email = $this->userDAO->getEmail($idUser);
         $user = [
-            "name"=> $username,
-            "email"=> $email
+            "id" => $idUser,
+            "username" => $username,
+            "email" => $email
         ];
 
         // ------------------------- Envio de categorias ----------------------------------

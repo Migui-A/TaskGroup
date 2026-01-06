@@ -47,8 +47,13 @@ class UserREST extends BaseREST {
             }
             $_SESSION['currentuser'] = $currentUser->getId();
             
-            //Enviamos respuesta de éxito 
-            parent::sendResponse(200);
+            //Enviamos respuesta de éxito con datos del usuario
+            parent::sendResponse(200, [
+                'user' => [
+                    'id' => $currentUser->getId(),
+                    'username' => $currentUser->getUsername()
+                ]
+            ]);
         } else {
             parent::sendError(401, ['loginFallido' => i18n('login_error') ?? 'Usuario o contraseña incorrectos']);
         }
