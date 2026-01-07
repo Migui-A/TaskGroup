@@ -9,6 +9,7 @@
 
 import IndexComponent from './components/IndexComponent.js';
 import DashboardComponent from './components/dashboardComponent.js';
+import TaskComponent from './components/taskComponent.js';
 
 (function init() {
   if (!window.Fronty) {
@@ -26,11 +27,19 @@ import DashboardComponent from './components/dashboardComponent.js';
     'router-contents'
   );
 
+
   router.setRouterConfig({
     auth: { component: new IndexComponent(null), title: 'Auth' },
     dashboard: { component: new DashboardComponent(null), title: 'Dashboard' },
+    task: { component: new TaskComponent(null), title: 'Task' },
     defaultRoute: 'auth'
   });
 
+
   router.start();
+  
+  // Optional: keep hashchange listener if needed later (no logs)
+  window.addEventListener('hashchange', () => {
+    // placeholder for future route-specific handling
+  });
 })();

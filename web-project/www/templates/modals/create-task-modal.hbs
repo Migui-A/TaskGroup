@@ -1,0 +1,41 @@
+<div id="create-task-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>{{create_new_task_title}}</h2>
+            <button id="modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+        </div>
+        <p class="modal-subtitle">{{add_new_task}}</p>
+        <div id="create-task-alert" class="alert-message"></div>
+        <form id="create-task-form">
+            <input type="hidden" name="project_id" value="{{project.id}}">
+            <div class="form-group">
+                <label for="task-name">{{task_name}}</label>
+                <input type="text" id="task-name" name="task-name"
+                    placeholder="{{task_placeholder}}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="task-user">{{task_user}}</label>
+                <select id="task-user" name="task-user">
+                    {{#each members}}
+                        <option value="{{this.alias}}">{{this.alias}}</option>
+                    {{/each}}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="task-priority">{{task_priority}}</label>
+                <select id="task-priority" name="task-priority">
+                    <option value="1">{{priority_low}}</option>
+                    <option value="2" selected>{{priority_medium}}</option>
+                    <option value="3">{{priority_high}}</option>
+                </select>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" id="modal-cancel-btn" class="modal-btn btn-secondary">{{cancel}}</button>
+                <button type="submit" class="modal-btn btn-primary">{{create_task}}</button>
+            </div>
+        </form>
+    </div>
+</div>

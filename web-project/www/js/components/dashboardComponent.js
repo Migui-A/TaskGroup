@@ -9,6 +9,9 @@
 
 import DashboardModel from '../models/dashboardModel.js';
 
+// Global guard to avoid duplicate document-level listeners across instances
+let dashboardGlobalListenersRegistered = false;
+
 class DashboardComponent extends Fronty.ModelComponent {
     constructor(htmlNodeId) {
         const model = new DashboardModel();
@@ -17,6 +20,7 @@ class DashboardComponent extends Fronty.ModelComponent {
         self = this;
 
         this.model = model;
+        this.eventListenersRegistered = false;
         this.compiledTemplates = { 
             dashboard: null, 
             projectModal: null, 
@@ -31,27 +35,25 @@ class DashboardComponent extends Fronty.ModelComponent {
             this.model.setFilterCategory(category);
             this._updateCategoryFiltering();
         });
-
-        // Event delegation: category filter
-        this.addEventListener('click', '.category-chip', (e) => {
-            const chip = e.target.closest('.category-chip');
-            if (!chip) return;
-            const category = chip.getAttribute('data-category');
-            this.model.setFilterCategory(category);
-            this._updateCategoryFiltering();
-        });
         
         // Project card click - navigate to project when clicking anywhere on card
         this.addEventListener('click', '.project-card', (e) => {
-            // Don't navigate if clicking on buttons, links, or form elements
-            if (e.target.closest('button, input, textarea, select, a, form')) return;
+            // Find the card, handling nested elements like icons and text spans
             const card = e.target.closest('.project-card');
             if (!card) return;
-            const link = card.querySelector('.project-title-link');
+            
+            // Don't navigate if clicking on buttons, inputs, or form elements
+            if (e.target.closest('button, input, textarea, select, form')) return;
+            
+            // Find project link - traverse up from click target to find link or get from card
+            let link = e.target.closest('.project-title-link');
+            if (!link) {
+                link = card.querySelector('.project-title-link');
+            }
+            
             if (link) {
                 const projectId = link.getAttribute('data-project-id');
-                console.log('Navigate to project:', projectId);
-                // TODO: Navigate to project view
+                window.location.hash = `#task?id=${projectId}`;
             }
         });
 
@@ -106,6 +108,7 @@ class DashboardComponent extends Fronty.ModelComponent {
 
         // Profile form submit
         this.addEventListener('submit', '#profile-form', async (e) => {
+            e.preventDefault();
             const form = e.target.closest('#profile-form');
             if (!form) return;
             const username = (form.querySelector('#alias-input') || { value: '' }).value.trim();
@@ -138,7 +141,6 @@ class DashboardComponent extends Fronty.ModelComponent {
             this.model.setLoading(true);
             try {
                 const result = await this._updateProfileAPI(username, email, currentPassword, newPassword);
-                console.log('Profile update result:', result);
                 if (result.success) {
                     const successMessage = result.message || 'Perfil actualizado exitosamente';
                     this._showProfileAlert(successMessage, 'success');
@@ -203,10 +205,12 @@ class DashboardComponent extends Fronty.ModelComponent {
             } catch (err) {
                 console.error('Error during logout:', err);
             } finally {
-                // Clear localStorage
+                // Clear localStorage and sessionStorage
                 localStorage.removeItem('currentUser');
-                // Navigate to auth route in SPA
-                window.location.hash = '#auth';
+                sessionStorage.clear();
+                // Forzar recarga completa para limpiar contexto SPA y cookies
+                window.location.replace(window.location.pathname + '#auth');
+                window.location.reload();
             }
         });
 
@@ -230,20 +234,23 @@ class DashboardComponent extends Fronty.ModelComponent {
 
         // Project card click to navigate
         this.addEventListener('click', '.project-title-link', (e) => {
+            e.preventDefault();
             const link = e.target.closest('.project-title-link');
             if (!link) return;
             const projectId = link.getAttribute('data-project-id');
-            // TODO: Navigate to project view
-            console.log('Navigate to project:', projectId);
+            window.location.hash = `#task?id=${projectId}`;
         });
 
-        // Auto-close language dropdown when clicking outside
-        document.addEventListener('click', (e) => {
-            const langSelector = document.querySelector('.language-selector');
-            if (langSelector && !langSelector.contains(e.target)) {
-                langSelector.classList.remove('active');
-            }
-        });
+        // Auto-close language dropdown when clicking outside (register once globally)
+        if (!dashboardGlobalListenersRegistered) {
+            document.addEventListener('click', (e) => {
+                const langSelector = document.querySelector('.language-selector');
+                if (langSelector && !langSelector.contains(e.target)) {
+                    langSelector.classList.remove('active');
+                }
+            });
+            dashboardGlobalListenersRegistered = true;
+        }
     }
     
     afterRender() {
@@ -341,6 +348,11 @@ class DashboardComponent extends Fronty.ModelComponent {
 
     async _loadTemplates() {
         try {
+            // Registrar helper para obtener valor con default de 0
+            Handlebars.registerHelper('defaultZero', function(value) {
+                return value !== undefined && value !== null ? value : 0;
+            });
+
             const dashboardHTML = await (await fetch('templates/dashboard.hbs')).text();
             const projectModalHTML = await (await fetch('templates/modals/project-modal.hbs')).text();
             const profileModalHTML = await (await fetch('templates/modals/profile-modal.hbs')).text();
@@ -357,6 +369,7 @@ class DashboardComponent extends Fronty.ModelComponent {
 
     async _loadDashboardData() {
         try {
+            console.log('[DashboardComponent] _loadDashboardData called');
             // Get current user from localStorage
             const currentUserData = localStorage.getItem('currentUser');
             if (!currentUserData) {
@@ -374,7 +387,6 @@ class DashboardComponent extends Fronty.ModelComponent {
                 if (response.status === 403 || response.status === 401) {
                     // Session expired or unauthorized, clear localStorage and redirect
                     localStorage.removeItem('currentUser');
-                    console.error('Authentication failed, redirecting to login');
                     window.location.hash = '#auth';
                     return;
                 }
@@ -507,6 +519,11 @@ class DashboardComponent extends Fronty.ModelComponent {
         };
 
         const categoryCountMap = {};
+        // Inicializar todas las categorías con 0
+        this.model.categories.forEach(cat => {
+            categoryCountMap[cat] = 0;
+        });
+        // Contar proyectos por categoría
         this.model.projects.forEach(p => {
             const cat = p.category_name || 'Sin categoría';
             categoryCountMap[cat] = (categoryCountMap[cat] || 0) + 1;
@@ -609,15 +626,15 @@ class DashboardComponent extends Fronty.ModelComponent {
         const alert = document.getElementById('profile-alert');
         if (alert) {
             alert.textContent = message;
-            alert.className = `alert-message alert-${type}`;
-            alert.style.display = 'block';
+            alert.classList.remove('alert-success', 'alert-error');
+            alert.classList.add('show', `alert-${type}`);
         }
     }
 
     _hideProfileAlert() {
         const alert = document.getElementById('profile-alert');
         if (alert) {
-            alert.style.display = 'none';
+            alert.classList.remove('show', 'alert-success', 'alert-error');
             alert.textContent = '';
         }
     }

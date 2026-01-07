@@ -303,9 +303,6 @@ body {
     background-color: var(--color-bg-light);
     color: var(--color-text-dark);
     line-height: 1.5;
-    overflow-x: hidden;
-    /* ¡Clave para prevenir el scroll horizontal de la página! */
-    width: 100vw;
 }
 
 h1,

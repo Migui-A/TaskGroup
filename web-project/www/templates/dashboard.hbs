@@ -40,7 +40,7 @@
                 <button class="category-chip" data-category="{{this.name}}">
                     <span class="chip-dot" style="background-color: {{lookup ../categoryColorMap this.name}};"></span>
                     <span class="chip-name">{{this.name}}</span>
-                    <span class="chip-count">{{lookup ../categoryCountMap this.name}}</span>
+                    <span class="chip-count">{{defaultZero (lookup ../categoryCountMap this.name)}}</span>
                 </button>
                 {{/each}}
             </div>

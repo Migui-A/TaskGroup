@@ -1,0 +1,34 @@
+<div id="remove-users-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>{{remove_users_from_project}}</h2>
+            <button id="remove-users-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+        </div>
+        <p class="modal-subtitle">{{select_users_to_remove}}</p>
+        <div id="remove-users-alert" class="alert-message"></div>
+        <form id="remove-users-form">
+            <input type="hidden" name="project_id" value="{{project.id}}">
+            
+            <div class="users-checkbox-container">
+                {{#each members}}
+                    {{#unless (isCurrentUser this.id ../currentUserId)}}
+                    <div class="user-checkbox-item">
+                        <input type="checkbox" id="user-{{this.id}}" 
+                               name="users_to_delete[]" 
+                               value="{{this.alias}}">
+                        <label for="user-{{this.id}}">{{this.alias}}</label>
+                    </div>
+                    {{/unless}}
+                {{/each}}
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" id="remove-users-modal-cancel-btn" class="modal-btn btn-secondary">{{cancel}}</button>
+                <button type="submit" class="modal-btn delete-confirm-btn">
+                    <span class="material-symbols-outlined">person_remove</span>
+                    {{remove_users}}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

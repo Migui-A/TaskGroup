@@ -10,6 +10,9 @@
 import IndexModel from '../models/indexModel.js';
 // import DashboardComponent from './dashboardComponent.js';
 
+// Global guard to avoid duplicate document-level listeners across instances
+let indexGlobalListenersRegistered = false;
+
 class IndexComponent extends Fronty.ModelComponent {
     constructor(htmlNodeId) {
         const model = new IndexModel();
@@ -19,6 +22,7 @@ class IndexComponent extends Fronty.ModelComponent {
         this.dashboardComponent = null;
 
         this.model = model;
+        this.eventListenersRegistered = false;
         this.compiledTemplates = { login: null, register: null };
 
         // Event wiring (delegated on the component root)
@@ -30,6 +34,7 @@ class IndexComponent extends Fronty.ModelComponent {
         });
 
         this.addEventListener('submit', '#login-form', async (e) => {
+            e.preventDefault();
             const form = e.target.closest('#login-form');
             if (!form) return;
             const username = (form.querySelector('#alias') || { value: '' }).value.trim();
@@ -62,6 +67,7 @@ class IndexComponent extends Fronty.ModelComponent {
         });
 
         this.addEventListener('submit', '#register-form', async (e) => {
+            e.preventDefault();
             const form = e.target.closest('#register-form');
             if (!form) return;
             const username = (form.querySelector('#alias-reg') || { value: '' }).value.trim();
@@ -122,15 +128,32 @@ class IndexComponent extends Fronty.ModelComponent {
     }
 
     async onStart() {
+        // Clear any login errors from previous session
+        this.model.clearMessages();
+        // Reset to login view when component starts
+        this.model.setView('login');
+        
         await this._loadTemplates();
-        // Auto-close language dropdown when clicking outside
-        document.addEventListener('click', (e) => {
-            const langSelector = document.querySelector('.language-selector-index');
-            if (langSelector && !langSelector.contains(e.target)) {
-                langSelector.classList.remove('active');
-            }
-        });
+        // Auto-close language dropdown when clicking outside (register once)
+        if (!indexGlobalListenersRegistered) {
+            document.addEventListener('click', (e) => {
+                const langSelector = document.querySelector('.language-selector-index');
+                if (langSelector && !langSelector.contains(e.target)) {
+                    langSelector.classList.remove('active');
+                }
+            });
+            indexGlobalListenersRegistered = true;
+        }
         this.render();
+    }
+    
+    onStop() {
+        // Clean up any error messages when leaving auth
+        const loginErrors = document.getElementById('login-errors');
+        if (loginErrors) {
+            loginErrors.textContent = '';
+            loginErrors.style.display = 'none';
+        }
     }
 
     _getI18nData() {

@@ -1,0 +1,17 @@
+<div id="delete-project-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>{{delete_project_title}}</h2>
+            <button id="delete-project-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+        </div>
+        <p class="modal-subtitle">{{delete_project_warning}}</p>
+        <div id="delete-project-alert" class="alert-message"></div>
+        <form id="delete-project-form">
+            <input type="hidden" name="project_id" value="{{project.id}}">
+            <div class="modal-actions" style="margin-top: 24px;">
+                <button type="button" id="delete-project-cancel-btn" class="modal-btn btn-secondary">{{cancel}}</button>
+                <button type="submit" name="delete_project" id="confirm-delete-project-btn" class="modal-btn delete-confirm-btn">{{delete}}</button>
+            </div>
+        </form>
+    </div>
+</div>

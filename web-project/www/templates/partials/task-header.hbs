@@ -1,0 +1,35 @@
+<header class="project-detail-header">
+    <div class="header-content">
+        <div class="project-info">
+            <a href="#dashboard" class="back-link">
+                <span class="material-symbols-outlined">arrow_back</span>
+                {{back_to_projects}}
+            </a>
+            <h1 class="project-name">{{project.name}}</h1>
+            <p class="project-subtitle">{{project.description}}</p>
+        </div>
+        <div class="project-actions">
+            {{#if (canDeleteProject userRole)}}
+            <button id="delete-project-btn" class="action-btn delete-btn js-open-delete-project-modal"
+                data-project-id="{{project.id}}">
+                <span class="material-symbols-outlined">delete</span>
+                <span class="btn-text">{{delete_project}}</span>
+            </button>
+            {{/if}}
+            {{#if (canAddUser userRole)}}
+            <button id="add-user-btn" class="action-btn add-user-btn js-open-add-user-modal"
+                data-project-id="{{project.id}}">
+                <span class="material-symbols-outlined">person_add</span>
+                <span class="btn-text">{{add_user}}</span>
+            </button>
+            {{/if}}
+            {{#if (canCreateTask userRole)}}
+            <button id="new-task-btn" class="action-btn new-task-btn js-open-create-task-modal"
+                data-project-id="{{project.id}}">
+                <span class="material-symbols-outlined">add</span>
+                <span class="btn-text">{{create_new_task}}</span>
+            </button>
+            {{/if}}
+        </div>
+    </div>
+</header>

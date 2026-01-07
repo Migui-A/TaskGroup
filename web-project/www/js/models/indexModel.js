@@ -61,6 +61,11 @@ class IndexModel extends Fronty.Model {
             m.errors.register = { username: null, email: null, password: null };
         });
     }
+    
+    clearMessages() {
+        // Alias for clearErrors for consistency with other components
+        this.clearErrors();
+    }
 }
 
 export default IndexModel;

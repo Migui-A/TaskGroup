@@ -1,0 +1,21 @@
+<div id="edit-comment-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>{{edit_comment_title}}</h2>
+            <button id="edit-comment-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+        </div>
+        <div id="edit-comment-alert" class="alert-message"></div>
+        <form id="edit-comment-form">
+            <input type="hidden" name="task_id" id="edit-comment-task-id" />
+            <input type="hidden" name="comment_id" id="edit-comment-id" />
+            <div class="form-group">
+                <label for="edit-comment-content">{{comment_content_label}}</label>
+                <textarea id="edit-comment-content" name="comment_content" rows="4" class="modal-input" placeholder="{{comment_placeholder}}"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" id="edit-comment-cancel-btn" class="modal-btn btn-secondary">{{cancel}}</button>
+                <button type="submit" id="edit-comment-save-btn" class="modal-btn btn-primary">{{save}}</button>
+            </div>
+        </form>
+    </div>
+</div>

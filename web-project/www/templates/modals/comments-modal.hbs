@@ -1,0 +1,49 @@
+<div id="comments-modal" class="modal-overlay hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="comments-task-name">{{comments_for}}: {{commentingTaskName}}</h2>
+      <button id="comments-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">×</button>
+    </div>
+    <p class="modal-subtitle">{{comments_subtitle}}</p>
+    <div id="comments-alert" class="alert-message"></div>
+
+    <div class="comments-list-container">
+      {{#if comments.length}}
+        <ul id="comments-list" class="comments-list">
+          {{#each comments}}
+            <li class="comment-item {{#if (isCurrentUser this.id_user @root.currentUserId)}}is-mine{{/if}}" data-original-content="{{this.content}}">
+              <span class="comment-avatar">{{initials this.user_alias}}</span>
+              <div class="comment-body">
+                <div class="comment-header">
+                  <span class="comment-author">{{this.user_alias}}</span>
+                  <span class="comment-date">{{this.created_at}}</span>
+                  {{#if (isCurrentUser this.id_user @root.currentUserId)}}
+                    <div class="comment-actions">
+                      <span class="material-symbols-outlined edit-icon js-edit-comment" data-comment-id="{{this.id}}" data-task-id="{{this.id_task}}">edit</span>
+                      <span class="material-symbols-outlined trash-icon js-delete-comment" data-comment-id="{{this.id}}" data-task-id="{{this.id_task}}">delete</span>
+                    </div>
+                  {{/if}}
+                </div>
+                <p class="comment-content">{{this.content}}</p>
+              </div>
+            </li>
+          {{/each}}
+        </ul>
+      {{else}}
+        <p class="no-comments">{{no_comments}}</p>
+      {{/if}}
+    </div>
+
+    <form id="comments-form" class="comment-form">
+      <input type="hidden" id="comment-task-id" name="task_id" value="">
+      <div class="form-group">
+        <label for="comment-content">{{add_comment}}</label>
+        <textarea id="comment-content" name="comment-content" placeholder="{{comment_placeholder}}" rows="3" required></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="comments-cancel-btn" class="modal-btn btn-secondary">{{cancel}}</button>
+        <button type="submit" id="add-comment-btn" class="modal-btn btn-primary">{{add_comment}}</button>
+      </div>
+    </form>
+  </div>
+</div>
