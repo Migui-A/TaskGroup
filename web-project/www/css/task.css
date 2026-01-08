@@ -620,7 +620,12 @@ li {
 }
 
 /* Asegurar que las tarjetas clave ocupen todo el ancho disponible */
-.summary-card,
+.summary-card {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-x: auto;
+}
 .members-card,
 .stats-card {
     width: 100%;

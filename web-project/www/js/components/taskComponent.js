@@ -47,16 +47,13 @@ class TaskComponent extends Fronty.ModelComponent {
             return alias.substring(0, 2).toUpperCase();
         });
 
-        Handlebars.registerHelper('getPriorityLabel', function(priority, options) {
-            // Get root context to access i18n
-            const root = (options && options.data && options.data.root) || {};
-            const i18n = root.i18n || root;
-            const map = {
-                1: i18n.priority_low || 'Baja',
-                2: i18n.priority_medium || 'Media',
-                3: i18n.priority_high || 'Alta'
+        Handlebars.registerHelper('getPriorityLabel', (priority) => {
+            const priorityMap = {
+                1: 'Baja',
+                2: 'Media',
+                3: 'Alta'
             };
-            return map[priority] || i18n.priority_medium || 'Media';
+            return priorityMap[priority] || 'Media';
         });
 
         Handlebars.registerHelper('getRoleLabel', function(role, options) {

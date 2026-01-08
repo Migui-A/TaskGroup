@@ -73,7 +73,7 @@ class DashboardComponent extends Fronty.ModelComponent {
             }
             if (link) {
                 const projectId = link.getAttribute('data-project-id');
-                window.location.hash = `#task?id=${projectId}`;
+                window.location.hash = `task?id=${projectId}`;
             }
             return;
         }
@@ -83,7 +83,7 @@ class DashboardComponent extends Fronty.ModelComponent {
         if (projectLink) {
             e.preventDefault();
             const projectId = projectLink.getAttribute('data-project-id');
-            window.location.hash = `#task?id=${projectId}`;
+            window.location.hash = `task?id=${projectId}`;
             return;
         }
 
@@ -113,7 +113,7 @@ class DashboardComponent extends Fronty.ModelComponent {
                 } finally {
                     localStorage.removeItem('currentUser');
                     sessionStorage.clear();
-                    window.location.replace(window.location.pathname + '#auth');
+                    window.location.replace(window.location.pathname + 'auth');
                     window.location.reload();
                 }
             })();
@@ -207,7 +207,7 @@ class DashboardComponent extends Fronty.ModelComponent {
                         setTimeout(() => {
                             this.model.toggleProjectModal(false);
                             if (result.data && result.data.project && result.data.project.id) {
-                                window.location.hash = `#task?id=${result.data.project.id}`;
+                                window.location.hash = `task?id=${result.data.project.id}`;
                             }
                             setTimeout(async () => {
                                 this._hideProjectAlert();
@@ -340,7 +340,7 @@ class DashboardComponent extends Fronty.ModelComponent {
             const currentUserData = localStorage.getItem('currentUser');
             if (!currentUserData) {
                 console.error('No user data found, redirecting to login');
-                window.location.hash = '#auth';
+                window.location.hash = 'auth';
                 return;
             }
             const currentUser = JSON.parse(currentUserData);
@@ -353,7 +353,7 @@ class DashboardComponent extends Fronty.ModelComponent {
                 if (response.status === 403 || response.status === 401) {
                     // Session expired or unauthorized, clear localStorage and redirect
                     localStorage.removeItem('currentUser');
-                    window.location.hash = '#auth';
+                    window.location.hash = 'auth';
                     return;
                 }
                 throw new Error(`HTTP error! status: ${response.status}`);

@@ -10,8 +10,27 @@
  */
 
 $i18n_messages = array(
+                // Comentarios/mensaxes para task.php
+                'loading_comments' => 'Cargando comentarios...',
+                'confirm_delete' => 'Confirmar eliminación',
+                'delete_comment_confirm' => '¿Seguro que queres eliminar este comentario? Esta acción non se pode desfacer.',
+                'cancel' => 'Cancelar',
+                'delete' => 'Eliminar',
+                'comments_for' => 'Comentarios para',
+                'comment_cannot_be_empty' => 'O comentario non pode estar baleiro.',
+                'comment_too_long' => 'O comentario é demasiado longo (máx. 500).',
+                'error_editing_comment' => 'Erro ao editar o comentario.',
+                'error_deleting_comment' => 'Erro ao eliminar o comentario.',
         'project_category_invalid' => 'A categoría seleccionada non é válida',
         'error_category_required' => 'A categoría é obrigatoria',
+        // Categorías de proxecto
+        'category_software' => 'Desenvolvemento',
+        'category_documentation' => 'Documentación',
+        'category_marketing' => 'Marketing',
+        'category_design' => 'Deseño',
+        'category_education' => 'Educación',
+        'category_research' => 'Investigación',
+        'category_other' => 'Outro',
     // Index / Login
     'welcome' => 'Benvido',
     'login_or_register' => 'Inicia sesión ou crea unha conta para comezar',

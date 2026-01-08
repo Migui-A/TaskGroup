@@ -102,7 +102,8 @@ $isRegister = $view->getVariable("isRegister") ?? false;   // Comprobamos si deb
         </div>
 
         <!-- FORMULARIO LOGIN -->
-        <form id="login-form" class="form <?= !$isRegister ? 'active' : '' ?>">
+        <form id="login-form" class="form <?= !$isRegister ? 'active' : '' ?>"
+              action="index.php?controller=user&amp;action=login" method="POST">
 
           <label for="alias"><?= $i18n_messages['alias'] ?></label>
           <input type="text" id="alias" name="username" placeholder="<?= $i18n_messages['login_alias_placeholder'] ?>">
@@ -125,15 +126,14 @@ $isRegister = $view->getVariable("isRegister") ?? false;   // Comprobamos si deb
           <!-- Error de inicio de sesión -->
           <?php if (isset($errors["loginFallido"])): ?>
             <p class="error"><?= $errors["loginFallido"] ?></p>
-          <?php else: ?>
-            <p id="error-login" class="error" style="display: none;"></p>
           <?php endif; ?>
 
           <button type="submit" class="btn btn-primary"><?= $i18n_messages['login'] ?></button>
         </form>
 
         <!-- FORMULARIO REGISTRO -->
-        <form id="register-form" class="form <?= $isRegister ? 'active' : '' ?>">
+        <form id="register-form" class="form <?= $isRegister ? 'active' : '' ?>"
+              action="index.php?controller=user&amp;action=register" method="POST">
 
           <label for="alias-reg"><?= $i18n_messages['alias'] ?></label>
           <input type="text" id="alias-reg" name="username" placeholder="<?= $i18n_messages['register_alias_placeholder'] ?>">
@@ -141,8 +141,6 @@ $isRegister = $view->getVariable("isRegister") ?? false;   // Comprobamos si deb
           <!-- Alias no valido -->
           <?php if (isset($errors["username"])): ?>
           <p class="errorRegister"><?= $errors["username"] ?></p>
-          <?php else: ?>
-          <p id="error-register-username" class="errorRegister" style="display: none;"></p>
           <?php endif; ?>
 
           <label for="correo-reg"><?= $i18n_messages['email'] ?></label>
@@ -151,8 +149,6 @@ $isRegister = $view->getVariable("isRegister") ?? false;   // Comprobamos si deb
           <!-- Email no valido -->
           <?php if (isset($errors["email"])): ?>
           <p class="errorRegister"><?= $errors["email"] ?></p>
-          <?php else: ?>
-          <p id="error-register-email" class="errorRegister" style="display: none;"></p>
           <?php endif; ?>
 
           <label for="password-reg"><?= $i18n_messages['password'] ?></label>
@@ -161,8 +157,6 @@ $isRegister = $view->getVariable("isRegister") ?? false;   // Comprobamos si deb
           <!-- Contraseña no valida -->
           <?php if (isset($errors["password"])): ?>
           <p class="errorRegister"><?= $errors["password"] ?></p>
-          <?php else: ?>
-          <p id="error-register-password" class="errorRegister" style="display: none;"></p>
           <?php endif; ?>
 
           <button type="submit" class="btn btn-primary"><?= $i18n_messages['register'] ?></button>

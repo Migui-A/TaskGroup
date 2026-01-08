@@ -13,7 +13,7 @@ $view = ViewManager::getInstance();
 $i18n = I18n::getInstance();
 $i18n_messages = $i18n->getAllMessages();
 
-// Función i18n() si no está definida globalmente
+
 if (!function_exists('i18n')) {
     function i18n($key)
     {
@@ -69,25 +69,6 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                 <h1 class="project-name"><?= htmlspecialchars($projName) ?></h1>
                 <p class="project-subtitle"><?= htmlspecialchars($projDesc) ?></p>
             </div>
-
-            <button class="theme-toggle-btn" aria-label="Cambiar tema" title="Cambiar tema">
-                <svg width="20" height="20" class="theme-icon sun-icon" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="5"></circle>
-                    <line x1="12" y1="1" x2="12" y2="3"></line>
-                    <line x1="12" y1="21" x2="12" y2="23"></line>
-                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                    <line x1="1" y1="12" x2="3" y2="12"></line>
-                    <line x1="21" y1="12" x2="23" y2="12"></line>
-                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                </svg>
-                <svg class="theme-icon moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
-                </svg>
-            </button>
 
             <div class="project-actions">
                 <?php if ($userRole === 1) { // Solo Admin ?>
@@ -337,7 +318,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
             </div>
             <p class="modal-subtitle"><?= $i18n_messages['modify_task_fields'] ?></p>
             <div id="edit-task-alert" class="alert-message"></div>
-            <form id="edit-task-form">
+            <form id="edit-task-form" action="index.php?controller=task&amp;action=edit" method="POST">
 
                 <input type="hidden" id="edit-task-id" name="id_task"
                     value="<?= htmlspecialchars($old['id_task'] ?? '') ?>">
@@ -396,7 +377,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
             </div>
             <p class="modal-subtitle"><?= $i18n_messages['add_new_task'] ?></p>
             <div id="create-task-alert" class="alert-message"></div>
-            <form id="create-task-form">
+            <form id="create-task-form" method="POST" action="index.php?controller=task&amp;action=add">
                 <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
                 <div class="form-group"><label for="task-name"><?= $i18n_messages['task_name'] ?></label><input
                         type="text" id="task-name" name="task-name"
@@ -442,7 +423,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
             </div>
             <p class="modal-subtitle"><?= $i18n_messages['introduce_user_email'] ?></p>
             <div id="add-user-alert" class="alert-message"></div>
-            <form id="add-user-form">
+            <form id="add-user-form" method="POST" action="index.php?controller=membership&action=add">
                 <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
                 <div class="form-group"><label for="user-email"><?= $i18n_messages['user_email'] ?></label><input
                         type="email" id="user-email" name="email"
@@ -451,9 +432,8 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
 
                 <div class="form-group"><label for="user-role"><?= $i18n_messages['role'] ?></label>
                     <select id="user-role" name="role" required>
-                        <option value="">-- <?= $i18n_messages['role'] ?> --</option>
                         <option value="1"><?= $i18n_messages['role_admin'] ?> (<?= $i18n_messages['role_admin_description'] ?>)</option>
-                        <option value="2" selected><?= $i18n_messages['role_creator'] ?> (<?= $i18n_messages['role_creator_description'] ?>)</option>
+                        <option value="2"><?= $i18n_messages['role_creator'] ?> (<?= $i18n_messages['role_creator_description'] ?>)</option>
                         <option value="3"><?= $i18n_messages['role_viewer'] ?> (<?= $i18n_messages['role_viewer_description'] ?>)</option>
                     </select>
                 </div>
@@ -480,7 +460,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
             </div>
             <p class="modal-subtitle"><?= $i18n_messages['select_users_to_remove'] ?></p>
             <div id="remove-users-alert" class="alert-message"></div>
-            <form id="remove-users-form">
+            <form id="remove-users-form" method="POST" action="index.php?controller=membership&action=deleteUsersFromProject">
                 <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
                 
                 <div style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; border-radius: 4px; padding: 10px;">
@@ -515,16 +495,15 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
             </div>
             <p class="modal-subtitle" id="edit-role-subtitle"></p>
             <div id="edit-role-alert" class="alert-message"></div>
-            <form id="edit-role-form">
+            <form id="edit-role-form" method="POST" action="index.php?controller=membership&action=editRoleUser">
                 <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
                 <input type="hidden" name="username_user" id="edit-role-username" value="">
                 
                 <div class="form-group"><label for="edit-role-select"><?= $i18n_messages['role'] ?></label>
                     <select id="edit-role-select" name="rol_user" required>
-                        <option value="" >-- <?= $i18n_messages['role'] ?> --</option>
-                        <option value="1"><?= $i18n_messages['role_admin'] ?> (<?= $i18n_messages['role_admin_description'] ?>)</option>
-                        <option value="2"><?= $i18n_messages['role_creator'] ?> (<?= $i18n_messages['role_creator_description'] ?>)</option>
-                        <option value="3"><?= $i18n_messages['role_viewer'] ?> (<?= $i18n_messages['role_viewer_description'] ?>)</option>
+                        <option value="admin"><?= $i18n_messages['role_admin'] ?> (<?= $i18n_messages['role_admin_description'] ?>)</option>
+                        <option value="creator"><?= $i18n_messages['role_creator'] ?> (<?= $i18n_messages['role_creator_description'] ?>)</option>
+                        <option value="lector"><?= $i18n_messages['role_viewer'] ?> (<?= $i18n_messages['role_viewer_description'] ?>)</option>
                     </select>
                 </div>
 
@@ -543,8 +522,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                     class="modal-close-btn" aria-label="Cerrar">&times;</button>
             </div>
             <p class="modal-subtitle"><?= $i18n_messages['delete_project_warning'] ?></p>
-            <div id="delete-project-alert" class="alert-message"></div>
-            <form id="delete-project-form">
+            <form method="POST" action="index.php?controller=project&action=remove">
                 <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
                 <div class="modal-actions" style="margin-top: 24px;"><button type="button" id="delete-modal-cancel-btn"
                         class="modal-btn btn-secondary"><?= $i18n_messages['cancel'] ?></button><button type="submit"
@@ -594,7 +572,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
             <div class="new-comment-form-container">
                 <form id="new-comment-form" class="new-comment-form">
                     <input type="hidden" name="task_id" id="comment-task-id">
-                    <textarea name="content" id="comment-content" placeholder="<?= i18n('add_comment_placeholder') ?? 'Escribe un comentario...' ?>" rows="4" required></textarea>
+                    <textarea name="content" id="comment-content" placeholder="<?= i18n('add_comment_placeholder') ?>" rows="4" required></textarea>
                     <p id="comment-error" class="errorRegister" style="display:none;width:100%;margin-top:6px;"></p>
 
                     <div class="new-comment-actions">
@@ -603,7 +581,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                                 <line x1="22" y1="2" x2="11" y2="13"></line>
                                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                             </svg>
-                            <?= i18n('add_comment') ?? 'Añadir Comentario' ?>
+                            <?= i18n('add_comment') ?>
                         </button>
                         <small class="hint">Ctrl + Enter para enviar</small>
                     </div>
@@ -616,16 +594,16 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
     <div id="edit-comment-modal" class="modal-overlay hidden" style="z-index: 2000 !important;">
         <div class="modal-content">
             <div class="modal-header">
-                <h2><?= i18n('edit_comment') ?? 'Editar Comentario' ?></h2>
+                <h2><?= i18n('edit_comment') ?></h2>
                 <button id="close-edit-comment-modal-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
             </div>
             <div class="modal-body">
-                <textarea id="edit-comment-content" placeholder="<?= i18n('edit_comment_placeholder') ?? 'Edita tu comentario...' ?>" rows="4"></textarea>
+                <textarea id="edit-comment-content" placeholder="<?= i18n('edit_comment_placeholder') ?>" rows="4"></textarea>
                 <p id="edit-comment-error" class="errorRegister" style="display:none;width:100%;margin-top:6px;"></p>
             </div>
             <div class="modal-footer">
-                <button id="cancel-edit-comment-btn" class="modal-btn btn-secondary"><?= i18n('cancel') ?? 'Cancelar' ?></button>
-                <button id="save-edit-comment-btn" class="modal-btn btn-primary"><?= i18n('save') ?? 'Guardar' ?></button>
+                <button id="cancel-edit-comment-btn" class="modal-btn btn-secondary"><?= i18n('cancel') ?></button>
+                <button id="save-edit-comment-btn" class="modal-btn btn-primary"><?= i18n('save') ?></button>
             </div>
         </div>
     </div>
@@ -682,12 +660,11 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
 
             // ID del usuario actual de PHP (necesario para marcar comentarios propios)
             const currentUserId = <?= $_SESSION["currentuser"] ?? 'null' ?>; 
-            const projId = <?= (int)$projId ?>; 
             
             // Mensajes i18n
-            const i18n_no_comments = '<?= i18n('no_comments_yet') ?? 'Aún no hay comentarios. Sé el primero.' ?>';
-            const i18n_connection_error = '<?= i18n('connection_error') ?? 'Error de conexión.' ?>';
-            const i18n_loading_comments = '<?= i18n('loading_comments') ?? 'Cargando comentarios...' ?>';
+            const i18n_no_comments = '<?= $i18n_messages['no_comments_yet'] ?? 'Aún no hay comentarios. Sé el primero.' ?>';
+            const i18n_connection_error = '<?= $i18n_messages['connection_error'] ?? 'Error de conexión.' ?>';
+            const i18n_loading_comments = '<?= $i18n_messages['loading_comments'] ?? 'Cargando comentarios...' ?>';
 
 
             // Función para formatear la fecha/hora
@@ -854,20 +831,21 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
 
                                 try {
                                     saveBtnInline.disabled = true;
+                                    const formData = new FormData();
+                                    formData.append('comment_id', comment.id);
+                                    formData.append('content', newContent);
 
-                                    const response = await fetch(`/rest/project/${encodeURIComponent(projId)}/task/${encodeURIComponent(commentTaskIdInput.value)}/comment/${encodeURIComponent(comment.id)}`, {
-                                        method: 'PUT',
-                                        headers: { 
-                                            'Content-Type': 'application/json'
-                                        },
-                                        body: JSON.stringify({ content: newContent })
+                                    const response = await fetch('index.php?controller=comments&action=edit_comment', {
+                                        method: 'POST',
+                                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                                        body: formData
                                     });
 
                                     const text = await response.text();
                                     let data;
                                     try { data = JSON.parse(text); } catch (e) { throw new Error('Invalid JSON response'); }
 
-                                    if (response.ok && data.comment) {
+                                    if (response.ok && data.success) {
                                         // Actualizar DOM
                                         contentP.textContent = newContent;
                                         // Limpiar editor
@@ -876,7 +854,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                                         inlineError.remove();
                                         contentP.style.display = 'block';
                                     } else {
-                                        inlineError.textContent = data.error || '<?= i18n("error_editing_comment") ?? 'Error al editar el comentario.' ?>';
+                                        inlineError.textContent = data.message || '<?= i18n("error_editing_comment") ?? 'Error al editar el comentario.' ?>';
                                         inlineError.style.display = 'block';
                                     }
                                 } catch (err) {
@@ -924,7 +902,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                     const taskName = this.getAttribute('data-task-name');
 
                     // Configurar el modal
-                    commentsTaskName.textContent = `<?= i18n('comments_for') ?? 'Comentarios para' ?>: ${taskName}`;
+                    commentsTaskName.textContent = `<?= $i18n_messages['comments_for'] ?? 'Comentarios para' ?>: ${taskName}`;
                     commentTaskIdInput.value = taskId;
                     commentsModal.classList.remove('hidden'); // Mostrar modal
                     commentsList.innerHTML = '';
@@ -932,8 +910,8 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                     commentsLoading.style.display = 'block';
                     commentError.style.display = 'none';
 
-                    // Petición AJAX para obtener comentarios
-                    const getCommentsUrl = `/rest/project/${encodeURIComponent(projId)}/task/${encodeURIComponent(taskId)}/comments`;
+                    // Petición AJAX para obtener comentarios (añadir cabecera X-Requested-With)
+                    const getCommentsUrl = `index.php?controller=comments&action=get_comments&task_id=${taskId}`;
                     console.debug('Fetching comments URL:', getCommentsUrl);
                     fetch(getCommentsUrl, {
                         headers: {
@@ -956,13 +934,13 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                             commentsLoading.style.display = 'none';
                             if (!response.ok) {
                                 console.error('get_comments server error', response.status, data);
-                                commentsList.innerHTML = `<p class="errorRegister">${data.error || 'Error'} </p>`;
+                                commentsList.innerHTML = `<p class="errorRegister">${data.message || 'Error'} </p>`;
                                 return;
                             }
-                            if (data.comments) {
-                                renderComments(data.comments, false);
+                            if (data.success) {
+                                renderComments(data.data.comments, false);
                             } else {
-                                commentsList.innerHTML = `<p class="errorRegister">Error al cargar comentarios</p>`;
+                                commentsList.innerHTML = `<p class="errorRegister">${data.message}</p>`;
                             }
                         })
                         .catch(err => {
@@ -991,13 +969,18 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                 const submitBtn = this.querySelector('button[type="submit"]');
                 submitBtn.disabled = true;
 
-                const addCommentUrl = `/rest/project/${encodeURIComponent(projId)}/task/${encodeURIComponent(commentTaskIdInput.value)}/comment`;
+                const formData = new FormData();
+                formData.append('task_id', commentTaskIdInput.value);
+                formData.append('content', content);
+
+                const addCommentUrl = 'index.php?controller=comments&action=add_comment';
+                console.debug('Posting comment to:', addCommentUrl, 'task_id=', commentTaskIdInput.value);
                 fetch(addCommentUrl, {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json'
+                        'X-Requested-With': 'XMLHttpRequest'
                     },
-                    body: JSON.stringify({ content: content })
+                    body: formData
                 })
                 .then(response => {
                     console.debug('add_comment response status:', response.status, response.statusText);
@@ -1015,16 +998,16 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                     submitBtn.disabled = false; // Habilitar botón
                     if (!response.ok) {
                         console.error('add_comment server error', response.status, data);
-                        commentError.textContent = data.error || `${i18n_connection_error} al enviar el comentario.`;
+                        commentError.textContent = data.message || `${i18n_connection_error} al enviar el comentario.`;
                         commentError.style.display = 'block';
                         return;
                     }
-                    if (data.comment) {
+                    if (data.success) {
                         commentContentInput.value = ''; // Limpiar el textarea
                         // Añadir el nuevo comentario a la lista
-                        renderComments([data.comment], true);
+                        renderComments([data.data.comment], true);
                     } else {
-                        commentError.textContent = 'Error al añadir comentario';
+                        commentError.textContent = data.message;
                         commentError.style.display = 'block';
                     }
                 })
@@ -1089,19 +1072,21 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
 
                 try {
                     saveEditCommentBtn.disabled = true;
+                    const formData = new FormData();
+                    formData.append('comment_id', window.currentEditCommentId);
+                    formData.append('content', newContent);
 
-                    console.log('Sending edit request:', {
+                    console.log('Sending edit request with formData:', {
                         comment_id: window.currentEditCommentId,
                         content: newContent
                     });
 
-                    const response = await fetch(`/rest/project/${encodeURIComponent(projId)}/task/${encodeURIComponent(commentTaskIdInput.value)}/comment/${encodeURIComponent(window.currentEditCommentId)}`, {
-                        method: 'PUT',
+                    const response = await fetch('index.php?controller=comments&action=edit_comment', {
+                        method: 'POST',
                         headers: {
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Content-Type': 'application/json'
+                            'X-Requested-With': 'XMLHttpRequest'
                         },
-                        body: JSON.stringify({ content: newContent })
+                        body: formData
                     });
 
                     console.log('Edit response status:', response.status, response.statusText);
@@ -1118,7 +1103,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                     
                     console.log('Edit response:', data);
                     
-                    if (response.ok && data.comment) {
+                    if (data.success) {
                         // Actualizar el comentario en el DOM
                         const commentElement = document.querySelector(`[data-comment-id="${window.currentEditCommentId}"]`);
                         if (commentElement) {
@@ -1166,15 +1151,19 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
             confirmDeleteCommentBtn.addEventListener('click', async () => {
                 try {
                     confirmDeleteCommentBtn.disabled = true;
+                    const formData = new FormData();
+                    formData.append('comment_id', window.currentDeleteCommentId);
 
-                    const response = await fetch(`/rest/project/${encodeURIComponent(projId)}/task/${encodeURIComponent(commentTaskIdInput.value)}/comment/${encodeURIComponent(window.currentDeleteCommentId)}`, {
-                        method: 'DELETE',
+                    const response = await fetch('index.php?controller=comments&action=delete_comment', {
+                        method: 'POST',
                         headers: {
                             'X-Requested-With': 'XMLHttpRequest'
-                        }
+                        },
+                        body: formData
                     });
 
-                    if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
                         // Eliminar el comentario del DOM
                         const commentElement = document.querySelector(`[data-comment-id="${window.currentDeleteCommentId}"]`);
                         if (commentElement) {
@@ -1190,8 +1179,6 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                         commentError.textContent = '';
                         commentError.style.display = 'none';
                     } else {
-                        const data = await response.json().catch(() => ({}));
-                        throw new Error(data.error || 'Error al eliminar comentario');
                         commentError.textContent = data.message || '<?= i18n('error_deleting_comment') ?? 'Error al eliminar el comentario.' ?>';
                         commentError.style.display = 'block';
                         deleteCommentModal.classList.add('hidden');

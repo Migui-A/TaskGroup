@@ -106,6 +106,7 @@ body {
   padding: 0 20px;
   box-sizing: border-box;
   background: linear-gradient(to bottom right, var(--taskgroup-bg-light), var(--taskgroup-bg-dark));
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   justify-content: center;

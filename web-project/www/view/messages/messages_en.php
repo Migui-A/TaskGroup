@@ -10,8 +10,27 @@
  */
 
 $i18n_messages = array(
+                // Comments/messages for task.php
+                'loading_comments' => 'Loading comments...',
+                'confirm_delete' => 'Confirm deletion',
+                'delete_comment_confirm' => 'Are you sure you want to delete this comment? This action cannot be undone.',
+                'cancel' => 'Cancel',
+                'delete' => 'Delete',
+                'comments_for' => 'Comments for',
+                'comment_cannot_be_empty' => 'Comment cannot be empty.',
+                'comment_too_long' => 'Comment is too long (max. 500).',
+                'error_editing_comment' => 'Error editing comment.',
+                'error_deleting_comment' => 'Error deleting comment.',
+            
         'project_category_invalid' => 'The selected category is invalid',
         'error_category_required' => 'Category is required',
+        // Project categories
+        'category_software' => 'Development',
+        'category_marketing' => 'Marketing',
+        'category_design' => 'Design',
+        'category_education' => 'Education',
+        'category_research' => 'Research',
+        'category_other' => 'Other',
     // Index / Login
     'welcome' => 'Welcome',
     'login_or_register' => 'Log in or create an account to get started',
