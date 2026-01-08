@@ -26,198 +26,103 @@ class DashboardComponent extends Fronty.ModelComponent {
             projectModal: null, 
             profileModal: null 
         };
+        // Register global event listeners ONCE
+        this._registerEventListeners();
+    }
 
-        // Event delegation: category filter
-        this.addEventListener('click', '.category-chip', (e) => {
-            const chip = e.target.closest('.category-chip');
-            if (!chip) return;
+    _registerEventListeners() {
+        if (this.eventListenersRegistered) return;
+
+        // Global event delegation for click
+        document.addEventListener('click', (e) => this._handleDelegatedClick(e), true);
+        // Global event delegation for submit
+        document.addEventListener('submit', (e) => this._handleDelegatedSubmit(e), true);
+        // Global event delegation for change (if needed)
+        document.addEventListener('change', (e) => this._handleDelegatedChange(e), true);
+
+        // Auto-close language dropdown when clicking outside (register once globally)
+        if (!dashboardGlobalListenersRegistered) {
+            document.addEventListener('click', (e) => {
+                const langSelector = document.querySelector('.language-selector');
+                if (langSelector && !langSelector.contains(e.target)) {
+                    langSelector.classList.remove('active');
+                }
+            });
+            dashboardGlobalListenersRegistered = true;
+        }
+
+        this.eventListenersRegistered = true;
+    }
+
+    _handleDelegatedClick(e) {
+        // Category filter
+        const chip = e.target.closest('.category-chip');
+        if (chip) {
             const category = chip.getAttribute('data-category');
             this.model.setFilterCategory(category);
             this._updateCategoryFiltering();
-        });
-        
-        // Project card click - navigate to project when clicking anywhere on card
-        this.addEventListener('click', '.project-card', (e) => {
-            // Find the card, handling nested elements like icons and text spans
-            const card = e.target.closest('.project-card');
-            if (!card) return;
-            
-            // Don't navigate if clicking on buttons, inputs, or form elements
-            if (e.target.closest('button, input, textarea, select, form')) return;
-            
-            // Find project link - traverse up from click target to find link or get from card
+            return;
+        }
+
+        // Project card click - navigate to project
+        const card = e.target.closest('.project-card');
+        if (card && !e.target.closest('button, input, textarea, select, form')) {
             let link = e.target.closest('.project-title-link');
             if (!link) {
                 link = card.querySelector('.project-title-link');
             }
-            
             if (link) {
                 const projectId = link.getAttribute('data-project-id');
                 window.location.hash = `#task?id=${projectId}`;
             }
-        });
+            return;
+        }
 
-        // Project form submit
-        this.addEventListener('submit', '#project-form', async (e) => {
-            const form = e.target.closest('#project-form');
-            if (!form) return;
-            const name = (form.querySelector('#project-name') || { value: '' }).value.trim();
-            const description = (form.querySelector('#project-description') || { value: '' }).value.trim();
-            const categoryId = (form.querySelector('#project-category') || { value: '' }).value.trim();
-
-            if (!name) {
-                this._showProjectAlert('El nombre del proyecto es requerido', 'error');
-                return;
-            }
-
-            this.model.setLoading(true);
-            try {
-                const result = await this._createProjectAPI(name, description, categoryId);
-                if (result.success) {
-                    const successMessage = result.message || 'Proyecto creado exitosamente';
-                    this._showProjectAlert(successMessage, 'success');
-                    form.reset();
-                    // Esperar un momento para que se vea el mensaje, luego cerrar
-                    setTimeout(() => {
-                        this.model.toggleProjectModal(false);
-                        // Esperar a que termine la animación del modal (300ms) antes de limpiar alerta y recargar
-                        setTimeout(async () => {
-                            this._hideProjectAlert();
-                            // Reload projects DESPUÉS de cerrar el modal
-                            await this._loadDashboardData();
-                        }, 350);
-                    }, 1500);
-                } else {
-                    // Extraer mensaje de error del servidor
-                    let errorMessage = result.message;
-                    if (!errorMessage && result.errors) {
-                        // Si hay un array/objeto de errores, obtener el primer mensaje
-                        const firstError = Object.values(result.errors)[0];
-                        errorMessage = firstError || 'Error al crear proyecto';
-                    }
-                    if (!errorMessage) errorMessage = 'Error al crear proyecto';
-                    this._showProjectAlert(errorMessage, 'error');
-                }
-            } catch (err) {
-                console.error('Error creating project:', err);
-                this._showProjectAlert('Error de conexión al crear el proyecto', 'error');
-            } finally {
-                this.model.setLoading(false);
-            }
-        });
-
-        // Profile form submit
-        this.addEventListener('submit', '#profile-form', async (e) => {
+        // Project card direct link
+        const projectLink = e.target.closest('.project-title-link');
+        if (projectLink) {
             e.preventDefault();
-            const form = e.target.closest('#profile-form');
-            if (!form) return;
-            const username = (form.querySelector('#alias-input') || { value: '' }).value.trim();
-            const email = (form.querySelector('#email-input') || { value: '' }).value.trim();
-            const currentPassword = (form.querySelector('#current-password') || { value: '' }).value;
-            const newPassword = (form.querySelector('#new-password') || { value: '' }).value;
-            const confirmPassword = (form.querySelector('#confirm-password') || { value: '' }).value;
-
-            const errs = {};
-            if (!username) errs.username = 'El alias es requerido';
-            if (!email) errs.email = 'El email es requerido';
-            
-            // Validar contraseñas
-            if (currentPassword && !newPassword) {
-                errs.password = 'Debes introducir una nueva contraseña';
-            } else if (newPassword && !currentPassword) {
-                errs.password = 'Debes introducir la contraseña actual';
-            } else if (newPassword && newPassword !== confirmPassword) {
-                errs.password = 'Las contraseñas no coinciden';
-            }
-
-            if (Object.keys(errs).length > 0) {
-                this.model.setErrors(errs);
-                // Mostrar el primer error en la alerta
-                const firstError = Object.values(errs)[0];
-                this._showProfileAlert(firstError, 'error');
-                return;
-            }
-
-            this.model.setLoading(true);
-            try {
-                const result = await this._updateProfileAPI(username, email, currentPassword, newPassword);
-                if (result.success) {
-                    const successMessage = result.message || 'Perfil actualizado exitosamente';
-                    this._showProfileAlert(successMessage, 'success');
-                    if (result.data && result.data.user) {
-                        this.model.setUserData(result.data.user);
-                    }
-                    
-                    // Esperar un momento para que se vea el mensaje, luego cerrar
-                    setTimeout(() => {
-                        this.model.toggleProfileModal(false);
-                        // Esperar a que termine la animación del modal (300ms) antes de limpiar
-                        setTimeout(() => {
-                            // Limpiar campos de contraseña
-                            const currentPasswordInput = form.querySelector('#current-password');
-                            const newPasswordInput = form.querySelector('#new-password');
-                            const confirmPasswordInput = form.querySelector('#confirm-password');
-                            if (currentPasswordInput) currentPasswordInput.value = '';
-                            if (newPasswordInput) newPasswordInput.value = '';
-                            if (confirmPasswordInput) confirmPasswordInput.value = '';
-                            this._hideProfileAlert();
-                        }, 350);
-                    }, 1500);
-                } else {
-                    // Extraer mensaje de error del servidor
-                    let errorMessage = result.message;
-                    if (!errorMessage && result.errors) {
-                        // Si hay un array/objeto de errores, obtener el primer mensaje
-                        const firstError = Object.values(result.errors)[0];
-                        errorMessage = firstError || 'Error al actualizar perfil';
-                    }
-                    if (!errorMessage) errorMessage = 'Error al actualizar perfil';
-                    this._showProfileAlert(errorMessage, 'error');
-                }
-            } catch (err) {
-                console.error('Error updating profile:', err);
-                this._showProfileAlert('Error de conexión al actualizar el perfil', 'error');
-            } finally {
-                this.model.setLoading(false);
-            }
-        });
+            const projectId = projectLink.getAttribute('data-project-id');
+            window.location.hash = `#task?id=${projectId}`;
+            return;
+        }
 
         // Language selector
-        this.addEventListener('click', '.lang-btn-toggle', () => {
+        if (e.target.closest('.lang-btn-toggle')) {
             const langSelector = document.querySelector('.language-selector');
             if (langSelector) langSelector.classList.toggle('active');
-        });
-        this.addEventListener('click', '.lang-option', (e) => {
+            return;
+        }
+        if (e.target.closest('.lang-option')) {
             const opt = e.target.closest('.lang-option');
-            if (!opt) return;
             const lang = opt.getAttribute('data-lang');
             this._changeLanguage(lang);
-        });
+            return;
+        }
 
         // Logout
-        this.addEventListener('click', '#logout-btn', async () => {
-            try {
-                // Call logout endpoint to clear server session
-                await fetch('index.php?controller=user&action=logout', {
-                    method: 'GET',
-                    credentials: 'include'
-                });
-            } catch (err) {
-                console.error('Error during logout:', err);
-            } finally {
-                // Clear localStorage and sessionStorage
-                localStorage.removeItem('currentUser');
-                sessionStorage.clear();
-                // Forzar recarga completa para limpiar contexto SPA y cookies
-                window.location.replace(window.location.pathname + '#auth');
-                window.location.reload();
-            }
-        });
+        if (e.target.closest('#logout-btn')) {
+            (async () => {
+                try {
+                    await fetch('index.php?controller=user&action=logout', {
+                        method: 'GET',
+                        credentials: 'include'
+                    });
+                } catch (err) {
+                    console.error('Error during logout:', err);
+                } finally {
+                    localStorage.removeItem('currentUser');
+                    sessionStorage.clear();
+                    window.location.replace(window.location.pathname + '#auth');
+                    window.location.reload();
+                }
+            })();
+            return;
+        }
 
         // Password visibility toggle
-        this.addEventListener('click', '.password-toggle-profile', (e) => {
+        if (e.target.closest('.password-toggle-profile')) {
             const btn = e.target.closest('.password-toggle-profile');
-            if (!btn) return;
             const input = btn.parentElement.querySelector('input');
             const eyeIcon = btn.querySelector('.eye-icon');
             const eyeOffIcon = btn.querySelector('.eye-off-icon');
@@ -230,114 +135,171 @@ class DashboardComponent extends Fronty.ModelComponent {
                 if (eyeIcon) eyeIcon.style.display = 'block';
                 if (eyeOffIcon) eyeOffIcon.style.display = 'none';
             }
-        });
-
-        // Project card click to navigate
-        this.addEventListener('click', '.project-title-link', (e) => {
-            e.preventDefault();
-            const link = e.target.closest('.project-title-link');
-            if (!link) return;
-            const projectId = link.getAttribute('data-project-id');
-            window.location.hash = `#task?id=${projectId}`;
-        });
-
-        // Auto-close language dropdown when clicking outside (register once globally)
-        if (!dashboardGlobalListenersRegistered) {
-            document.addEventListener('click', (e) => {
-                const langSelector = document.querySelector('.language-selector');
-                if (langSelector && !langSelector.contains(e.target)) {
-                    langSelector.classList.remove('active');
-                }
-            });
-            dashboardGlobalListenersRegistered = true;
+            return;
         }
+
+        // Open/close project modal
+        if (e.target.closest('#open-new-project-modal')) {
+            e.preventDefault();
+            e.stopPropagation();
+            this.model.toggleProjectModal(true);
+            return;
+        }
+        if (e.target.closest('#close-modal-btn') || e.target.closest('#cancel-btn')) {
+            e.preventDefault();
+            e.stopPropagation();
+            this._hideProjectAlert();
+            this.model.toggleProjectModal(false);
+            return;
+        }
+        // Overlay click to close project modal
+        if (e.target.id === 'modal-overlay') {
+            this.model.toggleProjectModal(false);
+            return;
+        }
+
+        // Open/close profile modal
+        if (e.target.closest('.js-open-profile-modal')) {
+            e.preventDefault();
+            e.stopPropagation();
+            this.model.toggleProfileModal(true);
+            return;
+        }
+        if (e.target.closest('#close-profile-modal-btn') || e.target.closest('#cancel-profile-btn')) {
+            e.preventDefault();
+            e.stopPropagation();
+            this._hideProfileAlert();
+            this.model.toggleProfileModal(false);
+            return;
+        }
+        // Overlay click to close profile modal
+        if (e.target.id === 'profile-modal') {
+            this.model.toggleProfileModal(false);
+            return;
+        }
+    }
+
+    _handleDelegatedSubmit(e) {
+        const form = e.target.closest('form');
+        if (!form) return;
+        const formId = form.id;
+
+        if (formId === 'project-form') {
+            e.preventDefault();
+            const name = (form.querySelector('#project-name') || { value: '' }).value.trim();
+            const description = (form.querySelector('#project-description') || { value: '' }).value.trim();
+            const categoryId = (form.querySelector('#project-category') || { value: '' }).value.trim();
+
+            if (!name) {
+                this._showProjectAlert('El nombre del proyecto es requerido', 'error');
+                return;
+            }
+
+            this.model.setLoading(true);
+            (async () => {
+                try {
+                    const result = await this._createProjectAPI(name, description, categoryId);
+                    if (result.success) {
+                        const successMessage = result.message || 'Proyecto creado exitosamente';
+                        this._showProjectAlert(successMessage, 'success');
+                        form.reset();
+                        setTimeout(() => {
+                            this.model.toggleProjectModal(false);
+                            setTimeout(async () => {
+                                this._hideProjectAlert();
+                                await this._loadDashboardData();
+                            }, 350);
+                        }, 1500);
+                    } else {
+                        let errorMessage = result.message;
+                        if (!errorMessage && result.errors) {
+                            const firstError = Object.values(result.errors)[0];
+                            errorMessage = firstError || 'Error al crear proyecto';
+                        }
+                        if (!errorMessage) errorMessage = 'Error al crear proyecto';
+                        this._showProjectAlert(errorMessage, 'error');
+                    }
+                } catch (err) {
+                    console.error('Error creating project:', err);
+                    this._showProjectAlert('Error de conexión al crear el proyecto', 'error');
+                } finally {
+                    this.model.setLoading(false);
+                }
+            })();
+        } else if (formId === 'profile-form') {
+            e.preventDefault();
+            const username = (form.querySelector('#alias-input') || { value: '' }).value.trim();
+            const email = (form.querySelector('#email-input') || { value: '' }).value.trim();
+            const currentPassword = (form.querySelector('#current-password') || { value: '' }).value;
+            const newPassword = (form.querySelector('#new-password') || { value: '' }).value;
+            const confirmPassword = (form.querySelector('#confirm-password') || { value: '' }).value;
+
+            const errs = {};
+            if (!username) errs.username = 'El alias es requerido';
+            if (!email) errs.email = 'El email es requerido';
+            if (currentPassword && !newPassword) {
+                errs.password = 'Debes introducir una nueva contraseña';
+            } else if (newPassword && !currentPassword) {
+                errs.password = 'Debes introducir la contraseña actual';
+            } else if (newPassword && newPassword !== confirmPassword) {
+                errs.password = 'Las contraseñas no coinciden';
+            }
+
+            if (Object.keys(errs).length > 0) {
+                this.model.setErrors(errs);
+                const firstError = Object.values(errs)[0];
+                this._showProfileAlert(firstError, 'error');
+                return;
+            }
+
+            this.model.setLoading(true);
+            (async () => {
+                try {
+                    const result = await this._updateProfileAPI(username, email, currentPassword, newPassword);
+                    if (result.success) {
+                        const successMessage = result.message || 'Perfil actualizado exitosamente';
+                        this._showProfileAlert(successMessage, 'success');
+                        if (result.data && result.data.user) {
+                            this.model.setUserData(result.data.user);
+                        }
+                        setTimeout(() => {
+                            this.model.toggleProfileModal(false);
+                            setTimeout(() => {
+                                const currentPasswordInput = form.querySelector('#current-password');
+                                const newPasswordInput = form.querySelector('#new-password');
+                                const confirmPasswordInput = form.querySelector('#confirm-password');
+                                if (currentPasswordInput) currentPasswordInput.value = '';
+                                if (newPasswordInput) newPasswordInput.value = '';
+                                if (confirmPasswordInput) confirmPasswordInput.value = '';
+                                this._hideProfileAlert();
+                            }, 350);
+                        }, 1500);
+                    } else {
+                        let errorMessage = result.message;
+                        if (!errorMessage && result.errors) {
+                            const firstError = Object.values(result.errors)[0];
+                            errorMessage = firstError || 'Error al actualizar perfil';
+                        }
+                        if (!errorMessage) errorMessage = 'Error al actualizar perfil';
+                        this._showProfileAlert(errorMessage, 'error');
+                    }
+                } catch (err) {
+                    console.error('Error updating profile:', err);
+                    this._showProfileAlert('Error de conexión al actualizar el perfil', 'error');
+                } finally {
+                    this.model.setLoading(false);
+                }
+            })();
+        }
+    }
+
+    _handleDelegatedChange(e) {
+        // (Add if needed for dashboard forms)
     }
     
     afterRender() {
-        // Actualizar visibilidad de modales basándonos en el estado del modelo
-        // (afterRender se llama automáticamente cada vez que el modelo cambia)
+        // Only update modal visibility after render
         this._updateModalVisibility();
-        
-        // Attach open modal button handlers
-        const openProjectModalBtn = document.getElementById('open-new-project-modal');
-        if (openProjectModalBtn) {
-            openProjectModalBtn.onclick = (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                this.model.toggleProjectModal(true);
-            };
-        }
-        
-        const openProfileModalBtn = document.querySelector('.js-open-profile-modal');
-        if (openProfileModalBtn) {
-            openProfileModalBtn.onclick = (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                this.model.toggleProfileModal(true);
-            };
-        }
-        
-        // Attach modal close button handlers
-        const closeModalBtn = document.getElementById('close-modal-btn');
-        if (closeModalBtn) {
-            closeModalBtn.onclick = (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                this._hideProjectAlert();
-                this.model.toggleProjectModal(false);
-            };
-        }
-        
-        const closeProfileModalBtn = document.getElementById('close-profile-modal-btn');
-        if (closeProfileModalBtn) {
-            closeProfileModalBtn.onclick = (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                this._hideProfileAlert();
-                this.model.toggleProfileModal(false);
-            };
-        }
-        
-        // Attach cancel button handlers
-        const cancelBtn = document.getElementById('cancel-btn');
-        if (cancelBtn) {
-            cancelBtn.onclick = (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                this._hideProjectAlert();
-                this.model.toggleProjectModal(false);
-            };
-        }
-        
-        const cancelProfileBtn = document.getElementById('cancel-profile-btn');
-        if (cancelProfileBtn) {
-            cancelProfileBtn.onclick = (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                this._hideProfileAlert();
-                this.model.toggleProfileModal(false);
-            };
-        }
-        
-        // Close project modal when clicking overlay background
-        const projectOverlay = document.getElementById('modal-overlay');
-        if (projectOverlay) {
-            projectOverlay.onclick = (e) => {
-                if (e.target === projectOverlay) {
-                    this.model.toggleProjectModal(false);
-                }
-            };
-        }
-        
-        // Close profile modal when clicking overlay background
-        const profileModal = document.getElementById('profile-modal');
-        if (profileModal) {
-            profileModal.onclick = (e) => {
-                if (e.target === profileModal) {
-                    this.model.toggleProfileModal(false);
-                }
-            };
-        }
     }
 
     async onStart() {

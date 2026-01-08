@@ -46,9 +46,18 @@ class ThemeToggle {
     attachListeners() {
         const buttons = document.querySelectorAll('.theme-toggle-btn');
         buttons.forEach(btn => {
-            btn.addEventListener('click', () => this.toggleTheme());
+            // Evita duplicar listeners usando un flag en el botón
+            if (!btn._themeListenerAttached) {
+                btn.addEventListener('click', () => this.toggleTheme());
+                btn._themeListenerAttached = true;
+            }
         });
     }
 }
 
-const themeToggle = new ThemeToggle();
+// Instancia global y protección contra listeners duplicados
+if (!window.themeToggle) {
+    window.themeToggle = new ThemeToggle();
+} else {
+    window.themeToggle.attachListeners();
+}
