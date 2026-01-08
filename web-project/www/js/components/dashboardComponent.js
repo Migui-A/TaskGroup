@@ -203,13 +203,17 @@ class DashboardComponent extends Fronty.ModelComponent {
                         const successMessage = result.message || 'Proyecto creado exitosamente';
                         this._showProjectAlert(successMessage, 'success');
                         form.reset();
+                        // Esperar 1 segundo antes de cerrar el modal y redirigir
                         setTimeout(() => {
                             this.model.toggleProjectModal(false);
+                            if (result.data && result.data.project && result.data.project.id) {
+                                window.location.hash = `#task?id=${result.data.project.id}`;
+                            }
                             setTimeout(async () => {
                                 this._hideProjectAlert();
                                 await this._loadDashboardData();
                             }, 350);
-                        }, 1500);
+                        }, 2000);
                     } else {
                         let errorMessage = result.message;
                         if (!errorMessage && result.errors) {
