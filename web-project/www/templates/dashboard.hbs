@@ -62,12 +62,12 @@
 
                     {{#if this.category_name}}
                     <div class="project-category-tag">
-                        <span class="category-dot" style="background-color: {{lookup ../../categoryColorMap this.category_name}};"></span>
+                        <span class="category-dot" style="background-color: {{lookup ../categoryColorMap this.category_name}}; border: 1px solid {{lookup ../categoryColorMap this.category_name}};"></span>
                         <span class="category-name">{{this.category_name}}</span>
                     </div>
                     {{/if}}
 
-                    <p class="project-description">{{this.description}}</p>
+                    <p class="project-description project-description-truncate">{{this.description}}</p>
 
                     <div class="progress-section">
                         <div class="progress-info">

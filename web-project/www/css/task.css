@@ -417,8 +417,11 @@ li {
     font-size: 14px;
     color: var(--color-text-medium);
     margin-top: 4px;
-    word-wrap: break-word;
+    max-width: 90%;
+    white-space: normal;
+    word-break: break-word;
     overflow-wrap: break-word;
+    hyphens: auto;
 }
 
 .project-actions {
@@ -770,6 +773,10 @@ li {
 .task-title {
     font-size: 15px;
     font-weight: 500;
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    hyphens: auto;
 }
 
 .task-meta {
@@ -2335,4 +2342,37 @@ li {
 :root[data-theme="dark"] .category-chip .chip-count {
     background: rgba(255,255,255,0.04);
     color: var(--color-text-medium);
+}
+
+/* Badges de prioridad */
+.priority-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 16px;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 500;
+    gap: 6px;
+    border: none;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    margin: 4px 0;
+}
+.priority-baja {
+    background: #e6fcf5;
+    color: #099268;
+    border: 1px solid #c3fae8;
+}
+.priority-media {
+    background: #fff3bf;
+    color: #f59f00;
+    border: 1px solid #ffe066;
+}
+.priority-alta {
+    background: #ffe3e3;
+    color: #fa5252;
+    border: 1px solid #ffa8a8;
+}
+.priority-badge .priority-icon {
+    font-size: 1.1em;
+    vertical-align: middle;
 }

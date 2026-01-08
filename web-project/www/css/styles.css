@@ -84,11 +84,8 @@
 
 body {
   background-color: #ffffff;
-  height: 100vh;
-  margin: 0;
-  padding: 0;
-  color: var(--text-dark);
-  overflow: hidden;
+    min-height: 100vh;
+    overflow: auto;
 }
 
 #app.taskgroup-app {
