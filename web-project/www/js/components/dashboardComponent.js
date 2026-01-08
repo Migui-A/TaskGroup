@@ -373,6 +373,14 @@ class DashboardComponent extends Fronty.ModelComponent {
     _getI18nData() {
         const i18n = {
             es: {
+                error_category_required: 'La categoría es obligatoria',
+                project_category_invalid: 'La categoría seleccionada no es válida',
+                category_development: 'Desarrollo',
+                category_design: 'Diseño',
+                category_marketing: 'Marketing',
+                category_research: 'Investigación',
+                category_documentation: 'Documentación',
+                category_none: 'Sin categoría',
                 my_projects: 'Mis Proyectos',
                 your_projects: 'Tus Proyectos',
                 manage_projects_with_team: 'Gestiona y colabora en proyectos con tu equipo',
@@ -405,6 +413,14 @@ class DashboardComponent extends Fronty.ModelComponent {
                 save_changes: 'Guardar cambios'
             },
             en: {
+                error_category_required: 'Category is required',
+                project_category_invalid: 'The selected category is invalid',
+                category_development: 'Development',
+                category_design: 'Design',
+                category_marketing: 'Marketing',
+                category_research: 'Research',
+                category_documentation: 'Documentation',
+                category_none: 'No category',
                 my_projects: 'My Projects',
                 your_projects: 'Your Projects',
                 manage_projects_with_team: 'Manage and collaborate on projects with your team',
@@ -437,6 +453,14 @@ class DashboardComponent extends Fronty.ModelComponent {
                 save_changes: 'Save changes'
             },
             gl: {
+                error_category_required: 'A categoría é obrigatoria',
+                project_category_invalid: 'A categoría seleccionada non é válida',
+                category_development: 'Desenvolvemento',
+                category_design: 'Deseño',
+                category_marketing: 'Marketing',
+                category_research: 'Investigación',
+                category_documentation: 'Documentación',
+                category_none: 'Sen categoría',
                 my_projects: 'Os meus Proxectos',
                 your_projects: 'Os teus Proxectos',
                 manage_projects_with_team: 'Xestiona e colabora en proxectos co teu equipo',
@@ -500,12 +524,20 @@ class DashboardComponent extends Fronty.ModelComponent {
             languages,
             categoryColorMap,
             categoryCountMap,
-            currentLanguageText: i18n[this.model.currentLanguage].language === 'Idioma' ? 'Español' : (this.model.currentLanguage === 'en' ? 'English' : 'Galego'),
+            currentLanguageText: i18n[this.model.currentLanguage][this.model.currentLanguage === 'es' ? 'spanish' : this.model.currentLanguage === 'en' ? 'english' : 'galician'],
             user: this.model.user,
             userInitials: this.model.user.username ? this.model.user.username.substring(0, 2).toUpperCase() : '??',
             projects: this.model.projects,
             categories: this.model.categories,
-            totalProjects: this.model.projects.length
+            totalProjects: this.model.projects.length,
+            categoryTranslations: {
+                'Desarrollo': i18n[this.model.currentLanguage].category_development || 'Desarrollo',
+                'Diseño': i18n[this.model.currentLanguage].category_design || 'Diseño',
+                'Marketing': i18n[this.model.currentLanguage].category_marketing || 'Marketing',
+                'Investigación': i18n[this.model.currentLanguage].category_research || 'Investigación',
+                'Documentación': i18n[this.model.currentLanguage].category_documentation || 'Documentación',
+                'Sin categoría': i18n[this.model.currentLanguage].category_none || 'Sin categoría'
+            }
         };
     }
 

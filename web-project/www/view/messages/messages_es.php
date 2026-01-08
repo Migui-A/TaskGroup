@@ -10,6 +10,8 @@
  */
 
 $i18n_messages = array(
+        'project_category_invalid' => 'La categoría seleccionada no es válida',
+        'error_category_required' => 'La categoría es obligatoria',
     // Index / Login
     'welcome' => 'Bienvenido',
     'login_or_register' => 'Inicia sesión o crea una cuenta para comenzar',

@@ -3,12 +3,14 @@
     SQL creado por Miguel Ángel Seara Losada
 */
 
---------------------------------------------- Sentencias DDL para la base de datos TaskGroup -----------------------------------------------------------------------
+-- ------------------------------------------- Sentencias DDL para la base de datos TaskGroup -----------------------------------------------------------------------
 
------------------------------------------------------- Sentencias de eliminación -----------------------------------------------------------------------------------
+-- ---------------------------------------------------- Sentencias de eliminación -----------------------------------------------------------------------------------
 
--- DROP DATABASE 
+-- DATABASE 
 DROP DATABASE IF EXISTS taskgroup;
+CREATE DATABASE IF NOT EXISTS taskgroup;
+USE taskgroup;
 
 -- DROP USERS DB
 DROP USER IF EXISTS 'admin'@'localhost';
@@ -24,11 +26,7 @@ DROP TABLE IF EXISTS category;
 
 
 
------------------------------------------------------- Sentencias de Creacion ---------------------------------------------------------------------------------------
-
--- DATABASE
-CREATE DATABASE IF NOT EXISTS taskgroup;
-USE taskgroup;
+-- ---------------------------------------------------- Sentencias de Creacion ---------------------------------------------------------------------------------------
 
 -- USER DB
 CREATE USER 'admin'@'localhost' IDENTIFIED BY 'adminpass';
@@ -116,7 +114,7 @@ CREATE TABLE IF NOT EXISTS comment (
     FOREIGN KEY (id_user) REFERENCES usuario(id) ON DELETE CASCADE
 );
 
------------------------------------------------------- Sentencias de Inserción -------------------------------------------------------------------------------------
+-- ---------------------------------------------------- Sentencias de Inserción -------------------------------------------------------------------------------------
 
 -- Usuarios
 INSERT INTO usuario (id, username, email, passwd) VALUES (1, 'demo', 'demo@example.com', 'demopass');

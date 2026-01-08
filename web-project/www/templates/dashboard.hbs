@@ -39,7 +39,7 @@
                 {{#each categories}}
                 <button class="category-chip" data-category="{{this.name}}">
                     <span class="chip-dot" style="background-color: {{lookup ../categoryColorMap this.name}};"></span>
-                    <span class="chip-name">{{this.name}}</span>
+                    <span class="chip-name">{{lookup ../categoryTranslations this.name}}</span>
                     <span class="chip-count">{{defaultZero (lookup ../categoryCountMap this.name)}}</span>
                 </button>
                 {{/each}}
@@ -54,7 +54,7 @@
                         {{#if this.category_name}}
                         <span class="category-badge" style="background-color: {{lookup ../../categoryColorMap this.category_name}};"></span>
                         {{/if}}
-                        <a href="#" class="project-title-link" data-project-id="{{this.ID}}">
+                        <a href="#task?id={{this.ID}}" class="project-title-link" data-project-id="{{this.ID}}">
                             <h2 class="project-title">{{this.name}}</h2>
                         </a>
                         <span class="task-summary">{{this.num_tasks_completed}}/{{this.totalTasks}} {{../tasks}}</span>
@@ -63,7 +63,7 @@
                     {{#if this.category_name}}
                     <div class="project-category-tag">
                         <span class="category-dot" style="background-color: {{lookup ../categoryColorMap this.category_name}}; border: 1px solid {{lookup ../categoryColorMap this.category_name}};"></span>
-                        <span class="category-name">{{this.category_name}}</span>
+                        <span class="category-name">{{lookup ../categoryTranslations this.category_name}}</span>
                     </div>
                     {{/if}}
 
