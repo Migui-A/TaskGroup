@@ -385,7 +385,7 @@ class DashboardComponent extends Fronty.ModelComponent {
                 your_projects: 'Tus Proyectos',
                 manage_projects_with_team: 'Gestiona y colabora en proyectos con tu equipo',
                 new_project: 'Nuevo Proyecto',
-                all: 'Todas',
+                all: 'Todas', // Español
                 tasks: 'tareas',
                 progress: 'Progreso',
                 members: 'miembros',
@@ -425,7 +425,7 @@ class DashboardComponent extends Fronty.ModelComponent {
                 your_projects: 'Your Projects',
                 manage_projects_with_team: 'Manage and collaborate on projects with your team',
                 new_project: 'New Project',
-                all: 'All',
+                all: 'All', // Inglés
                 tasks: 'tasks',
                 progress: 'Progress',
                 members: 'members',
@@ -465,7 +465,7 @@ class DashboardComponent extends Fronty.ModelComponent {
                 your_projects: 'Os teus Proxectos',
                 manage_projects_with_team: 'Xestiona e colabora en proxectos co teu equipo',
                 new_project: 'Novo Proxecto',
-                all: 'Todos',
+                all: 'Todos', // Galego
                 tasks: 'tarefas',
                 progress: 'Progreso',
                 members: 'membros',
@@ -519,8 +519,12 @@ class DashboardComponent extends Fronty.ModelComponent {
             categoryCountMap[cat] = (categoryCountMap[cat] || 0) + 1;
         });
 
+        // Traducción dinámica para 'All' según idioma
+        const allLabel = i18n[this.model.currentLanguage].all || 'All';
+
         return {
             ...i18n[this.model.currentLanguage],
+            all: allLabel,
             languages,
             categoryColorMap,
             categoryCountMap,

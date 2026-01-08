@@ -9,29 +9,37 @@
  * Authors: Miguel Ángel Seara Losada & David Simón Novóa
  */
 
+// --- Comentarios/mensajes para task.php ---
 $i18n_messages = array(
-                // Comentarios/mensajes para task.php
-                'loading_comments' => 'Cargando comentarios...',
-                'confirm_delete' => 'Confirmar eliminación',
-                'delete_comment_confirm' => '¿Estás seguro de que quieres eliminar este comentario? Esta acción no se puede deshacer.',
-                'cancel' => 'Cancelar',
-                'delete' => 'Eliminar',
-                'comments_for' => 'Comentarios para',
-                'comment_cannot_be_empty' => 'El comentario no puede estar vacío.',
-                'comment_too_long' => 'El comentario es demasiado largo (máx. 500).',
-                'error_editing_comment' => 'Error al editar el comentario.',
-                'error_deleting_comment' => 'Error al eliminar el comentario.',
+    'loading_comments' => 'Cargando comentarios...',
+    'no-comments' => 'No comments',
+    'comments_for' => 'Comentarios para',
+    'add_comment_placeholder' => 'Escribe un comentario...',
+    'add_comment' => 'Añadir Comentario',
+    'edit_comment' => 'Editar Comentario',
+    'edit_comment_placeholder' => 'Edita tu comentario...',
+    'save' => 'Guardar',
+    'confirm_delete' => 'Confirmar eliminación',
+    'delete_comment_confirm' => '¿Estás seguro de que quieres eliminar este comentario? Esta acción no se puede deshacer.',
+    'delete' => 'Eliminar',
+    'comment_posted_success' => 'Comentario añadido correctamente',
+    'comment_deleted_success' => 'Comentario eliminado correctamente',
+    'comment_update_success' => 'Comentario actualizado correctamente',
+    'comment_cannot_be_empty' => 'El comentario no puede estar vacío.',
+    'comment_too_long' => 'El comentario es demasiado largo (máx. 500).',
+    'error_editing_comment' => 'Error al editar el comentario.',
+    'error_deleting_comment' => 'Error al eliminar el comentario.',
 
-        'project_category_invalid' => 'La categoría seleccionada no es válida',
-        'error_category_required' => 'La categoría es obligatoria',
-        // Categorías de proyecto
-        'category_software' => 'Desarrollo',
-        'category_documentation' => 'Documentación',
-        'category_marketing' => 'Marketing',
-        'category_design' => 'Diseño',
-        'category_education' => 'Educación',
-        'category_research' => 'Investigación',
-        'category_other' => 'Otro',
+    // --- Categorías de proyecto y validación ---
+    'project_category_invalid' => 'La categoría seleccionada no es válida',
+    'error_category_required' => 'La categoría es obligatoria',
+    'category_software' => 'Desarrollo',
+    'category_documentation' => 'Documentación',
+    'category_marketing' => 'Marketing',
+    'category_design' => 'Diseño',
+    'category_education' => 'Educación',
+    'category_research' => 'Investigación',
+    'category_other' => 'Otro',
     // Index / Login
     'welcome' => 'Bienvenido',
     'login_or_register' => 'Inicia sesión o crea una cuenta para comenzar',
@@ -146,19 +154,7 @@ $i18n_messages = array(
     'user_already_in_project' => 'El usuario ya está en el proyecto',
     'user_email_not_found' => 'El email no está asociado con ningún usuario',
 
-        // Comentarios
-        'loading_comments' => 'Cargando comentarios...',
-        'add_comment_placeholder' => 'Escribe un comentario...',
-        'add_comment' => 'Añadir Comentario',
-        'edit_comment' => 'Editar Comentario',
-        'edit_comment_placeholder' => 'Edita tu comentario...',
-        'save' => 'Guardar',
-        'confirm_delete' => 'Confirmar eliminación',
-        'delete_comment_confirm' => '¿Estás seguro de que quieres eliminar este comentario? Esta acción no se puede deshacer.',
-        'delete' => 'Eliminar',
-        'comment_posted_success' => 'Comentario añadido correctamente',
-        'comment_deleted_success' => 'Comentario eliminado correctamente',
-        'comment_update_success' => 'Comentario actualizado correctamente',
+
     
     // Roles
     'role' => 'Rol',

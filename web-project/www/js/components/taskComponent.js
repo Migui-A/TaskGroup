@@ -57,8 +57,15 @@ class TaskComponent extends Fronty.ModelComponent {
         });
 
         Handlebars.registerHelper('getRoleLabel', function(role, options) {
-            const root = (options && options.data && options.data.root) || {};
-            const labels = root.roleLabels || { 1: 'Admin', 2: 'Creator', 3: 'Viewer' };
+            const i18n = (options && options.data && options.data.root) || {};
+            if (role === 'you' || role === 0 || role === '0') {
+                return i18n.you || 'Tú';
+            }
+            const labels = {
+                1: i18n.role_admin || 'Admin',
+                2: i18n.role_creator || 'Creator',
+                3: i18n.role_viewer || 'Viewer'
+            };
             return labels[role] || labels[3] || 'Viewer';
         });
 
@@ -201,7 +208,11 @@ class TaskComponent extends Fronty.ModelComponent {
         const i18nData = this._getI18nData();
         const data = {
             ...i18nData,
-            roleLabels: { 1: i18nData.role_admin, 2: i18nData.role_creator, 3: i18nData.role_viewer },
+            roleLabels: {
+                1: i18nData.role_admin || 'Admin',
+                2: i18nData.role_creator || 'Creator',
+                3: i18nData.role_viewer || 'Viewer'
+            },
             project: this.model.project,
             tasks: this.model.tasks,
             members: this.model.members,
@@ -294,9 +305,9 @@ class TaskComponent extends Fronty.ModelComponent {
                 role_creator_desc: 'Creador (Crear y editar tareas)',
                 role_viewer_desc: 'Observador (Solo lectura)',
                 role_administrator: 'Administrador',
-                role_admin: 'Admin',
-                role_creator: 'Creator',
-                role_viewer: 'Viewer',
+                role_admin: 'Administrador',
+                role_creator: 'Creador',
+                role_viewer: 'Lector',
                 you: 'Tú',
                 add_user_to_project: 'Añadir Usuario al Proyecto',
                 select_user_to_add: 'Selecciona un usuario para añadir',
@@ -372,7 +383,7 @@ class TaskComponent extends Fronty.ModelComponent {
                 role_creator_desc: 'Creator (Create and edit tasks)',
                 role_viewer_desc: 'Viewer (Read only)',
                 role_administrator: 'Administrator',
-                role_admin: 'Admin',
+                role_admin: 'Administrator',
                 role_creator: 'Creator',
                 role_viewer: 'Viewer',
                 you: 'you',
@@ -451,9 +462,9 @@ class TaskComponent extends Fronty.ModelComponent {
                 role_creator_desc: 'Creador (Crear e editar tarefas)',
                 role_viewer_desc: 'Observador (Só lectura)',
                 role_administrator: 'Administrador',
-                role_admin: 'Admin',
-                role_creator: 'Creator',
-                role_viewer: 'Viewer',
+                role_admin: 'Administrador',
+                role_creator: 'Creador',
+                role_viewer: 'Lector',
                 you: 'ti',
                 add_user_to_project: 'Engadir Usuario ao Proxecto',
                 select_user_to_add: 'Selecciona un usuario para engadir',
