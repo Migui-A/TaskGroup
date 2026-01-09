@@ -12,6 +12,9 @@
 
 // --- Comments/messages for task.php ---
 $i18n_messages = array(
+        'leave_project' => 'Leave Project',
+        'leave_project_title' => 'Leave Project',
+        'leave_project_warning' => 'Are you sure you want to leave this project? This action cannot be undone.',
     'loading_comments' => 'Loading comments...',
     'no-comments' => 'No comments',
     'comments_for' => 'Comments for',

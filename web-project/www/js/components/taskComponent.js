@@ -1,6 +1,25 @@
 import TaskModel from '../models/taskModel.js';
 
 class TaskComponent extends Fronty.ModelComponent {
+        // Asíncrona: salir del proyecto
+        async exitProject(projectId, userId) {
+            try {
+                const response = await fetch(`rest/project/${projectId}/member`, {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ user_id: userId })
+                });
+                const result = await response.json();
+                if (response.ok && result.success) {
+                    window.location.hash = '#dashboard';
+                } else {
+                    alert(result.message || 'Error al salir del proyecto');
+                }
+            } catch (err) {
+                alert('Error de conexión');
+            }
+        }
     constructor(htmlNodeId) {
         const model = new TaskModel();
         let self;
@@ -27,7 +46,8 @@ class TaskComponent extends Fronty.ModelComponent {
             removeUserModal: null,
             editRoleModal: null,
             commentsModal: null,
-            deleteCommentModal: null
+            deleteCommentModal: null,
+            exitProjectModal: null
         };
     }
 
@@ -129,7 +149,8 @@ class TaskComponent extends Fronty.ModelComponent {
             { name: 'removeUserModal', path: './templates/modals/remove-user-modal.hbs' },
             { name: 'editRoleModal', path: './templates/modals/edit-role-modal.hbs' },
             { name: 'commentsModal', path: './templates/modals/comments-modal.hbs' },
-            { name: 'deleteCommentModal', path: './templates/modals/delete-comment-modal.hbs' }
+            { name: 'deleteCommentModal', path: './templates/modals/delete-comment-modal.hbs' },
+            { name: 'exitProjectModal', path: './templates/modals/exit-project-modal.hbs' }
         ];
 
         for (const template of templates) {
@@ -190,6 +211,21 @@ class TaskComponent extends Fronty.ModelComponent {
         document.addEventListener('change', (e) => this._handleDelegatedChange(e), true);
         document.addEventListener('submit', (e) => this._handleDelegatedSubmit(e), true);
         
+        document.addEventListener('click', (e) => {
+            const modal = document.getElementById('exit-project-modal');
+            if (!modal || modal.classList.contains('hidden')) return;
+            // Cerrar si clic fuera del modal (fondo)
+            if (e.target === modal) {
+                this._toggleModal(modal, false);
+                this.model.toggleExitProjectModal?.(false);
+            }
+            // Cerrar si clic en la X
+            if (e.target.classList?.contains('close-exit-project-modal')) {
+                this._toggleModal(modal, false);
+                this.model.toggleExitProjectModal?.(false);
+            }
+        }, true);
+        
         this.eventListenersRegistered = true;
     }
 
@@ -236,13 +272,23 @@ class TaskComponent extends Fronty.ModelComponent {
         const addUserModalHTML = this.compiledTemplates.addUserModal ? this.compiledTemplates.addUserModal(data) : '';
         const removeUserModalHTML = this.compiledTemplates.removeUserModal ? this.compiledTemplates.removeUserModal(data) : '';
         const editRoleModalHTML = this.compiledTemplates.editRoleModal ? this.compiledTemplates.editRoleModal(data) : '';
+        const exitProjectModalHTML = this.compiledTemplates.exitProjectModal ? this.compiledTemplates.exitProjectModal({
+            ...data,
+            leave_project_title: i18nData.leave_project_title || 'Salir del Proyecto',
+            leave_project_warning: i18nData.leave_project_warning || '¿Estás seguro de que quieres salir del proyecto? Esta acción no se puede deshacer.',
+            leave_project: i18nData.leave_project || 'Salir',
+            cancel: i18nData.cancel || 'Cancelar',
+            close: i18nData.close || 'Cerrar',
+            projId: data.project?.id,
+            currentuser: data.currentUserId
+        }) : '';
 
         // Combine all HTML and wrap in a single root element (required by Fronty)
          const commentsModalHTML = this.compiledTemplates.commentsModal ? this.compiledTemplates.commentsModal(data) : '';
          const deleteCommentModalHTML = this.compiledTemplates.deleteCommentModal ? this.compiledTemplates.deleteCommentModal(data) : '';
 
          const combinedHTML = headerHTML + mainHTML + createTaskModalHTML + editTaskModalHTML + deleteTaskModalHTML + 
-             deleteProjectModalHTML + addUserModalHTML + removeUserModalHTML + editRoleModalHTML + commentsModalHTML + deleteCommentModalHTML;
+             deleteProjectModalHTML + addUserModalHTML + removeUserModalHTML + editRoleModalHTML + exitProjectModalHTML + commentsModalHTML + deleteCommentModalHTML;
         
         return `<div class="task-page-wrapper">${combinedHTML}</div>`;
     }
@@ -324,7 +370,11 @@ class TaskComponent extends Fronty.ModelComponent {
                 edit_user_role: 'Editar Rol de Usuario',
                 change_user_role: 'Cambia el rol del usuario',
                 change_role_of: 'Cambiar rol de:',
-                role: 'Rol'
+                role: 'Rol',
+                leave_project_title: 'Salir del Proyecto',
+                leave_project_warning: '¿Estás seguro de que quieres salir del proyecto? Esta acción no se puede deshacer.',
+                leave_project: 'Salir',
+                close: 'Cerrar'
             },
             en: {
                                 comments_for: 'Comments for',
@@ -402,7 +452,11 @@ class TaskComponent extends Fronty.ModelComponent {
                 edit_user_role: 'Edit User Role',
                 change_user_role: 'Change the user role',
                 change_role_of: 'Change role of:',
-                role: 'Role'
+                role: 'Role',
+                leave_project_title: 'Leave Project',
+                leave_project_warning: 'Are you sure you want to leave the project? This action cannot be undone.',
+                leave_project: 'Leave',
+                close: 'Close'
             },
             gl: {
                 comments_title: 'Comentarios da Tarefa',
@@ -481,7 +535,11 @@ class TaskComponent extends Fronty.ModelComponent {
                 edit_user_role: 'Editar Rol de Usuario',
                 change_user_role: 'Cambia o rol do usuario',
                 change_role_of: 'Cambiar rol de:',
-                role: 'Rol'
+                role: 'Rol',
+                leave_project_title: 'Sair do Proxecto',
+                leave_project_warning: 'Estás seguro de que queres saír do proxecto? Esta acción non se pode deshacer.',
+                leave_project: 'Sair',
+                close: 'Fechar'
             }
         };
 
@@ -709,6 +767,12 @@ class TaskComponent extends Fronty.ModelComponent {
                 p.textContent = original || '';
                 editContainer.replaceWith(p);
             }
+        } else if (id === 'leave-project-btn' || classes.includes('js-open-exit-project-modal')) {
+            this.model.toggleExitProjectModal?.(true);
+            this._toggleModal(document.getElementById('leave-project-modal'), true);
+        } else if (id === 'leave-project-modal-close-btn' || id === 'leave-project-modal-cancel-btn') {
+            this._toggleModal(document.getElementById('leave-project-modal'), false);
+            this.model.toggleExitProjectModal?.(false);
         }
 
         // Modal close/cancel buttons
@@ -845,6 +909,13 @@ class TaskComponent extends Fronty.ModelComponent {
             this._handleEditRole(e);
         } else if (formId === 'comments-form') {
             this._handleAddComment(e);
+        } else if (formId === 'leave-project-form') {
+            const projId = this.model.project.id;
+            const userId = this.model.currentUserId;
+            this.exitProject(projId, userId);
+            // Cerrar modal tras confirmar
+            this._toggleModal(document.getElementById('leave-project-modal'), false);
+            this.model.toggleExitProjectModal?.(false);
         }
     }
 

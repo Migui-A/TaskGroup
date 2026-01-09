@@ -90,6 +90,12 @@
                 <span class="material-symbols-outlined">person_remove</span>
                 <span class="btn-text">{{remove_users}}</span>
             </button>
+            {{else}}
+            <button class="add-user-small-btn js-open-exit-project-modal"
+                data-project-id="{{project.id}}" style="background-color: #ff6b6b; border-color: #ff6b6b; color: white; width: 100%;">
+                <span class="material-symbols-outlined">logout</span>
+                <span class="btn-text">{{leave_project}}</span>
+            </button>
             {{/if}}
         </section>
 

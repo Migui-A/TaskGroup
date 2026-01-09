@@ -436,6 +436,24 @@ document.addEventListener('DOMContentLoaded', () => {
         'index.php?controller=membership&action=deleteUsersFromProject'
     );
 
+    // --- Manejador del Modal de Salir del Proyecto ---
+    const leaveProjectModal = document.getElementById('leave-project-modal');
+    const openLeaveProjectModalBtns = document.querySelectorAll('.js-open-leave-project-modal');
+    const closeLeaveProjectModalBtn = document.getElementById('leave-project-modal-close-btn');
+    const cancelLeaveProjectModalBtn = document.getElementById('leave-project-modal-cancel-btn');
+
+    const openLeaveProjectModal = () => leaveProjectModal.classList.remove('hidden');
+    const closeLeaveProjectModal = () => leaveProjectModal.classList.add('hidden');
+
+    openLeaveProjectModalBtns.forEach(btn => btn.addEventListener('click', openLeaveProjectModal));
+    if (closeLeaveProjectModalBtn) closeLeaveProjectModalBtn.addEventListener('click', closeLeaveProjectModal);
+    if (cancelLeaveProjectModalBtn) cancelLeaveProjectModalBtn.addEventListener('click', closeLeaveProjectModal);
+    if (leaveProjectModal) {
+        leaveProjectModal.addEventListener('click', (event) => {
+            if (event.target === leaveProjectModal) closeLeaveProjectModal();
+        });
+    }
+
     // --- Manejador del Formulario de Editar Rol de Usuario ---
     setupFormHandler(
         'edit-role-form',

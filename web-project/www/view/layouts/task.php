@@ -290,7 +290,12 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                     data-project-id="<?= htmlspecialchars($projId) ?>" style="background-color: #ff6b6b; border-color: #ff6b6b; color: white; width: 100%;"><span
                         class="material-symbols-outlined">person_remove</span>
                     <?= htmlspecialchars($i18n_messages['remove_users'] ?? 'Eliminar Usuarios') ?></button>
-                <?php } // Fin Creador ?>
+                <?php } else { // No es creador, mostrar botón salir del proyecto ?>
+                <button class="add-user-small-btn js-open-leave-project-modal"
+                    data-project-id="<?= htmlspecialchars($projId) ?>" style="background-color: #ff6b6b; border-color: #ff6b6b; color: white; width: 100%;"><span
+                        class="material-symbols-outlined">logout</span>
+                    <?= htmlspecialchars($i18n_messages['leave_project'] ?? 'Salir del Proyecto') ?></button>
+                <?php } ?>
             </section>
 
             <section class="card stats-card">
@@ -462,7 +467,6 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
             <div id="remove-users-alert" class="alert-message"></div>
             <form id="remove-users-form" method="POST" action="index.php?controller=membership&action=deleteUsersFromProject">
                 <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
-                
                 <div style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; border-radius: 4px; padding: 10px;">
                     <?php foreach ($members as $m): ?>
                         <?php if ((int) $m['id'] !== ($_SESSION['currentuser'] ?? 0)): // No mostrar el usuario actual ?>
@@ -478,11 +482,34 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                         <?php endif; ?>
                     <?php endforeach; ?>
                 </div>
-
                 <div class="modal-actions" style="margin-top: 20px;"><button type="button" id="remove-users-modal-cancel-btn"
                         class="modal-btn btn-secondary"><?= $i18n_messages['cancel'] ?></button><button type="submit"
                         class="modal-btn delete-confirm-btn"><span class="material-symbols-outlined">person_remove</span>
                         <?= $i18n_messages['remove_users'] ?></button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para salir del proyecto -->
+    <div id="leave-project-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><?= $i18n_messages['leave_project_title'] ?? 'Salir del Proyecto' ?></h2>
+                <button id="leave-project-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+            </div>
+            <p class="modal-subtitle"><?= $i18n_messages['leave_project_warning'] ?? '¿Estás seguro de que quieres salir de este proyecto? Esta acción no se puede deshacer.' ?></p>
+            <form method="POST" action="index.php?controller=membership&action=exitProject">
+                <input type="hidden" name="project_id" value="<?= htmlspecialchars($projId) ?>">
+                <input type="hidden" name="user_id" value="<?= htmlspecialchars($_SESSION['currentuser'] ?? '') ?>">
+                <div class="modal-actions" style="margin-top: 24px;">
+                    <button type="button" id="leave-project-modal-cancel-btn" class="modal-btn btn-secondary">
+                        <?= $i18n_messages['cancel'] ?>
+                    </button>
+                    <button type="submit" name="leave_project" id="confirm-leave-btn" class="modal-btn delete-confirm-btn">
+                        <span class="material-symbols-outlined">logout</span>
+                        <?= $i18n_messages['leave_project'] ?? 'Salir del Proyecto' ?>
+                    </button>
+                </div>
             </form>
         </div>
     </div>

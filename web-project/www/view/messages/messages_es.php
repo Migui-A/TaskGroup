@@ -11,6 +11,9 @@
 
 // --- Comentarios/mensajes para task.php ---
 $i18n_messages = array(
+        'leave_project' => 'Salir del Proyecto',
+        'leave_project_title' => 'Salir del Proyecto',
+        'leave_project_warning' => '¿Estás seguro de que quieres salir de este proyecto? Esta acción no se puede deshacer.',
     'loading_comments' => 'Cargando comentarios...',
     'no-comments' => 'No comments',
     'comments_for' => 'Comentarios para',
