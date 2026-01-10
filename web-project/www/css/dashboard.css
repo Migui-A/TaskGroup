@@ -1031,6 +1031,8 @@ p {
 }
 
 .modal-content h2 {
+    word-break: break-all;
+    max-width: 100%;
     font-size: 20px;
     margin-bottom: 8px;
     font-weight: 700;

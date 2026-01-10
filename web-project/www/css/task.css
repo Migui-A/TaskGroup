@@ -2120,6 +2120,8 @@ li {
 }
 
 .comments-content .modal-header h2 {
+    word-break: break-all;
+    max-width: 100%;
     font-size: 16px;
     margin: 0;
     color: var(--color-text-dark);

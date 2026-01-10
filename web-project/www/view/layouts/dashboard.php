@@ -567,9 +567,9 @@ $old = $view->getVariable('old', []);
 
     <?php include(__DIR__ . "/i18n-alerts.php"); ?>
 
-    <script src="js/modal-handler.js"></script>
+    <script src="js/mvc/modal-handler.js"></script>
     <script src="js/theme-toggle.js"></script>
-    <script src="js/dashboard.js"></script>
+    <script src="js/mvc/dashboard.js"></script>
 </body>
 
 </html>

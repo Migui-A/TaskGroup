@@ -186,7 +186,7 @@ $isRegister = $view->getVariable("isRegister") ?? false;   // Comprobamos si deb
 
     </main>
 
-    <script src="js/main.js"></script>
+    <script src="js/mvc/main.js"></script>
     <script src="js/theme-toggle.js"></script>
 
 </body>

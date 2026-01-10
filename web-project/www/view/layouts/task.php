@@ -1222,8 +1222,8 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
 
         });
     </script>
-    <script src="js/modal-handler.js"></script>
-    <script src="js/task.js"></script>
+    <script src="js/mvc/modal-handler.js"></script>
+    <script src="js/mvc/task.js"></script>
     <script src="js/theme-toggle.js"></script>
 
 </body>
