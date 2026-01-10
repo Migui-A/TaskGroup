@@ -19,18 +19,29 @@ class IndexModel extends Fronty.Model {
         this.isLoading = false;
     }
 
+    /**
+     * Detecta el idioma actual desde sessionStorage, por defecto 'es'.
+     * @returns {string} Idioma actual ('es', 'en', etc.)
+     */
     detectLanguage() {
         return sessionStorage.getItem('language') || 'es';
     }
-
+    /**
+     * Cambia la vista actual (login, registro, etc.) y limpia los errores.
+     * @param {string} view Vista a mostrar ('login', 'register', ...)
+     */
     setView(view) {
         this.set(m => {
-            m.currentView = view;
+            m.view = view;
             m.errors.login = null;
             m.errors.register = { username: null, email: null, password: null };
         });
     }
 
+    /**
+     * Cambia el idioma actual y lo guarda en sessionStorage.
+     * @param {string} lang Idioma a establecer ('es', 'en', ...)
+     */
     setLanguage(lang) {
         this.set(m => {
             m.currentLanguage = lang;
@@ -38,14 +49,26 @@ class IndexModel extends Fronty.Model {
         });
     }
 
+    /**
+     * Cambia el estado de carga del modelo.
+     * @param {boolean} loading True si está cargando, false si no
+     */
     setLoading(loading) {
         this.set(m => { m.isLoading = loading; });
     }
 
-    // Mantengo estas por compatibilidad, aunque no forzamos re-render de errores en templates
+    /**
+     * Establece el error de login en el modelo.
+     * @param {string|null} error Mensaje de error de login
+     */
     setLoginError(error) {
         this.set(m => { m.errors.login = error; });
     }
+
+    /**
+     * Establece los errores de registro en el modelo.
+     * @param {Object} errors Errores de registro (username, email, password)
+     */
     setRegisterErrors(errors) {
         this.set(m => {
             m.errors.register = {
@@ -55,6 +78,10 @@ class IndexModel extends Fronty.Model {
             };
         });
     }
+
+    /**
+     * Limpia todos los errores de login y registro en el modelo.
+     */
     clearErrors() {
         this.set(m => {
             m.errors.login = null;
@@ -62,8 +89,10 @@ class IndexModel extends Fronty.Model {
         });
     }
     
+    /**
+     * Limpia todos los mensajes del modelo.
+     */
     clearMessages() {
-        // Alias for clearErrors for consistency with other components
         this.clearErrors();
     }
 }

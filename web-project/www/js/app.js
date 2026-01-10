@@ -11,6 +11,9 @@ import IndexComponent from './components/IndexComponent.js';
 import DashboardComponent from './components/dashboardComponent.js';
 import TaskComponent from './components/taskComponent.js';
 
+/**
+ * Inicializa la aplicación Fronty con el Router y las rutas definidas.
+ */
 (function init() {
   if (!window.Fronty) {
     console.error('Fronty not available on window');
@@ -21,13 +24,18 @@ import TaskComponent from './components/taskComponent.js';
     return;
   }
 
+  /**
+   * Router de la aplicación
+   */
   const router = new Fronty.RouterComponent(
     'app',
     () => "<main id='router' class='taskgroup-app'><div id='router-contents'></div></main>",
     'router-contents'
   );
 
-
+  /**
+   * Configuración de rutas del Router
+   */
   router.setRouterConfig({
     auth: { component: new IndexComponent(null), title: 'Auth' },
     dashboard: { component: new DashboardComponent(null), title: 'Dashboard' },
@@ -38,8 +46,6 @@ import TaskComponent from './components/taskComponent.js';
 
   router.start();
   
-  // Optional: keep hashchange listener if needed later (no logs)
-  window.addEventListener('hashchange', () => {
-    // placeholder for future route-specific handling
-  });
+  // Optional: mantiene el hash en la URL para futuras funcionalidades de routing
+  window.addEventListener('hashchange', () => {});
 })();

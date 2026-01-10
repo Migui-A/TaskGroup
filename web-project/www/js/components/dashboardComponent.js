@@ -9,10 +9,16 @@
 
 import DashboardModel from '../models/dashboardModel.js';
 
-// Global guard to avoid duplicate document-level listeners across instances
+// Variable global para evitar registrar múltiples listeners de documento entre instancias
 let dashboardGlobalListenersRegistered = false;
 
+
 class DashboardComponent extends Fronty.ModelComponent {
+    /**
+     * Constructor del componente DashboardComponent.
+     * Inicializa el modelo, los templates y los listeners globales.
+     * @param {string} htmlNodeId - ID del nodo HTML donde se renderiza el componente.
+     */
     constructor(htmlNodeId) {
         const model = new DashboardModel();
         let self;
@@ -26,21 +32,25 @@ class DashboardComponent extends Fronty.ModelComponent {
             projectModal: null, 
             profileModal: null 
         };
-        // Register global event listeners ONCE
+        // Registra los listeners globales una sola vez
         this._registerEventListeners();
     }
 
+    /**
+     * Registra los listeners globales de eventos (click, submit, change) para el dashboard.
+     * Solo se ejecuta una vez por instancia.
+     */
     _registerEventListeners() {
         if (this.eventListenersRegistered) return;
 
-        // Global event delegation for click
+        // Delegación global de eventos click
         document.addEventListener('click', (e) => this._handleDelegatedClick(e), true);
-        // Global event delegation for submit
+        // Delegación global de eventos submit
         document.addEventListener('submit', (e) => this._handleDelegatedSubmit(e), true);
-        // Global event delegation for change (if needed)
+        // Delegación global de eventos change (si es necesario)
         document.addEventListener('change', (e) => this._handleDelegatedChange(e), true);
 
-        // Auto-close language dropdown when clicking outside (register once globally)
+        // Cierra el selector de idioma al hacer click fuera
         if (!dashboardGlobalListenersRegistered) {
             document.addEventListener('click', (e) => {
                 const langSelector = document.querySelector('.language-selector');
@@ -54,8 +64,12 @@ class DashboardComponent extends Fronty.ModelComponent {
         this.eventListenersRegistered = true;
     }
 
+    /**
+     * Maneja los eventos click delegados en el documento para distintas acciones del dashboard.
+     * @param {Event} e - Evento de click.
+     */
     _handleDelegatedClick(e) {
-        // Category filter
+        // Filtro por categoría
         const chip = e.target.closest('.category-chip');
         if (chip) {
             const category = chip.getAttribute('data-category');
@@ -64,7 +78,7 @@ class DashboardComponent extends Fronty.ModelComponent {
             return;
         }
 
-        // Project card click - navigate to project
+        // Click en tarjeta de proyecto para navegar al proyecto
         const card = e.target.closest('.project-card');
         if (card && !e.target.closest('button, input, textarea, select, form')) {
             let link = e.target.closest('.project-title-link');
@@ -78,7 +92,7 @@ class DashboardComponent extends Fronty.ModelComponent {
             return;
         }
 
-        // Project card direct link
+        // Enlace directo a proyecto
         const projectLink = e.target.closest('.project-title-link');
         if (projectLink) {
             e.preventDefault();
@@ -87,7 +101,7 @@ class DashboardComponent extends Fronty.ModelComponent {
             return;
         }
 
-        // Language selector
+        // Selector de idioma
         if (e.target.closest('.lang-btn-toggle')) {
             const langSelector = document.querySelector('.language-selector');
             if (langSelector) langSelector.classList.toggle('active');
@@ -100,7 +114,7 @@ class DashboardComponent extends Fronty.ModelComponent {
             return;
         }
 
-        // Logout
+        // Logout de usuario
         if (e.target.closest('#logout-btn')) {
             (async () => {
                 try {
@@ -109,7 +123,7 @@ class DashboardComponent extends Fronty.ModelComponent {
                         credentials: 'include'
                     });
                 } catch (err) {
-                    console.error('Error during logout:', err);
+                    console.error('Error durante el logout:', err);
                 } finally {
                     localStorage.removeItem('currentUser');
                     sessionStorage.clear();
@@ -120,7 +134,7 @@ class DashboardComponent extends Fronty.ModelComponent {
             return;
         }
 
-        // Password visibility toggle
+        // Alternar visibilidad de contraseña en perfil
         if (e.target.closest('.password-toggle-profile')) {
             const btn = e.target.closest('.password-toggle-profile');
             const input = btn.parentElement.querySelector('input');
@@ -138,7 +152,7 @@ class DashboardComponent extends Fronty.ModelComponent {
             return;
         }
 
-        // Open/close project modal
+        // Abrir/cerrar modal de proyecto
         if (e.target.closest('#open-new-project-modal')) {
             e.preventDefault();
             e.stopPropagation();
@@ -152,13 +166,13 @@ class DashboardComponent extends Fronty.ModelComponent {
             this.model.toggleProjectModal(false);
             return;
         }
-        // Overlay click to close project modal
+        // Cerrar modal de proyecto al hacer click en overlay
         if (e.target.id === 'modal-overlay') {
             this.model.toggleProjectModal(false);
             return;
         }
 
-        // Open/close profile modal
+        // Abrir/cerrar modal de perfil
         if (e.target.closest('.js-open-profile-modal')) {
             e.preventDefault();
             e.stopPropagation();
@@ -172,18 +186,23 @@ class DashboardComponent extends Fronty.ModelComponent {
             this.model.toggleProfileModal(false);
             return;
         }
-        // Overlay click to close profile modal
+        // Cerrar modal de perfil al hacer click en overlay
         if (e.target.id === 'profile-modal') {
             this.model.toggleProfileModal(false);
             return;
         }
     }
 
+    /**
+     * Maneja los envíos de formularios delegados (crear proyecto y actualizar perfil).
+     * @param {Event} e - Evento de submit.
+     */
     _handleDelegatedSubmit(e) {
         const form = e.target.closest('form');
         if (!form) return;
         const formId = form.id;
 
+        // Crear nuevo proyecto
         if (formId === 'project-form') {
             e.preventDefault();
             const name = (form.querySelector('#project-name') || { value: '' }).value.trim();
@@ -203,7 +222,7 @@ class DashboardComponent extends Fronty.ModelComponent {
                         const successMessage = result.message || 'Proyecto creado exitosamente';
                         this._showProjectAlert(successMessage, 'success');
                         form.reset();
-                        // Esperar 1 segundo antes de cerrar el modal y redirigir
+                        // Espera antes de cerrar el modal y redirigir
                         setTimeout(() => {
                             this.model.toggleProjectModal(false);
                             if (result.data && result.data.project && result.data.project.id) {
@@ -224,13 +243,13 @@ class DashboardComponent extends Fronty.ModelComponent {
                         this._showProjectAlert(errorMessage, 'error');
                     }
                 } catch (err) {
-                    console.error('Error creating project:', err);
                     this._showProjectAlert('Error de conexión al crear el proyecto', 'error');
                 } finally {
                     this.model.setLoading(false);
                 }
             })();
-        } else if (formId === 'profile-form') {
+
+        } else if (formId === 'profile-form') {     // Actualizar perfil de usuario
             e.preventDefault();
             const username = (form.querySelector('#alias-input') || { value: '' }).value.trim();
             const email = (form.querySelector('#email-input') || { value: '' }).value.trim();
@@ -288,7 +307,6 @@ class DashboardComponent extends Fronty.ModelComponent {
                         this._showProfileAlert(errorMessage, 'error');
                     }
                 } catch (err) {
-                    console.error('Error updating profile:', err);
                     this._showProfileAlert('Error de conexión al actualizar el perfil', 'error');
                 } finally {
                     this.model.setLoading(false);
@@ -297,21 +315,32 @@ class DashboardComponent extends Fronty.ModelComponent {
         }
     }
 
+    /**
+     * Maneja los eventos change delegados 
+     * @param {Event} e - Evento de change.
+     */
     _handleDelegatedChange(e) {
-        // (Add if needed for dashboard forms)
     }
     
+    /**
+     * Se ejecuta después de renderizar el componente. Actualiza la visibilidad de los modales.
+     */
     afterRender() {
-        // Only update modal visibility after render
         this._updateModalVisibility();
     }
 
+    /**
+     * Método que se ejecuta al iniciar el componente. Carga templates y datos del dashboard.
+     */
     async onStart() {
         await this._loadTemplates();
         await this._loadDashboardData();
         this.render();
     }
 
+    /**
+     * Carga y compila los templates de dashboard y modales usando Handlebars.
+     */
     async _loadTemplates() {
         try {
             // Registrar helper para obtener valor con default de 0
@@ -329,17 +358,18 @@ class DashboardComponent extends Fronty.ModelComponent {
 
             Handlebars.registerPartial('dashboard-header', await (await fetch('templates/partials/dashboard-header.hbs')).text());
         } catch (e) {
-            console.error('Error loading dashboard templates:', e);
+            console.error('Error cargando los templates del dashboard:', e);
         }
     }
 
+    /**
+     * Carga los datos del dashboard (usuario, proyectos, categorías) desde el backend.
+     */
     async _loadDashboardData() {
         try {
-            console.log('[DashboardComponent] _loadDashboardData called');
-            // Get current user from localStorage
+            // Obtener usuario actual de localStorage
             const currentUserData = localStorage.getItem('currentUser');
             if (!currentUserData) {
-                console.error('No user data found, redirecting to login');
                 window.location.hash = 'auth';
                 return;
             }
@@ -347,11 +377,11 @@ class DashboardComponent extends Fronty.ModelComponent {
             const userId = currentUser.id;
             
             const response = await fetch(`rest/user/${userId}/dashboard`, {
-                credentials: 'include'  // Include session cookies
+                credentials: 'include'  // Incluir cookies de sesión
             });
             if (!response.ok) {
                 if (response.status === 403 || response.status === 401) {
-                    // Session expired or unauthorized, clear localStorage and redirect
+                    // Sesión expirada o no autorizada, limpiar localStorage y redirigir
                     localStorage.removeItem('currentUser');
                     window.location.hash = 'auth';
                     return;
@@ -366,10 +396,14 @@ class DashboardComponent extends Fronty.ModelComponent {
                 this.model.setProjectsData(projects, categories);
             }
         } catch (e) {
-            console.error('Error loading dashboard data:', e);
+            console.error('Error cargando datos del dashboard:', e);
         }
     }
 
+    /**
+     * Devuelve los textos internacionalizados y la información de usuario, proyectos y categorías.
+     * @returns {Object} Datos de i18n y del dashboard.
+     */
     _getI18nData() {
         const i18n = {
             es: {
@@ -385,7 +419,7 @@ class DashboardComponent extends Fronty.ModelComponent {
                 your_projects: 'Tus Proyectos',
                 manage_projects_with_team: 'Gestiona y colabora en proyectos con tu equipo',
                 new_project: 'Nuevo Proyecto',
-                all: 'Todas', // Español
+                all: 'Todas', 
                 tasks: 'tareas',
                 progress: 'Progreso',
                 members: 'miembros',
@@ -426,7 +460,7 @@ class DashboardComponent extends Fronty.ModelComponent {
                 your_projects: 'Your Projects',
                 manage_projects_with_team: 'Manage and collaborate on projects with your team',
                 new_project: 'New Project',
-                all: 'All', // Inglés
+                all: 'All', 
                 tasks: 'tasks',
                 progress: 'Progress',
                 members: 'members',
@@ -467,7 +501,7 @@ class DashboardComponent extends Fronty.ModelComponent {
                 your_projects: 'Os teus Proxectos',
                 manage_projects_with_team: 'Xestiona e colabora en proxectos co teu equipo',
                 new_project: 'Novo Proxecto',
-                all: 'Todos', // Galego
+                all: 'Todos', 
                 tasks: 'tarefas',
                 progress: 'Progreso',
                 members: 'membros',
@@ -549,13 +583,17 @@ class DashboardComponent extends Fronty.ModelComponent {
         };
     }
 
+    /**
+     * Renderiza el HTML del dashboard y los modales según el estado actual.
+     * @returns {string} HTML generado por los templates.
+     */
     _renderHTML() {
         const i18nData = this._getI18nData();
         const dashboardHTML = this.compiledTemplates.dashboard ? this.compiledTemplates.dashboard(i18nData) : '';
         const projectModalHTML = this.compiledTemplates.projectModal ? this.compiledTemplates.projectModal(i18nData) : '';
         const profileModalHTML = this.compiledTemplates.profileModal ? this.compiledTemplates.profileModal(i18nData) : '';
 
-        // Wrap modals with display styles applied directly to the modal element
+        // Aplica estilos de visibilidad directamente a los modales
         const projectModalWithStyle = projectModalHTML.replace(
             '<div id="modal-overlay" class="modal-overlay">',
             `<div id="modal-overlay" class="modal-overlay" style="display: ${this.model.showProjectModal ? 'flex' : 'none'};">`
@@ -573,6 +611,9 @@ class DashboardComponent extends Fronty.ModelComponent {
         </div>`;
     }
 
+    /**
+     * Actualiza la visibilidad de los modales de proyecto y perfil según el estado del modelo.
+     */
     _updateModalVisibility() {
         // Actualizar visibilidad del modal de proyecto
         const projectOverlay = document.getElementById('modal-overlay');
@@ -595,6 +636,9 @@ class DashboardComponent extends Fronty.ModelComponent {
         }
     }
 
+    /**
+     * Actualiza el filtrado visual de proyectos por categoría en la vista.
+     */
     _updateCategoryFiltering() {
         const cards = document.querySelectorAll('.project-card');
         const category = this.model.filterCategory;
@@ -611,6 +655,11 @@ class DashboardComponent extends Fronty.ModelComponent {
         });
     }
 
+    /**
+     * Muestra un mensaje de alerta en el modal de proyecto.
+     * @param {string} message - Mensaje a mostrar.
+     * @param {string} type - Tipo de alerta ('success' o 'error').
+     */
     _showProjectAlert(message, type) {
         const alert = document.getElementById('project-alert');
         if (alert) {
@@ -620,6 +669,9 @@ class DashboardComponent extends Fronty.ModelComponent {
         }
     }
 
+    /**
+     * Oculta el mensaje de alerta del modal de proyecto.
+     */
     _hideProjectAlert() {
         const alert = document.getElementById('project-alert');
         if (alert) {
@@ -628,6 +680,11 @@ class DashboardComponent extends Fronty.ModelComponent {
         }
     }
 
+    /**
+     * Muestra un mensaje de alerta en el modal de perfil.
+     * @param {string} message - Mensaje a mostrar.
+     * @param {string} type - Tipo de alerta ('success' o 'error').
+     */
     _showProfileAlert(message, type) {
         const alert = document.getElementById('profile-alert');
         if (alert) {
@@ -637,6 +694,9 @@ class DashboardComponent extends Fronty.ModelComponent {
         }
     }
 
+    /**
+     * Oculta el mensaje de alerta del modal de perfil.
+     */
     _hideProfileAlert() {
         const alert = document.getElementById('profile-alert');
         if (alert) {
@@ -645,31 +705,42 @@ class DashboardComponent extends Fronty.ModelComponent {
         }
     }
 
+    /**
+     * Cambia el idioma de la aplicación y recarga los datos del dashboard.
+     * @param {string} lang - Código del idioma a seleccionar.
+     */
     async _changeLanguage(lang) {
         try {
-            // Close any open modals
+            // Cierra cualquier modal abierto
             this.model.toggleProjectModal(false);
             this.model.toggleProfileModal(false);
             
-            // Call the language change endpoint
+            // Llama al endpoint para cambiar el idioma
             await fetch(`index.php?controller=language&action=change&lang=${lang}`, {
                 method: 'GET',
                 credentials: 'include'
             });
             
-            // Update model language
+            // Actualiza el idioma en el modelo
             this.model.setLanguage(lang);
             
-            // Reload dashboard data to refresh with new language
+            // Recarga los datos del dashboard para refrescar el idioma
             await this._loadDashboardData();
             
-            // Re-render with new language
+            // Vuelve a renderizar con el nuevo idioma
             this.render();
         } catch (err) {
-            console.error('Error changing language:', err);
+            console.error('Error cambiando el idioma:', err);
         }
     }
 
+    /**
+     * Llama al API para crear un nuevo proyecto.
+     * @param {string} name - Nombre del proyecto.
+     * @param {string} description - Descripción del proyecto.
+     * @param {string} categoryId - ID de la categoría.
+     * @returns {Promise<Object>} Respuesta del servidor.
+     */
     async _createProjectAPI(name, description, categoryId) {
         const response = await fetch('rest/project', {
             method: 'POST',
@@ -679,9 +750,16 @@ class DashboardComponent extends Fronty.ModelComponent {
         return response.json();
     }
 
+    /**
+     * Llama al API para actualizar el perfil del usuario.
+     * @param {string} username - Alias del usuario.
+     * @param {string} email - Correo electrónico.
+     * @param {string} currentPassword - Contraseña actual.
+     * @param {string} newPassword - Nueva contraseña.
+     * @returns {Promise<Object>} Respuesta del servidor.
+     */
     async _updateProfileAPI(username, email, currentPassword, newPassword) {
         const data = { username, email };
-        
         // Solo enviar contraseñas si se quiere cambiar (hay nueva contraseña)
         if (newPassword) {
             if (currentPassword) {

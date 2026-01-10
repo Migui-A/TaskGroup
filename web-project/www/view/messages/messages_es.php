@@ -11,13 +11,12 @@
 
 // --- Comentarios/mensajes para task.php ---
 $i18n_messages = array(
-                'ctrl_enter_to_send' => 'Ctrl + Enter para enviar',
-            'no_comments_yet' => 'Aún no hay comentarios. Sé el primero.',
-            'connection_error' => 'Error de conexión.',
-            'loading_comments' => 'Cargando comentarios...',
-        'leave_project' => 'Salir del Proyecto',
-        'leave_project_title' => 'Salir del Proyecto',
-        'leave_project_warning' => '¿Estás seguro de que quieres salir de este proyecto? Esta acción no se puede deshacer.',
+    'ctrl_enter_to_send' => 'Ctrl + Enter para enviar',
+    'no_comments_yet' => 'Aún no hay comentarios. Sé el primero.',
+    'connection_error' => 'Error de conexión.',
+    'leave_project' => 'Salir del Proyecto',
+    'leave_project_title' => 'Salir del Proyecto',
+    'leave_project_warning' => '¿Estás seguro de que quieres salir de este proyecto? Esta acción no se puede deshacer.',
     'loading_comments' => 'Cargando comentarios...',
     'no-comments' => 'No comments',
     'comments_for' => 'Comentarios para',

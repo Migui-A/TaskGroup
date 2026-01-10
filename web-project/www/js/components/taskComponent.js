@@ -1,25 +1,16 @@
+/**
+ * taskComponent.js
+ * 
+ * Componente para la gestión de tareas dentro de un proyecto.
+ * Utiliza Fronty.ModelComponent y Handlebars para renderizar la UI.
+ * 
+ * Authors: Miguel Ángel Seara Losada & David Simón Novoa
+ */
+
 import TaskModel from '../models/taskModel.js';
 
 class TaskComponent extends Fronty.ModelComponent {
-        // Asíncrona: salir del proyecto
-        async exitProject(projectId, userId) {
-            try {
-                const response = await fetch(`rest/project/${projectId}/member`, {
-                    method: 'DELETE',
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include',
-                    body: JSON.stringify({ user_id: userId })
-                });
-                const result = await response.json();
-                if (response.ok && result.success) {
-                    window.location.hash = '#dashboard';
-                } else {
-                    alert(result.message || 'Error al salir del proyecto');
-                }
-            } catch (err) {
-                alert('Error de conexión');
-            }
-        }
+    
     constructor(htmlNodeId) {
         const model = new TaskModel();
         let self;
@@ -53,7 +44,7 @@ class TaskComponent extends Fronty.ModelComponent {
 
     async _loadTemplates() {
         
-        // Register Handlebars helpers
+        // Registramos los helpers de Handlebars
         Handlebars.registerHelper('isPending', (state) => {
             return parseInt(state) === 0;
         });
@@ -120,7 +111,7 @@ class TaskComponent extends Fronty.ModelComponent {
             return options.inverse(this);
         });
 
-        // Register partials first
+        // Registramos los partials primero
         const partials = [
             { name: 'task-item', path: './templates/partials/task-item.hbs' },
             { name: 'member-item', path: './templates/partials/member-item.hbs' },
@@ -130,14 +121,13 @@ class TaskComponent extends Fronty.ModelComponent {
         for (const p of partials) {
             const res = await fetch(p.path);
             if (!res.ok) {
-                console.error(`Failed to load partial ${p.name}: ${res.status}`);
                 throw new Error(`Failed to load partial ${p.name}`);
             }
             const text = await res.text();
             Handlebars.registerPartial(p.name, text);
         }
 
-        // Load all templates
+        // Cargamos todos los templates
         const templates = [
             { name: 'main', path: './templates/task.hbs' },
             { name: 'header', path: './templates/partials/task-header.hbs' },
@@ -156,7 +146,6 @@ class TaskComponent extends Fronty.ModelComponent {
         for (const template of templates) {
             const response = await fetch(template.path);
             if (!response.ok) {
-                console.error(`Failed to load template ${template.name}: ${response.status}`);
                 throw new Error(`Failed to load template ${template.name}`);
             }
             const templateText = await response.text();
@@ -164,83 +153,88 @@ class TaskComponent extends Fronty.ModelComponent {
         }
     }
 
-    setHtmlNodeId(id) {
-        if (super.setHtmlNodeId) {
-            super.setHtmlNodeId(id);
-        }
-    }
 
+        // Establece el ID del nodo HTML donde se renderiza el componente
+        setHtmlNodeId(id) {
+            if (super.setHtmlNodeId) {
+                super.setHtmlNodeId(id);
+            }
+        }
+
+    // Método que se ejecuta al iniciar el componente, inicializa idioma, carga datos y listeners
     async onStart(routeParams) {
-                // Ensure model language is initialized from localStorage
-                const storedLang = sessionStorage.getItem('language') || 'es';
-                if (!this.model.currentLanguage || this.model.currentLanguage !== storedLang) {
-                    this.model.setCurrentLanguage(storedLang);
-                }
-        
-        // Extract ID from URL hash (query string format: #task?id=5)
+        // Asegura que el idioma del modelo esté inicializado desde sessionStorage
+        const storedLang = sessionStorage.getItem('language') || 'es';
+        if (!this.model.currentLanguage || this.model.currentLanguage !== storedLang) {
+            this.model.setCurrentLanguage(storedLang);
+        }
+
+        // Extrae el ID del proyecto de la URL (formato: #task?id=5)
         const params = new URLSearchParams(window.location.hash.split('?')[1]);
         const projectId = parseInt(params.get('id'));
-        
+
         if (!projectId) {
-            console.error('No project ID found in URL');
+            console.error('No se encontró el ID del proyecto en la URL');
             return;
         }
-        
-        // Only load templates once
+
+        // Solo carga los templates una vez
         if (!this.compiledTemplates.main) {
             await this._loadTemplates();
         }
-        
-        // Load project data
+
+        // Carga los datos del proyecto
         this.projectId = projectId;
         await this._loadTaskData(this.projectId);
-        
-        // Register global event listeners ONLY ONCE
+
+        // Registra los listeners globales solo una vez
         this._registerEventListeners();
-        
+
         this.render();
     }
 
+    // Registra los listeners globales de delegación de eventos solo una vez
     _registerEventListeners() {
-        // Register event delegation listeners only once (use capture phase)
+        // Registrar los listeners de delegación de eventos solo una vez (fase de captura)
         if (this.eventListenersRegistered) {
-            return; // Already registered, skip
+            return; // Ya registrado, omitir
         }
-        
+
         document.addEventListener('click', (e) => this._handleDelegatedClick(e), true);
         document.addEventListener('change', (e) => this._handleDelegatedChange(e), true);
         document.addEventListener('submit', (e) => this._handleDelegatedSubmit(e), true);
-        
+
+        // Listener para cerrar el modal de salir del proyecto
         document.addEventListener('click', (e) => {
             const modal = document.getElementById('exit-project-modal');
             if (!modal || modal.classList.contains('hidden')) return;
-            // Cerrar si clic fuera del modal (fondo)
+            // Cerrar si se hace clic fuera del modal (fondo)
             if (e.target === modal) {
                 this._toggleModal(modal, false);
                 this.model.toggleExitProjectModal?.(false);
             }
-            // Cerrar si clic en la X
+            // Cerrar si se hace clic en la X
             if (e.target.classList?.contains('close-exit-project-modal')) {
                 this._toggleModal(modal, false);
                 this.model.toggleExitProjectModal?.(false);
             }
         }, true);
-        
+
         this.eventListenersRegistered = true;
     }
 
+    // Renderiza el HTML principal del componente usando los datos y plantillas cargadas
     _renderHTML(model) {
-        
-        // If templates not loaded yet, return loading message
+        // Si los templates no están cargados aún, mostrar mensaje de carga
         if (!this.compiledTemplates.main) {
             return '<div style="padding: 20px; text-align: center;">Cargando...</div>';
         }
-        
-        // If data not loaded yet, return loading message
+
+        // Si los datos no están cargados aún, mostrar mensaje de carga
         if (!this.model.project || !this.model.project.id) {
             return '<div style="padding: 20px; text-align: center;">Cargando proyecto...</div>';
         }
-        
+
         const i18nData = this._getI18nData();
         const data = {
             ...i18nData,
@@ -262,7 +256,7 @@ class TaskComponent extends Fronty.ModelComponent {
             commentingTaskName: this.model.commentingTaskName
         };
 
-        // Render all templates
+        // Renderiza todos los templates y modales
         const headerHTML = this.compiledTemplates.header ? this.compiledTemplates.header(data) : '';
         const mainHTML = this.compiledTemplates.main ? this.compiledTemplates.main(data) : '';
         const createTaskModalHTML = this.compiledTemplates.createTaskModal ? this.compiledTemplates.createTaskModal(data) : '';
@@ -283,27 +277,27 @@ class TaskComponent extends Fronty.ModelComponent {
             currentuser: data.currentUserId
         }) : '';
 
-        // Combine all HTML and wrap in a single root element (required by Fronty)
-         const commentsModalHTML = this.compiledTemplates.commentsModal ? this.compiledTemplates.commentsModal(data) : '';
-         const deleteCommentModalHTML = this.compiledTemplates.deleteCommentModal ? this.compiledTemplates.deleteCommentModal(data) : '';
+        // Combina todo el HTML y lo envuelve en un único elemento raíz (requerido por Fronty)
+        const commentsModalHTML = this.compiledTemplates.commentsModal ? this.compiledTemplates.commentsModal(data) : '';
+        const deleteCommentModalHTML = this.compiledTemplates.deleteCommentModal ? this.compiledTemplates.deleteCommentModal(data) : '';
 
-         const combinedHTML = headerHTML + mainHTML + createTaskModalHTML + editTaskModalHTML + deleteTaskModalHTML + 
-             deleteProjectModalHTML + addUserModalHTML + removeUserModalHTML + editRoleModalHTML + exitProjectModalHTML + commentsModalHTML + deleteCommentModalHTML;
-        
+        const combinedHTML = headerHTML + mainHTML + createTaskModalHTML + editTaskModalHTML + deleteTaskModalHTML +
+            deleteProjectModalHTML + addUserModalHTML + removeUserModalHTML + editRoleModalHTML + exitProjectModalHTML + commentsModalHTML + deleteCommentModalHTML;
+
         return `<div class="task-page-wrapper">${combinedHTML}</div>`;
     }
 
     _getI18nData() {
         const i18n = {
             es: {
-                                comments_for: 'Comentarios de',
-                                delete_comment_title: 'Eliminar Comentario',
-                                delete_comment_confirmation: '¿Estás seguro de que quieres eliminar este comentario?',
-                                comments_title: 'Comentarios de la Tarea',
-                                comments_subtitle: 'Visualiza y añade comentarios a esta tarea',
-                                add_comment: 'Añadir Comentario',
-                                comment_placeholder: 'Escribe tu comentario...',
-                                no_comments: 'No hay comentarios todavía',
+                comments_for: 'Comentarios de',
+                delete_comment_title: 'Eliminar Comentario',
+                delete_comment_confirmation: '¿Estás seguro de que quieres eliminar este comentario?',
+                comments_title: 'Comentarios de la Tarea',
+                comments_subtitle: 'Visualiza y añade comentarios a esta tarea',
+                add_comment: 'Añadir Comentario',
+                comment_placeholder: 'Escribe tu comentario...',
+                no_comments: 'No hay comentarios todavía',
                 back_to_projects: 'Volver a Proyectos',
                 delete_project: 'Eliminar Proyecto',
                 add_user: 'Añadir Usuario',
@@ -377,14 +371,14 @@ class TaskComponent extends Fronty.ModelComponent {
                 close: 'Cerrar'
             },
             en: {
-                                comments_for: 'Comments for',
-                                delete_comment_title: 'Delete Comment',
-                                delete_comment_confirmation: 'Are you sure you want to delete this comment?',
-                                comments_title: 'Task Comments',
-                                comments_subtitle: 'View and add comments to this task',
-                                add_comment: 'Add Comment',
-                                comment_placeholder: 'Write your comment...',
-                                no_comments: 'No comments yet',
+                comments_for: 'Comments for',
+                delete_comment_title: 'Delete Comment',
+                delete_comment_confirmation: 'Are you sure you want to delete this comment?',
+                comments_title: 'Task Comments',
+                comments_subtitle: 'View and add comments to this task',
+                add_comment: 'Add Comment',
+                comment_placeholder: 'Write your comment...',
+                no_comments: 'No comments yet',
                 back_to_projects: 'Back to Projects',
                 delete_project: 'Delete Project',
                 add_user: 'Add User',
@@ -543,7 +537,7 @@ class TaskComponent extends Fronty.ModelComponent {
             }
         };
 
-        // Use model language if available, else localStorage, default 'es'
+        
         const language = this.model.currentLanguage || sessionStorage.getItem('language') || 'es';
         return i18n[language] || i18n['es'];
     }
@@ -553,7 +547,7 @@ class TaskComponent extends Fronty.ModelComponent {
             this.model.setLoading(true);
             this.model.clearMessages();
 
-            // Get current user from localStorage
+            // Obtiene el usuario actual desde localStorage
             const currentUserData = localStorage.getItem('currentUser');
             if (!currentUserData) {
                 window.location.hash = '#auth';
@@ -562,7 +556,7 @@ class TaskComponent extends Fronty.ModelComponent {
             const currentUser = JSON.parse(currentUserData);
             this.model.setCurrentUserId(currentUser.id);
 
-            // Load project data (includes tasks, members, stats)
+            // Carga los datos del proyecto (incluye tareas, miembros, estadísticas)
             const projectRes = await fetch(`rest/project/${projectId}`, {
                 credentials: 'include'
             });
@@ -578,7 +572,7 @@ class TaskComponent extends Fronty.ModelComponent {
 
             const projectData = await projectRes.json();
 
-            // Extract data from response - data is in projectData.data
+            // Extrae los datos de la respuesta
             const data = projectData.data || projectData;
             
             const project = {
@@ -603,12 +597,17 @@ class TaskComponent extends Fronty.ModelComponent {
 
             this.model.setLoading(false);
         } catch (error) {
-            console.error('Error loading task data:', error);
             this.model.setErrors(error.message);
             this.model.setLoading(false);
         }
     }
 
+    /**
+     * 
+     * @param {*} modalEl 
+     * @param {*} show 
+     * @returns 
+     */
     _toggleModal(modalEl, show = false) {
         if (!modalEl) return;
         if (show) {
@@ -621,18 +620,21 @@ class TaskComponent extends Fronty.ModelComponent {
     }
 
     afterRender() {
-        // afterRender is now minimal - no event listener registration here
-        // Event listeners are registered once in onStart via _registerEventListeners()
         if (!this.projectId) {
             return;
         }
     }
 
+    /**
+     * 
+     * @param {*} e 
+     * @returns 
+     */
     _handleDelegatedClick(e) {
-        // Get the clicked element and search up for button/interactive elements
+        // Obtenemos el elemento objetivo del evento
         let target = e.target;
         
-        // If clicked on a span or other child element, find the parent button
+        // Si se hizo clic en un span u otro elemento hijo, busca el botón padre
         if (target.tagName !== 'BUTTON' && target.tagName !== 'A') {
             target = target.closest('button, a, [role="button"], [data-task-id], [data-user-id]');
         }
@@ -642,7 +644,7 @@ class TaskComponent extends Fronty.ModelComponent {
         const id = target.id;
         const classes = target.className || '';
 
-        // Filter buttons
+        // Botones de filtro
         if (id === 'btn-filter-pending') {
             document.getElementById('btn-filter-pending')?.classList.add('active');
             document.getElementById('btn-filter-resolved')?.classList.remove('active');
@@ -655,11 +657,11 @@ class TaskComponent extends Fronty.ModelComponent {
             document.getElementById('pending-tasks-list')?.classList.add('hidden');
         }
 
-        // Modal open buttons
-        else if (id === 'new-task-btn' || classes.includes('js-open-create-task-modal')) {
+        // Botones para abrir modales
+        else if (id === 'new-task-btn' || classes.includes('js-open-create-task-modal')) {  // Abrir modal de crear tarea
             this.model.toggleCreateTaskModal(true);
             this._toggleModal(document.getElementById('create-task-modal'), true);
-        } else if (classes.includes('js-open-edit-task-modal')) {
+        } else if (classes.includes('js-open-edit-task-modal')) {       // Abrir modal de editar tarea
             const taskId = target.getAttribute('data-task-id');
             const taskName = target.getAttribute('data-task-name');
             const taskUser = target.getAttribute('data-task-user');
@@ -675,16 +677,16 @@ class TaskComponent extends Fronty.ModelComponent {
             this.currentDeletingTaskId = taskId;
             this.model.toggleDeleteTaskModal(true, taskId);
             this._toggleModal(document.getElementById('delete-task-modal'), true);
-        } else if (id === 'delete-project-btn') {
+        } else if (id === 'delete-project-btn') {           // Abrir modal de eliminar proyecto
             this.model.toggleDeleteProjectModal(true);
             this._toggleModal(document.getElementById('delete-project-modal'), true);
-        } else if (id === 'add-user-btn') {
+        } else if (id === 'add-user-btn') {      // Abrir modal de añadir usuario
             this.model.toggleAddUserModal(true);
             this._toggleModal(document.getElementById('add-user-modal'), true);
-        } else if (classes.includes('js-open-remove-user-modal')) {
+        } else if (classes.includes('js-open-remove-user-modal')) {     // Abrir modal de eliminar usuario
             this.model.toggleRemoveUserModal(true);
             this._toggleModal(document.getElementById('remove-users-modal'), true);
-        } else if (classes.includes('js-open-edit-role-modal')) {
+        } else if (classes.includes('js-open-edit-role-modal')) {       // Abrir modal de editar rol de usuario
             const userId = target.getAttribute('data-user-id');
             const userAlias = target.getAttribute('data-user-alias');
             const userRole = target.getAttribute('data-user-role');
@@ -697,7 +699,7 @@ class TaskComponent extends Fronty.ModelComponent {
 
             this.model.toggleEditRoleModal(true, userId, userAlias, userRole);
             this._toggleModal(document.getElementById('edit-role-modal'), true);
-        } else if (classes.includes('js-open-comments-modal')) {
+        } else if (classes.includes('js-open-comments-modal')) {        // Abrir modal de comentarios
             const taskId = target.getAttribute('data-task-id');
             const taskName = target.getAttribute('data-task-name') || '';
             document.getElementById('comment-task-id').value = taskId;
@@ -709,13 +711,13 @@ class TaskComponent extends Fronty.ModelComponent {
             this.model.toggleCommentsModal(true, taskId, taskName);
             this._toggleModal(document.getElementById('comments-modal'), true);
             this._loadComments(taskId);
-        } else if (classes.includes('js-delete-comment')) {
+        } else if (classes.includes('js-delete-comment')) {     // Abrir modal de eliminar comentario
             const commentId = target.getAttribute('data-comment-id');
             const taskId = target.getAttribute('data-task-id');
             document.getElementById('delete-comment-id').value = commentId;
             document.getElementById('delete-comment-task-id').value = taskId;
             this._toggleModal(document.getElementById('delete-comment-modal'), true);
-        } else if (classes.includes('js-edit-comment')) {
+        } else if (classes.includes('js-edit-comment')) {           // Iniciar edición de comentario inline
             const commentId = target.getAttribute('data-comment-id');
             const taskId = target.getAttribute('data-task-id');
             const li = target.closest('li.comment-item');
@@ -723,7 +725,7 @@ class TaskComponent extends Fronty.ModelComponent {
             const contentP = li.querySelector('.comment-content');
             const currentText = contentP ? contentP.textContent : '';
             const i18nData = this._getI18nData();
-            if (contentP) {
+            if (contentP) {           // Crear contenedor de edición inline 
                 const editContainer = document.createElement('div');
                 editContainer.className = 'comment-edit-container';
                 editContainer.innerHTML = `
@@ -736,7 +738,7 @@ class TaskComponent extends Fronty.ModelComponent {
                 `;
                 contentP.replaceWith(editContainer);
             }
-        } else if (target.classList && target.classList.contains('js-save-comment')) {
+        } else if (target.classList && target.classList.contains('js-save-comment')) {      // Guardar edición de comentario inline
             const commentId = target.getAttribute('data-comment-id');
             const taskId = target.getAttribute('data-task-id');
             const li = target.closest('li.comment-item');
@@ -751,7 +753,7 @@ class TaskComponent extends Fronty.ModelComponent {
                 }
             }
             this._handleEditComment(taskId, commentId, newContent, li);
-        } else if (target.classList && target.classList.contains('js-cancel-edit-comment')) {
+        } else if (target.classList && target.classList.contains('js-cancel-edit-comment')) {       // Cancelar edición de comentario inline
             const li = target.closest('li.comment-item');
             const original = li ? li.getAttribute('data-original-content') : '';
             const editContainer = li ? li.querySelector('.comment-edit-container') : null;
@@ -767,17 +769,17 @@ class TaskComponent extends Fronty.ModelComponent {
                 p.textContent = original || '';
                 editContainer.replaceWith(p);
             }
-        } else if (id === 'leave-project-btn' || classes.includes('js-open-exit-project-modal')) {
+        } else if (id === 'leave-project-btn' || classes.includes('js-open-exit-project-modal')) {      // Abrir modal de salir del proyecto
             this.model.toggleExitProjectModal?.(true);
             this._toggleModal(document.getElementById('leave-project-modal'), true);
-        } else if (id === 'leave-project-modal-close-btn' || id === 'leave-project-modal-cancel-btn') {
+        } else if (id === 'leave-project-modal-close-btn' || id === 'leave-project-modal-cancel-btn') {     // Cerrar modal de salir del proyecto
             this._toggleModal(document.getElementById('leave-project-modal'), false);
             this.model.toggleExitProjectModal?.(false);
         }
 
-        // Modal close/cancel buttons
-        else if (id === 'modal-close-btn' || id === 'modal-cancel-btn') {
-            // Clear alert and form when closing modal
+        // Botones para cerrar modales
+        else if (id === 'modal-close-btn' || id === 'modal-cancel-btn') {           // Cerrar modal de crear tarea
+            // Limpiar alerta y formulario al cerrar modal
             const alertEl = document.getElementById('create-task-alert');
             if (alertEl) {
                 alertEl.textContent = '';
@@ -790,7 +792,7 @@ class TaskComponent extends Fronty.ModelComponent {
             this.model.toggleCreateTaskModal(false);
             this._toggleModal(document.getElementById('create-task-modal'), false);
             this.model.clearMessages();
-        } else if (id === 'edit-modal-close-btn' || id === 'edit-modal-cancel-btn') {
+        } else if (id === 'edit-modal-close-btn' || id === 'edit-modal-cancel-btn') {           // Cerrar modal de editar tarea
             const alertEl = document.getElementById('edit-task-alert');
             if (alertEl) {
                 alertEl.textContent = '';
@@ -803,14 +805,14 @@ class TaskComponent extends Fronty.ModelComponent {
             this.model.toggleEditTaskModal(false);
             this._toggleModal(document.getElementById('edit-task-modal'), false);
             this.model.clearMessages();
-        } else if (id === 'delete-modal-close-btn' || id === 'delete-modal-cancel-btn') {
+        } else if (id === 'delete-modal-close-btn' || id === 'delete-modal-cancel-btn') {       // Cerrar modal de eliminar tarea
             this.model.toggleDeleteTaskModal(false);
             this._toggleModal(document.getElementById('delete-task-modal'), false);
-        } else if (id === 'delete-project-modal-close-btn' || id === 'delete-project-cancel-btn') {
+        } else if (id === 'delete-project-modal-close-btn' || id === 'delete-project-cancel-btn') {     // Cerrar modal de eliminar proyecto
             this.model.toggleDeleteProjectModal(false);
             this._toggleModal(document.getElementById('delete-project-modal'), false);
-        } else if (id === 'add-user-modal-close-btn' || id === 'add-user-cancel-btn') {
-            // Clear alert and form when closing modal
+        } else if (id === 'add-user-modal-close-btn' || id === 'add-user-cancel-btn') {         // Cerrar modal de añadir usuario
+            // Limpiar alerta y formulario al cerrar modal
             const alertEl = document.getElementById('add-user-alert');
             if (alertEl) {
                 alertEl.textContent = '';
@@ -823,7 +825,7 @@ class TaskComponent extends Fronty.ModelComponent {
             this.model.toggleAddUserModal(false);
             this._toggleModal(document.getElementById('add-user-modal'), false);
             this.model.clearMessages();
-        } else if (id === 'remove-users-modal-close-btn' || id === 'remove-users-modal-cancel-btn') {
+        } else if (id === 'remove-users-modal-close-btn' || id === 'remove-users-modal-cancel-btn') {       // Cerrar modal de eliminar usuario
             const alertEl = document.getElementById('remove-users-alert');
             if (alertEl) {
                 alertEl.textContent = '';
@@ -836,7 +838,7 @@ class TaskComponent extends Fronty.ModelComponent {
             this.model.toggleRemoveUserModal(false);
             this._toggleModal(document.getElementById('remove-users-modal'), false);
             this.model.clearMessages();
-        } else if (id === 'edit-role-modal-close-btn' || id === 'edit-role-cancel-btn') {
+        } else if (id === 'edit-role-modal-close-btn' || id === 'edit-role-cancel-btn') {       // Cerrar modal de editar rol de usuario
             const alertEl = document.getElementById('edit-role-alert');
             if (alertEl) {
                 alertEl.textContent = '';
@@ -849,7 +851,7 @@ class TaskComponent extends Fronty.ModelComponent {
             this.model.toggleEditRoleModal(false);
             this._toggleModal(document.getElementById('edit-role-modal'), false);
             this.model.clearMessages();
-        } else if (id === 'comments-modal-close-btn' || id === 'comments-cancel-btn') {
+        } else if (id === 'comments-modal-close-btn' || id === 'comments-cancel-btn') {     // Cerrar modal de comentarios
             this.model.toggleCommentsModal(false);
             this._toggleModal(document.getElementById('comments-modal'), false);
             this.model.clearMessages();
@@ -860,9 +862,9 @@ class TaskComponent extends Fronty.ModelComponent {
             }
             const commentInput = document.getElementById('comment-content');
             if (commentInput) commentInput.value = '';
-        } else if (id === 'delete-comment-modal-close-btn' || id === 'delete-comment-cancel-btn') {
+        } else if (id === 'delete-comment-modal-close-btn' || id === 'delete-comment-cancel-btn') {     // Cerrar modal de eliminar comentario
             this._toggleModal(document.getElementById('delete-comment-modal'), false);
-        } else if (id === 'confirm-delete-comment-btn') {
+        } else if (id === 'confirm-delete-comment-btn') {               // Confirmar eliminación de comentario
             const commentId = document.getElementById('delete-comment-id')?.value;
             const taskId = document.getElementById('delete-comment-task-id')?.value;
             if (commentId && taskId) {
@@ -870,26 +872,32 @@ class TaskComponent extends Fronty.ModelComponent {
             }
         }
 
-        // Confirm delete task
-        else if (id === 'confirm-delete-task-btn') {
+        else if (id === 'confirm-delete-task-btn') {               // Confirmar eliminación de tarea
             this._handleDeleteTask();
         }
 
-        // Confirm delete project
-        else if (id === 'confirm-delete-project-btn') {
+        else if (id === 'confirm-delete-project-btn') {         // Confirmar eliminación de proyecto
             this._handleDeleteProject();
         }
     }
 
+    /**
+     * 
+     * @param {*} e 
+     */
     _handleDelegatedChange(e) {
         const target = e.target;
 
-        // Task checkbox toggle
+        // Cambio en checkbox de tarea
         if (target.classList.contains('task-checkbox')) {
             this._handleTaskCheckboxChange(e);
         }
     }
 
+    /**
+     * 
+     * @param {*} e 
+     */
     _handleDelegatedSubmit(e) {
         e.preventDefault();
         e.stopPropagation();
@@ -919,6 +927,10 @@ class TaskComponent extends Fronty.ModelComponent {
         }
     }
 
+    /**
+     * 
+     * @returns 
+     */
     _populateEditTaskForm() {
         if (!this.currentEditingTask) return;
 
@@ -929,12 +941,16 @@ class TaskComponent extends Fronty.ModelComponent {
         document.getElementById('edit-task-priority').value = this.currentEditingTask.priority;
     }
 
+    /**
+     * 
+     * @param {*} e 
+     * @returns 
+     */
     async _handleTaskCheckboxChange(e) {
         const checkbox = e.target;
         const taskId = checkbox.getAttribute('data-task-id');
         const isChecked = checkbox.checked;
         const newState = isChecked ? 1 : 0;
-        console.debug('[toggle] click', { taskId, isChecked, newState });
 
         try {
             const response = await fetch(`rest/project/${this.projectId}/task/${taskId}/toggle`, {
@@ -950,22 +966,20 @@ class TaskComponent extends Fronty.ModelComponent {
             try {
                 result = await response.json();
             } catch (parseErr) {
-                console.warn('[toggle] response not json', parseErr);
-                result = null; // Backend may not return JSON on error
+                result = null; 
             }
 
             const hasSuccess = result && result.success;
             if (!response.ok || !hasSuccess) {
-                console.warn('[toggle] backend error', { status: response.status, result });
                 checkbox.checked = !isChecked;
                 return;
             }
 
-            // Update task in model and refresh stats locally
+            // Actualizar el estado de la tarea en el modelo
             const state = this.model && this.model.state ? this.model.state : {};
             const tasksList = Array.isArray(state.tasks) ? state.tasks : [];
             if (tasksList.length === 0 && this.projectId) {
-                // No tasks cached yet; silently reload and exit
+                // Si no hay tareas cargadas, recargar desde backend
                 await this._loadTaskData(this.projectId);
                 this.render();
                 return;
@@ -973,7 +987,6 @@ class TaskComponent extends Fronty.ModelComponent {
 
             const task = tasksList.find(t => t.id === parseInt(taskId));
             if (task) {
-                console.debug('[toggle] before update', { prevState: task.state, newState: newState, backend: result && result.data && result.data.task });
                 const prevState = task.state;
                 const backendState = result && result.data && result.data.task ? result.data.task.state : newState;
                 task.state = backendState;
@@ -992,16 +1005,13 @@ class TaskComponent extends Fronty.ModelComponent {
                     const total = stats.total_tasks || 0;
                     stats.percent = total > 0 ? Math.round((stats.num_tasks_completed / total) * 100) : 0;
                     this.model.setStats(stats);
-                    console.debug('[toggle] stats updated', stats);
                 }
             }
 
-            // Reload from backend to sync ordering and derived data, then rerender
+            // Refrescar la vista
             await this._loadTaskData(this.projectId);
             this.render();
-            console.debug('[toggle] reload + render invoked');
         } catch (error) {
-            console.error('[toggle] exception', error);
             checkbox.checked = !isChecked;
         }
     }
@@ -1039,7 +1049,7 @@ class TaskComponent extends Fronty.ModelComponent {
                 return;
             }
 
-            // Success response
+            // Éxito
             const i18nData = this._getI18nData();
             const successMsg = i18nData.task_created_successfully || 'Task created successfully';
             
@@ -1052,7 +1062,7 @@ class TaskComponent extends Fronty.ModelComponent {
             this.model.setSuccessMessage(successMsg);
             document.getElementById('create-task-form').reset();
             
-            // Show success message for 1.5 seconds, then clean up and close
+            // Cerrar modal y recargar datos tras un breve retraso
             setTimeout(() => {
                 const alertEl = document.getElementById('create-task-alert');
                 if (alertEl) {
@@ -1138,7 +1148,7 @@ class TaskComponent extends Fronty.ModelComponent {
                 alertEl.classList.add('show', 'alert-success');
             }
             
-            // Delay close to let the user read the message
+            // Cerrar modal y recargar datos tras un breve retraso
             setTimeout(async () => {
                 this._toggleModal(document.getElementById('edit-task-modal'), false);
                 this.model.toggleEditTaskModal(false);
@@ -1181,7 +1191,7 @@ class TaskComponent extends Fronty.ModelComponent {
 
             this.model.setSuccessMessage('Task deleted successfully');
             
-            // Close modal and reload data
+            // Cerrar modal y recargar datos tras un breve retraso
             this._toggleModal(document.getElementById('delete-task-modal'), false);
             this.model.toggleDeleteTaskModal(false);
             
@@ -1206,14 +1216,32 @@ class TaskComponent extends Fronty.ModelComponent {
                 return;
             }
 
-            // Redirect to dashboard
+            // Redirigir al dashboard
             window.location.hash = '#dashboard';
         } catch (error) {
             this.model.setErrors(error.message);
         }
     }
 
-    // _loadAvailableUsers removed: modal now accepts email input directly
+    async exitProject(projectId, userId) {
+            try {
+                const response = await fetch(`rest/project/${projectId}/member`, {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ user_id: userId })
+                });
+                const result = await response.json();
+                if (response.ok && result.success) {
+                    window.location.hash = '#dashboard';
+                } else {
+                    alert(result.message || 'Error al salir del proyecto');
+                }
+            } catch (err) {
+                alert('Error de conexión');
+            }
+        }
+
 
     async _handleAddUser(e) {
         this.model.clearMessages();
@@ -1234,9 +1262,9 @@ class TaskComponent extends Fronty.ModelComponent {
 
             const result = await response.json();
 
-            // Check if response is successful (either response.ok or result.success flag)
+            // Comprobar si la respuesta es exitosa
             if (!response.ok && !result.success) {
-                // REST API returns error message directly or in message field
+                // Devuelve el mensaje de error directamente o en el campo message
                 const errorMsg = result.message || result.error || 'Error adding user';
                 const translatedMsg = this._translateServerMessage(errorMsg);
                 
@@ -1250,7 +1278,7 @@ class TaskComponent extends Fronty.ModelComponent {
                 return;
             }
 
-            // Success response
+            // Éxito
             const i18nData = this._getI18nData();
             const successMsg = i18nData.user_added_successfully || 'User added successfully';
             
@@ -1263,7 +1291,7 @@ class TaskComponent extends Fronty.ModelComponent {
             this.model.setSuccessMessage(successMsg);
             document.getElementById('add-user-form').reset();
             
-            // Show success message for 2 seconds, then clean up and close
+            // Cerrar modal y recargar datos tras un breve retraso
             setTimeout(() => {
                 const alertEl = document.getElementById('add-user-alert');
                 if (alertEl) {
@@ -1291,7 +1319,7 @@ class TaskComponent extends Fronty.ModelComponent {
     _translateServerMessage(msg) {
         const i18n = this._getI18nData();
         
-        // Map server messages to i18n keys
+        // Mapear mensajes del servidor a claves i18n
         const messageMap = {
             'The user is already in the project or does not exist': i18n.user_not_found_or_already_in_project,
             'Role invalid': i18n.role_invalid,
@@ -1307,7 +1335,7 @@ class TaskComponent extends Fronty.ModelComponent {
         const formData = new FormData(e.target);
         const usersToDelete = formData.getAll('users_to_delete[]');
 
-        // Validate at least one user is selected
+        // Validar que al menos un usuario esté seleccionado
         if (!usersToDelete || usersToDelete.length === 0) {
             const alertEl = document.getElementById('remove-users-alert');
             const i18n = this._getI18nData();
@@ -1346,14 +1374,14 @@ class TaskComponent extends Fronty.ModelComponent {
             this.model.setSuccessMessage('Users removed successfully');
             document.getElementById('remove-users-form').reset();
             
-            // Close modal after delay to show success message
+            // Cerrar modal tras un breve retraso para mostrar el mensaje de éxito
             setTimeout(async () => {
-                // Close modal and reload data first
+                // Cerrar modal y recargar datos primero
                 this._toggleModal(document.getElementById('remove-users-modal'), false);
                 this.model.toggleRemoveUserModal(false);
                 await this._loadTaskData(this.projectId);
                 
-                // Clear alert AFTER reload to ensure clean state
+                // Limpiar alerta DESPUÉS de recargar para asegurar un estado limpio
                 const currentAlertEl = document.getElementById('remove-users-alert');
                 if (currentAlertEl) {
                     currentAlertEl.textContent = '';
@@ -1404,7 +1432,7 @@ class TaskComponent extends Fronty.ModelComponent {
             alertEl.classList.remove('alert-error');
             alertEl.classList.add('show', 'alert-success');
             
-            // Close modal and reload data
+            // Cerrar modal y recargar datos tras un breve retraso
             setTimeout(async () => {
                 this._toggleModal(document.getElementById('edit-role-modal'), false);
                 this.model.toggleEditRoleModal(false);
@@ -1449,7 +1477,7 @@ class TaskComponent extends Fronty.ModelComponent {
                 created_at: c.created_at
             }));
             this.model.setComments(comments);
-            // Re-render to update template and keep modal open
+            // Re-render para actualizar la plantilla y mantener el modal abierto
             this.render();
             this._toggleModal(document.getElementById('comments-modal'), true);
         } catch (error) {
@@ -1490,9 +1518,9 @@ class TaskComponent extends Fronty.ModelComponent {
                 }
                 return;
             }
-            // Refresh comments
+            // Refrescar lista de comentarios
             await this._loadComments(taskId);
-            // Reset form
+            // Resetear formulario
             const commentInput = document.getElementById('comment-content');
             if (commentInput) commentInput.value = '';
             this.model.setSuccessMessage('Comment added successfully');
@@ -1515,12 +1543,12 @@ class TaskComponent extends Fronty.ModelComponent {
             });
             const result = await response.json();
             if (!response.ok || !result.success) {
-                return; // Silent fail in modal
+                return; 
             }
             await this._loadComments(taskId);
             this._toggleModal(document.getElementById('delete-comment-modal'), false);
         } catch (error) {
-            // Silent error in modal for now
+            // Error silencioso en modal 
         }
     }
 
@@ -1534,7 +1562,7 @@ class TaskComponent extends Fronty.ModelComponent {
             });
             const result = await response.json();
             if (!response.ok || !result.success) {
-                // Show inline validation error
+                // Mostrar error de validación en línea
                 if (liEl) {
                     const alertEl = liEl.querySelector('.comment-edit-alert');
                     if (alertEl) {
@@ -1555,9 +1583,9 @@ class TaskComponent extends Fronty.ModelComponent {
                 }
                 return;
             }
-            // Close inline editor immediately on success
+            // Cerrar editor en línea inmediatamente tras el éxito
             if (liEl) {
-                // Clear inline alert on success
+                // Limpiar alerta en línea tras el éxito
                 const alertEl = liEl.querySelector('.comment-edit-alert');
                 if (alertEl) {
                     alertEl.textContent = '';
@@ -1574,7 +1602,6 @@ class TaskComponent extends Fronty.ModelComponent {
             }
             await this._loadComments(taskId);
         } catch (error) {
-            // Silent error
         }
     }
 
