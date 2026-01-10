@@ -29,7 +29,7 @@
         </div>
 
         <div class="category-filter">
-            <label class="category-filter-label">Filtrar por categoría:</label>
+            <label class="category-filter-label">{{filter_by_category}}</label>
             <div class="category-chips">
                 <button class="category-chip active" data-category="all">
                     <span class="chip-dot"></span>
@@ -37,11 +37,13 @@
                     <span class="chip-count">{{totalProjects}}</span>
                 </button>
                 {{#each categories}}
+                {{#if (lookup ../categoryCountMap this.name)}}
                 <button class="category-chip" data-category="{{this.name}}">
                     <span class="chip-dot" style="background-color: {{lookup ../categoryColorMap this.name}};"></span>
                     <span class="chip-name">{{lookup ../categoryTranslations this.name}}</span>
                     <span class="chip-count">{{defaultZero (lookup ../categoryCountMap this.name)}}</span>
                 </button>
+                {{/if}}
                 {{/each}}
             </div>
         </div>

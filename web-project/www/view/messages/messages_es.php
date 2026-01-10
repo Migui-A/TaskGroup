@@ -11,6 +11,10 @@
 
 // --- Comentarios/mensajes para task.php ---
 $i18n_messages = array(
+                'ctrl_enter_to_send' => 'Ctrl + Enter para enviar',
+            'no_comments_yet' => 'Aún no hay comentarios. Sé el primero.',
+            'connection_error' => 'Error de conexión.',
+            'loading_comments' => 'Cargando comentarios...',
         'leave_project' => 'Salir del Proyecto',
         'leave_project_title' => 'Salir del Proyecto',
         'leave_project_warning' => '¿Estás seguro de que quieres salir de este proyecto? Esta acción no se puede deshacer.',
@@ -36,12 +40,13 @@ $i18n_messages = array(
     // --- Categorías de proyecto y validación ---
     'project_category_invalid' => 'La categoría seleccionada no es válida',
     'error_category_required' => 'La categoría es obligatoria',
+    'select_category' => 'Selecciona una categoría',
     'category_software' => 'Desarrollo',
-    'category_documentation' => 'Documentación',
     'category_marketing' => 'Marketing',
     'category_design' => 'Diseño',
     'category_education' => 'Educación',
     'category_research' => 'Investigación',
+    'category_documentation' => 'Documentación',
     'category_other' => 'Otro',
     // Index / Login
     'welcome' => 'Bienvenido',
@@ -199,5 +204,6 @@ $i18n_messages = array(
     'task_priority_invalid_range' => 'La prioridad debe ser 1 (baja), 2 (media) o 3 (alta).',
     'category_name_length_invalid' => 'La longitud del nombre de la categoría no es válida',
     'team_members' => 'Miembros del Equipo',
+    'filter_by_category' => 'Filtrar por categoría:',
 );
 ?>

@@ -1,4 +1,3 @@
-    
 <?php
 
 /**
@@ -12,6 +11,10 @@
 
 // --- Comments/messages for task.php ---
 $i18n_messages = array(
+                'ctrl_enter_to_send' => 'Ctrl + Enter to send',
+            'no_comments_yet' => 'No comments yet. Be the first.',
+            'connection_error' => 'Connection error.',
+            'loading_comments' => 'Loading comments...',
         'leave_project' => 'Leave Project',
         'leave_project_title' => 'Leave Project',
         'leave_project_warning' => 'Are you sure you want to leave this project? This action cannot be undone.',
@@ -37,6 +40,7 @@ $i18n_messages = array(
     // --- Project categories and validation ---
     'project_category_invalid' => 'The selected category is invalid',
     'error_category_required' => 'Category is required',
+    'select_category' => 'Select a category',
     'category_software' => 'Development',
     'category_marketing' => 'Marketing',
     'category_design' => 'Design',
@@ -198,5 +202,6 @@ $i18n_messages = array(
     'task_priority_invalid' => 'Invalid task priority',
     'task_priority_invalid_range' => 'Priority must be 1 (low), 2 (medium) or 3 (high).',
     'category_name_length_invalid' => 'Category name length is not valid',
+    'filter_by_category' => 'Filter by category:',
 )
 ?>

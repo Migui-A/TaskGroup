@@ -400,6 +400,7 @@ class DashboardComponent extends Fronty.ModelComponent {
                 enter_project_description: 'Descripción del proyecto',
                 description_placeholder: 'Descripción detallada del proyecto...',
                 select_category: 'Selecciona categoría',
+                filter_by_category: 'Filtrar por categoría:',
                 cancel: 'Cancelar',
                 profile: 'Perfil',
                 manage_personal_info: 'Gestiona tu información personal',
@@ -440,6 +441,7 @@ class DashboardComponent extends Fronty.ModelComponent {
                 enter_project_description: 'Project description',
                 description_placeholder: 'Detailed project description...',
                 select_category: 'Select category',
+                filter_by_category: 'Filter by category:',
                 cancel: 'Cancel',
                 profile: 'Profile',
                 manage_personal_info: 'Manage your personal information',
@@ -480,6 +482,7 @@ class DashboardComponent extends Fronty.ModelComponent {
                 enter_project_description: 'Descrición do proxecto',
                 description_placeholder: 'Descrición detallada do proxecto...',
                 select_category: 'Selecciona categoría',
+                filter_by_category: 'Filtrar por categoría:',
                 cancel: 'Cancelar',
                 profile: 'Perfil',
                 manage_personal_info: 'Xestiona a túa información persoal',
@@ -541,7 +544,8 @@ class DashboardComponent extends Fronty.ModelComponent {
                 'Investigación': i18n[this.model.currentLanguage].category_research || 'Investigación',
                 'Documentación': i18n[this.model.currentLanguage].category_documentation || 'Documentación',
                 'Sin categoría': i18n[this.model.currentLanguage].category_none || 'Sin categoría'
-            }
+            },
+            filter_by_category: i18n[this.model.currentLanguage].filter_by_category
         };
     }
 

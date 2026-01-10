@@ -610,7 +610,7 @@ $isProjectCreator = (int)$projCreator === (int)($_SESSION['currentuser'] ?? 0);
                             </svg>
                             <?= i18n('add_comment') ?>
                         </button>
-                        <small class="hint">Ctrl + Enter para enviar</small>
+                        <small class="hint"><?= $i18n_messages['ctrl_enter_to_send'] ?? 'Ctrl + Enter para enviar' ?></small>
                     </div>
                 </form>
             </div>

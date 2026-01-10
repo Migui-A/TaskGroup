@@ -190,7 +190,7 @@ $old = $view->getVariable('old', []);
             ?>
 
             <div class="category-filter">
-                <label class="category-filter-label">Filtrar por categoría:</label>
+                <label class="category-filter-label"><?= htmlspecialchars($i18n_messages['filter_by_category'] ?? 'Filtrar por categoría:') ?></label>
                 <div class="category-chips">
                     <button class="category-chip active" data-category="all">
                         <span class="chip-dot"></span>
@@ -378,9 +378,32 @@ $old = $view->getVariable('old', []);
                 <label for="project-category"><?= $i18n_messages['select_category'] ?? 'Selecciona categoría' ?></label>
                 <div class="form-group">
                     <select name="category_id">
-                        <option value="">Selecciona una categoría</option>
-                        <?php foreach ($categories as $cat): ?>
-                            <option value="<?= $cat['id'] ?>"><?= htmlspecialchars($cat['name']) ?></option>
+                        <option value=""><?= $i18n_messages['select_category'] ?? 'Selecciona categoría' ?></option>
+                        <?php foreach ($categories as $cat): 
+                            switch (strtolower($cat['name'])) {
+                                        case 'desarrollo':
+                                            $catKey = 'category_software'; break;
+                                        case 'marketing':
+                                            $catKey = 'category_marketing'; break;
+                                        case 'diseño':
+                                        case 'design':
+                                            $catKey = 'category_design'; break;
+                                        case 'educación':
+                                        case 'education':
+                                            $catKey = 'category_education'; break;
+                                        case 'investigación':
+                                        case 'research':
+                                            $catKey = 'category_research'; break;
+                                        case 'documentación':
+                                        case 'documentation':
+                                            $catKey = 'category_documentation'; break;
+                                        case 'otro':
+                                        case 'other':
+                                            $catKey = 'category_other'; break;
+                                    }
+                                    $catLabel = $catKey && isset($i18n_messages[$catKey]) ? $i18n_messages[$catKey] : $cat['name'];
+                                ?>  
+                            <option value="<?= $cat['id'] ?>"><?= htmlspecialchars($catLabel) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div <?php if (isset($errors["category_id"])): ?> <p class="error"><?= $errors["category_id"] ?></p>

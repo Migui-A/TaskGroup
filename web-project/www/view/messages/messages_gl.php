@@ -11,6 +11,10 @@
 
 // --- Comentarios/mensaxes para task.php ---
 $i18n_messages = array(
+                'ctrl_enter_to_send' => 'Ctrl + Enter para enviar',
+            'no_comments_yet' => 'Aínda non hai comentarios. Sé o primeiro.',
+            'connection_error' => 'Erro de conexión.',
+            'loading_comments' => 'Cargando comentarios...',
         'leave_project' => 'Saír do Proxecto',
         'leave_project_title' => 'Saír do Proxecto',
         'leave_project_warning' => '¿Seguro que queres saír deste proxecto? Esta acción non se pode desfacer.',
@@ -36,12 +40,13 @@ $i18n_messages = array(
     // --- Categorías de proxecto e validación ---
     'project_category_invalid' => 'A categoría seleccionada non é válida',
     'error_category_required' => 'A categoría é obrigatoria',
+    'select_category' => 'Selecciona unha categoría',
     'category_software' => 'Desenvolvemento',
-    'category_documentation' => 'Documentación',
     'category_marketing' => 'Marketing',
     'category_design' => 'Deseño',
     'category_education' => 'Educación',
     'category_research' => 'Investigación',
+    'category_documentation' => 'Documentación',
     'category_other' => 'Outro',
     // Index / Login
     'welcome' => 'Benvido',
@@ -125,7 +130,7 @@ $i18n_messages = array(
     'alias_no_spaces' => 'Alias (sen espazos)',
     'repeat_new_password' => 'Repite o novo contrasinal',
     
-    // Modales de tareas
+    // Modales de tarefas
     'edit_task_title' => 'Editar Tarefa',
     'modify_task_fields' => 'Modifica os campos da tarefa',
     'create_new_task_title' => 'Crear Nova Tarefa',
@@ -197,5 +202,6 @@ $i18n_messages = array(
     'task_priority_invalid' => 'Prioridade de tarefa inválida',
     'task_priority_invalid_range' => 'A prioridade debe ser 1 (baixa), 2 (media) ou 3 (alta).',
     'category_name_length_invalid' => 'A lonxitude do nome da categoría non é válida',
+    'filter_by_category' => 'Filtrar por categoría:',
 )
 ?>
