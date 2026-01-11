@@ -210,7 +210,7 @@ class DashboardComponent extends Fronty.ModelComponent {
             const categoryId = (form.querySelector('#project-category') || { value: '' }).value.trim();
 
             if (!name) {
-                this._showProjectAlert('El nombre del proyecto es requerido', 'error');
+                this._showProjectAlert(this._getI18nData().project_name_required || 'El nombre del proyecto es requerido', 'error');
                 return;
             }
 
@@ -219,7 +219,7 @@ class DashboardComponent extends Fronty.ModelComponent {
                 try {
                     const result = await this._createProjectAPI(name, description, categoryId);
                     if (result.success) {
-                        const successMessage = result.message || 'Proyecto creado exitosamente';
+                        const successMessage = result.message || this._getI18nData().project_created_success || 'Proyecto creado exitosamente';
                         this._showProjectAlert(successMessage, 'success');
                         form.reset();
                         // Espera antes de cerrar el modal y redirigir
@@ -259,13 +259,13 @@ class DashboardComponent extends Fronty.ModelComponent {
 
             const errs = {};
             if (!username) errs.username = 'El alias es requerido';
-            if (!email) errs.email = 'El email es requerido';
+            if (!email) errs.email = this._getI18nData().email_required || 'El email es requerido';
             if (currentPassword && !newPassword) {
-                errs.password = 'Debes introducir una nueva contraseña';
+                errs.password = this._getI18nData().new_password_required || 'Debes introducir una nueva contraseña';
             } else if (newPassword && !currentPassword) {
-                errs.password = 'Debes introducir la contraseña actual';
+                errs.password = this._getI18nData().current_password_required || 'Debes introducir la contraseña actual';
             } else if (newPassword && newPassword !== confirmPassword) {
-                errs.password = 'Las contraseñas no coinciden';
+                errs.password = this._getI18nData().passwords_do_not_match || 'Las contraseñas no coinciden';
             }
 
             if (Object.keys(errs).length > 0) {
@@ -280,7 +280,7 @@ class DashboardComponent extends Fronty.ModelComponent {
                 try {
                     const result = await this._updateProfileAPI(username, email, currentPassword, newPassword);
                     if (result.success) {
-                        const successMessage = result.message || 'Perfil actualizado exitosamente';
+                        const successMessage = result.message || this._getI18nData().profile_updated_success || 'Perfil actualizado exitosamente';
                         this._showProfileAlert(successMessage, 'success');
                         if (result.data && result.data.user) {
                             this.model.setUserData(result.data.user);
@@ -407,6 +407,13 @@ class DashboardComponent extends Fronty.ModelComponent {
     _getI18nData() {
         const i18n = {
             es: {
+                project_name_required: 'El nombre del proyecto es requerido',
+                project_created_success: 'Proyecto creado exitosamente',
+                email_required: 'El email es requerido',
+                new_password_required: 'Debes introducir una nueva contraseña',
+                current_password_required: 'Debes introducir la contraseña actual',
+                passwords_do_not_match: 'Las contraseñas no coinciden',
+                profile_updated_success: 'Perfil actualizado exitosamente',
                 error_category_required: 'La categoría es obligatoria',
                 project_category_invalid: 'La categoría seleccionada no es válida',
                 category_development: 'Desarrollo',
@@ -448,6 +455,13 @@ class DashboardComponent extends Fronty.ModelComponent {
                 save_changes: 'Guardar cambios'
             },
             en: {
+                project_name_required: 'Project name is required',
+                project_created_success: 'Project created successfully',
+                email_required: 'Email is required',
+                new_password_required: 'You must enter a new password',
+                current_password_required: 'You must enter your current password',
+                passwords_do_not_match: 'Passwords do not match',
+                profile_updated_success: 'Profile updated successfully',
                 error_category_required: 'Category is required',
                 project_category_invalid: 'The selected category is invalid',
                 category_development: 'Development',
@@ -489,6 +503,13 @@ class DashboardComponent extends Fronty.ModelComponent {
                 save_changes: 'Save changes'
             },
             gl: {
+                project_name_required: 'O nome do proxecto é obrigatorio',
+                project_created_success: 'Proxecto creado correctamente',
+                email_required: 'O correo é obrigatorio',
+                new_password_required: 'Debes introducir un novo contrasinal',
+                current_password_required: 'Debes introducir o contrasinal actual',
+                passwords_do_not_match: 'Os contrasinais non coinciden',
+                profile_updated_success: 'Perfil actualizado correctamente',
                 error_category_required: 'A categoría é obrigatoria',
                 project_category_invalid: 'A categoría seleccionada non é válida',
                 category_development: 'Desenvolvemento',

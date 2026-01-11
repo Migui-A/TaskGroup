@@ -32,7 +32,7 @@ class IndexModel extends Fronty.Model {
      */
     setView(view) {
         this.set(m => {
-            m.view = view;
+            m.currentView = view;
             m.errors.login = null;
             m.errors.register = { username: null, email: null, password: null };
         });

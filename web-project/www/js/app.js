@@ -37,9 +37,9 @@ import TaskComponent from './components/taskComponent.js';
    * Configuración de rutas del Router
    */
   router.setRouterConfig({
-    auth: { component: new IndexComponent(null), title: 'Auth' },
-    dashboard: { component: new DashboardComponent(null), title: 'Dashboard' },
-    task: { component: new TaskComponent(null), title: 'Task' },
+    auth: { component: new IndexComponent('app'), title: 'Auth' },
+    dashboard: { component: new DashboardComponent('app'), title: 'Dashboard' },
+    task: { component: new TaskComponent('app'), title: 'Task' },
     defaultRoute: 'auth'
   });
 

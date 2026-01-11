@@ -30,12 +30,20 @@ class IndexComponent extends Fronty.ModelComponent {
         this.compiledTemplates = { login: null, register: null };
 
         // Asocia el botón de login para mostrar la vista de login
-        this.addEventListener('click', '#btn-login', () => {
-            this.model.setView('login');
+        this.addEventListener('click', '#btn-login', (e) => {
+            e.preventDefault();
+            if (this.model.currentView !== 'login') {
+                this.model.setView('login');
+                this.render();
+            }
         });
         // Asocia el botón de registro para mostrar la vista de registro
-        this.addEventListener('click', '#btn-register', () => {
-            this.model.setView('register');
+        this.addEventListener('click', '#btn-register', (e) => {
+            e.preventDefault();
+            if (this.model.currentView !== 'register') {
+                this.model.setView('register');
+                this.render();
+            }
         });
 
         // Maneja el envío del formulario de login
@@ -70,7 +78,7 @@ class IndexComponent extends Fronty.ModelComponent {
                     this._showLoginError(errorMsg);
                 }
             } catch (err) {
-                this._showLoginError('Error de conexión');
+                this._showLoginError(this._getI18nData().connectionError);
             } finally {
                 this.model.setLoading(false);
             }
@@ -105,7 +113,7 @@ class IndexComponent extends Fronty.ModelComponent {
                     this._showRegisterErrors(result.errors || {});
                 }
             } catch (err) {
-                this._showRegisterErrors({ username: 'Error de conexión' });
+                this._showRegisterErrors({ username: this._getI18nData().connectionError });
             } finally {
                 this.model.setLoading(false);
             }
@@ -215,7 +223,8 @@ class IndexComponent extends Fronty.ModelComponent {
                 registerPasswordPlaceholder: 'Elige una contraseña', 
                 loginButton: 'Iniciar sesión', 
                 registerButton: 'Registrarse', 
-                currentLanguageText: 'Español' 
+                currentLanguageText: 'Español',
+                connectionError: 'Error de conexión'
             },
             en: { appSubtitle: 'Collaborative task management', 
                 welcomeTitle: 'Welcome', 
@@ -231,7 +240,8 @@ class IndexComponent extends Fronty.ModelComponent {
                 registerEmailPlaceholder: 'Enter your email', 
                 registerPasswordPlaceholder: 'Choose a password', 
                 loginButton: 'Login', registerButton: 'Register', 
-                currentLanguageText: 'English' 
+                currentLanguageText: 'English',
+                connectionError: 'Connection error'
             },
             gl: { appSubtitle: 'Xestión colaborativa de tarefas', 
                 welcomeTitle: 'Benvido', 
@@ -248,7 +258,8 @@ class IndexComponent extends Fronty.ModelComponent {
                 registerPasswordPlaceholder: 'Elixe un contrasinal', 
                 loginButton: 'Iniciar sesión', 
                 registerButton: 'Rexistrarse', 
-                currentLanguageText: 'Galego' 
+                currentLanguageText: 'Galego',
+                connectionError: 'Erro de conexión'
             }
         };
         const languages = [
