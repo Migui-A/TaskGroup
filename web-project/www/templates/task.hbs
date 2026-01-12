@@ -1,0 +1,110 @@
+<main class="main-layout">
+    <button class="theme-toggle-btn" aria-label="Cambiar tema" title="Cambiar tema">
+        <svg width="20" height="20" class="theme-icon sun-icon" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg class="theme-icon moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+        </svg>
+    </button>
+    <div class="main-left-column">
+
+        <section class="card summary-card">
+            <h2>{{project_summary}}</h2>
+            <div class="summary-stats">
+                <div class="stat-item">
+                    <span class="stat-label">{{total_tasks}}</span>
+                    <span class="stat-value">{{stats.total_tasks}}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">{{pending}}</span>
+                    <span class="stat-value pending-value">{{stats.num_tasks_pending}}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">{{resolved}}</span>
+                    <span class="stat-value resolved-value">{{stats.num_tasks_completed}}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">{{progress}}</span>
+                    <span class="stat-value">{{stats.percent}}%</span>
+                </div>
+            </div>
+            <div class="progress-bar-bg-lg">
+                <div class="progress-bar-lg" style="width: {{stats.percent}}%;"></div>
+            </div>
+        </section>
+
+        <div class="task-filters">
+            <button id="btn-filter-pending" class="filter-btn active">
+                {{pending}}
+                ({{stats.num_tasks_pending}})
+            </button>
+            <button id="btn-filter-resolved" class="filter-btn">
+                {{resolved}}
+                ({{stats.num_tasks_completed}})
+            </button>
+        </div>
+
+        <section class="task-lists-container">
+
+            <div id="pending-tasks-list" class="task-list-group">
+                {{#each tasks}}
+                    {{#if (isPending this.state)}}
+                        {{> task-item this resolved=false}}
+                    {{/if}}
+                {{/each}}
+            </div>
+
+            <div id="resolved-tasks-list" class="task-list-group hidden">
+                {{#each tasks}}
+                    {{#if (isResolved this.state)}}
+                        {{> task-item this resolved=true}}
+                    {{/if}}
+                {{/each}}
+            </div>
+        </section>
+    </div>
+
+    <div class="main-right-column">
+        <section class="card members-card">
+            <h2>{{team_members}}</h2>
+            <p class="member-count">{{members.length}} {{members_label}}</p>
+            <ul class="member-list">
+                {{#each members}}
+                    {{> member-item}}
+                {{/each}}
+            </ul>
+            {{#if isProjectCreator}}
+            <button class="add-user-small-btn js-open-remove-user-modal"
+                data-project-id="{{project.id}}" style="background-color: #ff6b6b; border-color: #ff6b6b; color: white; width: 100%;">
+                <span class="material-symbols-outlined">person_remove</span>
+                <span class="btn-text">{{remove_users}}</span>
+            </button>
+            {{else}}
+            <button class="add-user-small-btn js-open-exit-project-modal"
+                data-project-id="{{project.id}}" style="background-color: #ff6b6b; border-color: #ff6b6b; color: white; width: 100%;">
+                <span class="material-symbols-outlined">logout</span>
+                <span class="btn-text">{{leave_project}}</span>
+            </button>
+            {{/if}}
+        </section>
+
+        <section class="card stats-card">
+            <h2>{{statistics_per_member}}</h2>
+            {{#each members}}
+                {{> stats-row}}
+            {{/each}}
+        </section>
+    </div>
+
+</main>

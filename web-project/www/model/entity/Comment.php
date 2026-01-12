@@ -1,6 +1,7 @@
 <?php
 
 require_once(__DIR__ . "/../../core/ValidationException.php");
+require_once(__DIR__."/../../core/I18n.php");
 
 /**
  * Comment.php
@@ -75,8 +76,10 @@ class Comment
     {
         $errors = array();
 
-        if (trim(empty($this->content)) || trim(strlen($this->content) > 500)) { 
-            $errors["content"] = "Content is required and must be under 500 characters.";
+        if (trim(empty($this->content))) { 
+            $errors["comment_cannot_be_empty"] = i18n("comment_cannot_be_empty");
+        } else if (trim(strlen($this->content) > 500)) {
+            $errors["comment_too_long"] = i18n("comment_too_long");
         }
 
         if (!empty($errors)) {

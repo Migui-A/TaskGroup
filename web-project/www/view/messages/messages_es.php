@@ -9,7 +9,44 @@
  * Authors: Miguel Ángel Seara Losada & David Simón Novóa
  */
 
+// --- Comentarios/mensajes para task.php ---
 $i18n_messages = array(
+    'ctrl_enter_to_send' => 'Ctrl + Enter para enviar',
+    'no_comments_yet' => 'Aún no hay comentarios. Sé el primero.',
+    'connection_error' => 'Error de conexión.',
+    'leave_project' => 'Salir del Proyecto',
+    'leave_project_title' => 'Salir del Proyecto',
+    'leave_project_warning' => '¿Estás seguro de que quieres salir de este proyecto? Esta acción no se puede deshacer.',
+    'loading_comments' => 'Cargando comentarios...',
+    'no-comments' => 'No comments',
+    'comments_for' => 'Comentarios para',
+    'add_comment_placeholder' => 'Escribe un comentario...',
+    'add_comment' => 'Añadir Comentario',
+    'edit_comment' => 'Editar Comentario',
+    'edit_comment_placeholder' => 'Edita tu comentario...',
+    'save' => 'Guardar',
+    'confirm_delete' => 'Confirmar eliminación',
+    'delete_comment_confirm' => '¿Estás seguro de que quieres eliminar este comentario? Esta acción no se puede deshacer.',
+    'delete' => 'Eliminar',
+    'comment_posted_success' => 'Comentario añadido correctamente',
+    'comment_deleted_success' => 'Comentario eliminado correctamente',
+    'comment_update_success' => 'Comentario actualizado correctamente',
+    'comment_cannot_be_empty' => 'El comentario no puede estar vacío.',
+    'comment_too_long' => 'El comentario es demasiado largo (máx. 500).',
+    'error_editing_comment' => 'Error al editar el comentario.',
+    'error_deleting_comment' => 'Error al eliminar el comentario.',
+
+    // --- Categorías de proyecto y validación ---
+    'project_category_invalid' => 'La categoría seleccionada no es válida',
+    'error_category_required' => 'La categoría es obligatoria',
+    'select_category' => 'Selecciona una categoría',
+    'category_software' => 'Desarrollo',
+    'category_marketing' => 'Marketing',
+    'category_design' => 'Diseño',
+    'category_education' => 'Educación',
+    'category_research' => 'Investigación',
+    'category_documentation' => 'Documentación',
+    'category_other' => 'Otro',
     // Index / Login
     'welcome' => 'Bienvenido',
     'login_or_register' => 'Inicia sesión o crea una cuenta para comenzar',
@@ -124,19 +161,7 @@ $i18n_messages = array(
     'user_already_in_project' => 'El usuario ya está en el proyecto',
     'user_email_not_found' => 'El email no está asociado con ningún usuario',
 
-        // Comentarios
-        'loading_comments' => 'Cargando comentarios...',
-        'add_comment_placeholder' => 'Escribe un comentario...',
-        'add_comment' => 'Añadir Comentario',
-        'edit_comment' => 'Editar Comentario',
-        'edit_comment_placeholder' => 'Edita tu comentario...',
-        'save' => 'Guardar',
-        'confirm_delete' => 'Confirmar eliminación',
-        'delete_comment_confirm' => '¿Estás seguro de que quieres eliminar este comentario? Esta acción no se puede deshacer.',
-        'delete' => 'Eliminar',
-        'comment_posted_success' => 'Comentario añadido correctamente',
-        'comment_deleted_success' => 'Comentario eliminado correctamente',
-        'comment_update_success' => 'Comentario actualizado correctamente',
+
     
     // Roles
     'role' => 'Rol',
@@ -178,5 +203,6 @@ $i18n_messages = array(
     'task_priority_invalid_range' => 'La prioridad debe ser 1 (baja), 2 (media) o 3 (alta).',
     'category_name_length_invalid' => 'La longitud del nombre de la categoría no es válida',
     'team_members' => 'Miembros del Equipo',
+    'filter_by_category' => 'Filtrar por categoría:',
 );
 ?>

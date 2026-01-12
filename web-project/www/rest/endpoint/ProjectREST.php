@@ -189,8 +189,7 @@ class ProjectREST extends BaseREST {
         $idProject);
 
 
-        header('Content-Type: application/json');
-        echo json_encode([
+        parent::sendResponse(200, [
             'project' => $project,
             'stats' => $stats,
             'tasks' => $tasksToView,
@@ -216,8 +215,11 @@ class ProjectREST extends BaseREST {
         // Vereficamos que se han enviado todos los datos necesarios
         if (isset($data->name) && isset($data->description) && isset($data->category_id)) {
             
+            // Convertir category_id a entero para que pase la validación
+            $categoryId = intval($data->category_id);
+            
             $project = new Project(null, $user->getId(), $data->name, $data->description, 
-                $data->category_id);
+                $categoryId);
             
             try {
                 $project->checkAttributes();    // Validamos atributos
@@ -230,12 +232,41 @@ class ProjectREST extends BaseREST {
                 $this->membershipDAO->create($project->getCreator(), 
                 $newProjectID, 1);
 
-                header($_SERVER['SERVER_PROTOCOL'].' 201 Created');
+                $creatorUser = $this->userDAO->get($project->getCreator());
+                
+                // Enviamos respuesta con los datos del nuevo proyecto
+                parent::sendResponse(201, [
+                    'project' => [
+                        'id' => $newProjectID,
+                        'creator' => $project->getCreator(),
+                        'name' => $project->getName(),
+                        'description' => $project->getDescription()
+                    ],
+                    'stats' => [
+                        'total_tasks' => 0,
+                        'num_tasks_pending' => 0,
+                        'num_tasks_completed' => 0,
+                        'percent' => 0
+                    ],
+                    'tasks' => [],
+                    'members' => [
+                        [
+                            'id' => $project->getCreator(),
+                            'role' => 1,
+                            'alias' => $creatorUser['username'],
+                            'percent' => 0,
+                            'tasks_completed' => 0,
+                            'total_tasks' => 0
+                        ]
+                    ],
+                    'user_role' => 1
+                ]);
 
             } catch (ValidationException $ve) {     // Si hay error de validación
                 $errors =  $ve->getErrors();
-                $message = is_array($errors) ? implode('\n', $errors) : $errors;    // Convertimos el array en un string
-                $this->sendError(400, $message);
+                // Enviar solo el primer error, no concatenar todos
+                $firstError = is_array($errors) ? array_values($errors)[0] : $errors;
+                parent::sendError(400, ['project_error' => $firstError]);
             }
         } 
     }
@@ -264,7 +295,7 @@ class ProjectREST extends BaseREST {
 
         unset($_SESSION["currentproject"]);   // Eliminamos la variable del ID del proyecto
 
-        header($_SERVER['SERVER_PROTOCOL'] . ' 200 OK');
+        parent::sendResponse(200, ['project_id' => $idProject], 'Project successfully deleted');
 
     }
 }

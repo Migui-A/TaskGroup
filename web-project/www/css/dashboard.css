@@ -1,3 +1,8 @@
+/* Quitar fondo verde en modo oscuro para user-info-card */
+:root[data-theme="dark"] .user-info-card {
+    background-color: transparent !important;
+    border: 1px solid var(--color-border);
+}
 /* Variables de color adaptadas a la paleta de la imagen */
 :root {
     /* Colores base TaskGroup */
@@ -303,9 +308,6 @@ body {
     background-color: var(--color-bg-light);
     color: var(--color-text-dark);
     line-height: 1.5;
-    overflow-x: hidden;
-    /* ¡Clave para prevenir el scroll horizontal de la página! */
-    width: 100vw;
 }
 
 h1,
@@ -442,6 +444,11 @@ p {
     font-weight: 400;
     color: var(--color-text-medium);
     line-height: 1;
+    max-width: 90%;
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    hyphens: auto;
 }
 
 /* Sección de Usuario */
@@ -757,6 +764,13 @@ p {
 }
 
 /* --- Tarjeta de Proyecto (Card) --- */
+.project-description-truncate {
+    max-width: 100%;
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    hyphens: auto;
+}
 .project-card {
     background-color: var(--color-card-bg);
     border-radius: 12px;
@@ -818,6 +832,16 @@ p {
     margin: 0 0 25px 0;
     line-height: 1.5;
     min-height: 42px;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    white-space: normal;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
 }
 
 /* --- Sección de Progreso --- */
@@ -1012,6 +1036,8 @@ p {
 }
 
 .modal-content h2 {
+    word-break: break-all;
+    max-width: 100%;
     font-size: 20px;
     margin-bottom: 8px;
     font-weight: 700;

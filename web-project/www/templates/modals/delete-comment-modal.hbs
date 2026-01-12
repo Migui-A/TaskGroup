@@ -1,0 +1,15 @@
+<div id="delete-comment-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>{{delete_comment_title}}</h2>
+            <button id="delete-comment-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+        </div>
+        <p class="modal-subtitle">{{delete_comment_confirmation}}</p>
+        <input type="hidden" id="delete-comment-id" />
+        <input type="hidden" id="delete-comment-task-id" />
+        <div class="modal-actions">
+            <button class="modal-btn btn-secondary" id="delete-comment-cancel-btn">{{cancel}}</button>
+            <button class="modal-btn delete-confirm-btn" id="confirm-delete-comment-btn">{{delete}}</button>
+        </div>
+    </div>
+</div>

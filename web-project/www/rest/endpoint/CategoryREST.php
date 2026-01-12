@@ -28,9 +28,7 @@ class CategoryREST extends BaseREST {
         try {
             $categories = $this->categoryDAO->getAll();
             
-            header('Content-Type: application/json');
-            header($_SERVER['SERVER_PROTOCOL'].' 200 OK');
-            echo json_encode(['categories' => $categories]);
+            parent::sendResponse(200, ['categories' => $categories]);
         } catch (Exception $e) {
             parent::sendError(500, 'An error occurred while fetching categories');
         }

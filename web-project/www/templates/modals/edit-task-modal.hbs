@@ -1,0 +1,49 @@
+<div id="edit-task-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>{{edit_task_title}}</h2>
+            <button id="edit-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+        </div>
+        <p class="modal-subtitle">{{modify_task_fields}}</p>
+        <div id="edit-task-alert" class="alert-message"></div>
+        <form id="edit-task-form">
+            <input type="hidden" id="edit-task-id" name="id_task">
+
+            <div class="form-group">
+                <label for="edit-task-name">{{task_name}}</label>
+                <input type="text" id="edit-task-name" name="edit-task-name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="edit-task-user">{{task_user}}</label>
+                <select id="edit-task-user" name="edit-task-user">
+                    {{#each members}}
+                        <option value="{{this.id}}">{{this.alias}}</option>
+                    {{/each}}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="edit-task-status">{{task_status}}</label>
+                <select id="edit-task-status" name="edit-task-status">
+                    <option value="0">{{pending_status}}</option>
+                    <option value="1">{{resolved_status}}</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="edit-task-priority">{{task_priority}}</label>
+                <select id="edit-task-priority" name="edit-task-priority">
+                    <option value="1">{{priority_low}}</option>
+                    <option value="2">{{priority_medium}}</option>
+                    <option value="3">{{priority_high}}</option>
+                </select>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" id="edit-modal-cancel-btn" class="modal-btn btn-secondary">{{cancel}}</button>
+                <button type="submit" class="modal-btn btn-primary">{{save_changes}}</button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,39 @@
+<div class="logo">
+  <div class="language-selector-index">
+    <button class="lang-btn-toggle" aria-label="Language">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        <path d="M2 12h20"></path>
+      </svg>
+      <span id="lang-btn-text-index">{{currentLanguageText}}</span>
+    </button>
+    <div class="lang-dropdown">
+      <div class="lang-label">Language</div>
+      {{#each languages}}
+      <button type="button" class="lang-option" data-lang="{{this.code}}" {{#if this.active}}data-active="true"{{/if}}>
+        <span class="lang-name">{{this.name}}</span>
+        <span class="lang-native">{{this.native}}</span>
+        {{#if this.active}}
+        <svg class="lang-checkmark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        {{/if}}
+      </button>
+      {{/each}}
+    </div>
+  </div>
+
+  <div class="icon-taskgroup">
+    <svg xmlns="http://www.w3.org/2000/svg" width="800px" height="800px" viewBox="0 0 24 24" fill="none">
+      <path d="M12.37 8.87988H17.62" stroke="#292D32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M6.38 8.87988L7.13 9.62988L9.38 7.37988" stroke="#292D32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M12.37 15.8799H17.62" stroke="#292D32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M6.38 15.8799L7.13 16.6299L9.38 14.3799" stroke="#292D32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M9 22H15C20 22 22 20 22 15V9C22 4 20 2 15 2H9C4 2 2 4 2 9V15C2 20 4 22 9 22Z" stroke="#292D32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </div>
+
+  <h1>TaskGroup</h1>
+  <p>{{appSubtitle}}</p>
+</div>

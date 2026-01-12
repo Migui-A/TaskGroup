@@ -1,0 +1,24 @@
+<li class="member-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px;">
+  <div style="display: flex; align-items: center; flex: 1;">
+    <span class="avatar-sm avatar-de">{{initials alias}}</span>
+    <div class="member-details">
+      <span class="member-name">{{alias}}</span>
+      {{#if (isCurrentUser id @root.currentUserId)}}
+        <span class="member-role">(<strong>{{@root.you}}</strong>)</span>
+      {{else}}
+        <span class="member-role" style="font-size: 12px; color: #666;">
+          ({{getRoleLabel role}})
+        </span>
+      {{/if}}
+    </div>
+  </div>
+  {{#if (canEditRole @root.isProjectCreator id @root.currentUserId)}}
+  <button class="js-open-edit-role-modal"
+          data-user-id="{{id}}"
+          data-user-alias="{{alias}}"
+          data-user-role="{{role}}"
+          style="background: none; border: none; cursor: pointer; padding: 5px;">
+    <span class="material-symbols-outlined" style="color: #00bfa5; font-size: 20px;">edit</span>
+  </button>
+  {{/if}}
+</li>

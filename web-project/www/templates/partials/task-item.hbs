@@ -1,0 +1,32 @@
+<div class="task-item {{#if resolved}}resolved-item{{/if}}" data-task-id="{{id}}" data-priority="{{priority}}">
+  <div class="task-left">
+    <input type="checkbox" class="task-checkbox"
+           data-task-id="{{id}}" {{#if resolved}}checked{{/if}}
+           aria-label="{{#if resolved}}Marcar como pendiente{{else}}Marcar como resuelta{{/if}}: {{name}}">
+    <div class="task-details">
+      <span class="task-title">{{name}}</span>
+      <span class="task-priority">{{getPriorityLabel priority}}</span>
+      <span class="task-meta">
+        <span class="avatar-sm avatar-ju">{{initials assigned_alias}}</span>
+        {{assigned_alias}}
+      </span>
+    </div>
+  </div>
+  <div class="task-actions">
+    <span class="material-symbols-outlined comment-icon js-open-comments-modal"
+          data-task-id="{{id}}"
+          data-task-name="{{name}}">comment</span>
+
+    {{#if (canEditTask @root.userRole)}}
+    <span class="material-symbols-outlined edit-icon js-open-edit-task-modal"
+          data-task-id="{{id}}"
+          data-task-name="{{name}}"
+          data-task-user="{{id_user}}"
+          data-task-state="{{state}}"
+          data-task-priority="{{priority}}">edit</span>
+
+    <span class="material-symbols-outlined trash-icon js-open-delete-task-modal"
+          data-task-id="{{id}}">delete</span>
+    {{/if}}
+  </div>
+</div>

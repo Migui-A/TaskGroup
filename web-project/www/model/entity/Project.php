@@ -162,7 +162,7 @@ class Project {
         }
 
         // INTEGER NOT NULL
-        if ($this->category_id === NULL || !is_int($this->category_id) || $this->category_id <= 0  || $this->category_id >= 4) {
+        if ($this->category_id === NULL || !is_int($this->category_id) || $this->category_id < 1  || $this->category_id > 5) {
             $errors["category_id"] = i18n("project_category_invalid");
         }
 

@@ -1,0 +1,35 @@
+<div id="add-user-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>{{add_user_to_project}}</h2>
+            <button id="add-user-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+        </div>
+        <p class="modal-subtitle">{{add_user_subtitle}}</p>
+        <div id="add-user-alert" class="alert-message"></div>
+        <form id="add-user-form">
+            <input type="hidden" name="project_id" value="{{project.id}}">
+            
+            <div class="form-group">
+                <label for="user-email">{{user_email}}</label>
+                <input type="email" id="user-email" name="email" placeholder="user@email.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="user-role">{{role}}:</label>
+                <select id="user-role" name="role" required>
+                    <option value="1">{{role_admin_desc}}</option>
+                    <option value="2" selected>{{role_creator_desc}}</option>
+                    <option value="3">{{role_viewer_desc}}</option>
+                </select>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" id="add-user-cancel-btn" class="modal-btn btn-secondary">{{cancel}}</button>
+                <button type="submit" class="modal-btn btn-primary">
+                    <span class="material-symbols-outlined">person_add</span>
+                    <span class="btn-text">{{add_user}}</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

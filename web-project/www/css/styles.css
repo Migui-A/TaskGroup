@@ -83,13 +83,16 @@
 }
 
 body {
-  background: linear-gradient(to bottom right, var(--taskgroup-bg-light), var(--taskgroup-bg-dark));
-  height: 100vh;
+  background-color: #ffffff;
+    min-height: 100vh;
+    overflow: auto;
+}
+
+#app.taskgroup-app {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  color: var(--text-dark);
-  overflow: auto;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
 }
 
 /* =============================== */
@@ -99,9 +102,15 @@ body {
   text-align: center;
   position: relative;
   width: 100%;
-  max-width: 100%;
+  height: 100%;
   padding: 0 20px;
   box-sizing: border-box;
+  background: linear-gradient(to bottom right, var(--taskgroup-bg-light), var(--taskgroup-bg-dark));
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }
 
 /* ---------- Logo y descripción ---------- */

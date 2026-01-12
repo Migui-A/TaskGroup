@@ -1,0 +1,22 @@
+<div id="leave-project-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>{{leave_project_title}}</h2>
+            <button id="leave-project-modal-close-btn" class="modal-close-btn" aria-label="{{close}}">&times;</button>
+        </div>
+        <p class="modal-subtitle">{{leave_project_warning}}</p>
+        <form id="leave-project-form">
+            <input type="hidden" name="project_id" value="{{projId}}">
+            <input type="hidden" name="user_id" value="{{currentuser}}">
+            <div class="modal-actions" style="margin-top: 24px;">
+                <button type="button" id="leave-project-modal-cancel-btn" class="modal-btn btn-secondary">
+                    {{cancel}}
+                </button>
+                <button type="submit" name="leave_project" id="confirm-leave-btn" class="modal-btn delete-confirm-btn">
+                    <span class="material-symbols-outlined">logout</span>
+                    {{leave_project}}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

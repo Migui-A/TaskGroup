@@ -1,0 +1,28 @@
+<div id="edit-role-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>{{role}}</h2>
+            <button id="edit-role-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+        </div>
+        <p class="modal-subtitle">{{change_role_of}} <strong id="edit-role-username-display"></strong></p>
+        <div id="edit-role-alert" class="alert-message"></div>
+        <form id="edit-role-form">
+            <input type="hidden" name="project_id" value="{{project.id}}">
+            <input type="hidden" id="edit-role-user-id" name="user_id">
+
+            <div class="form-group">
+                <label for="edit-role-select">{{role}}:</label>
+                <select id="edit-role-select" name="role" required>
+                    <option value="1">{{role_admin_desc}}</option>
+                    <option value="2">{{role_creator_desc}}</option>
+                    <option value="3">{{role_viewer_desc}}</option>
+                </select>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" id="edit-role-cancel-btn" class="modal-btn btn-secondary">{{cancel}}</button>
+                <button type="submit" class="modal-btn btn-primary">{{save_changes}}</button>
+            </div>
+        </form>
+    </div>
+</div>

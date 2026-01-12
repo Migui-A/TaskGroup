@@ -41,17 +41,21 @@ class UserREST extends BaseREST {
         $currentUser = parent::authenticateUser();      // Autentificamos al usuario (la sesión ya se inicia en BaseREST)
 
         if ($currentUser->getUsername() === $username) {    // Si el usuario autenticado es el mismo que el que se quiere loguear, damos permiso
-            header($_SERVER['SERVER_PROTOCOL'].' 200 OK');
-                
-                // Iniciamos sesión y guardamos el ID del usuario
-                if (session_status() == PHP_SESSION_NONE) {
-                    session_start();
-                }
-                $_SESSION['currentuser'] = $currentUser->getId();
+            // Iniciamos sesión y guardamos el ID del usuario
+            if (session_status() == PHP_SESSION_NONE) {
+                session_start();
+            }
+            $_SESSION['currentuser'] = $currentUser->getId();
+            
+            //Enviamos respuesta de éxito con datos del usuario
+            parent::sendResponse(200, [
+                'user' => [
+                    'id' => $currentUser->getId(),
+                    'username' => $currentUser->getUsername()
+                ]
+            ]);
         } else {
-            http_response_code(401);
-            header('Content-Type: application/json');
-            die(json_encode(array('errors' => array('loginFallido' => i18n('login_error') ?? 'Usuario o contraseña incorrectos'))));
+            parent::sendError(401, ['loginFallido' => i18n('login_error') ?? 'Usuario o contraseña incorrectos']);
         }
     }
 
@@ -66,13 +70,12 @@ class UserREST extends BaseREST {
             $user->checkAttributes();       // Comprobamos los atributos
             
             $this->userDAO->create($user->getUsername(), $user->getEmail(), $user->getPassword());  // Registramos
-            header($_SERVER['SERVER_PROTOCOL'].' 201 Created');
+            
+            parent::sendResponse(201, null, i18n('register_success') ?? 'User created');
         
         } catch (ValidationException $ve) {
             $errors =  $ve->getErrors();
-            http_response_code(400);
-            header('Content-Type: application/json');
-            die(json_encode(array('errors' => $errors)));
+            parent::sendError(400, $errors);
         }
     }
 
@@ -87,8 +90,7 @@ class UserREST extends BaseREST {
 
         // Verificamos si es el usuario logueado el que intenta editar su perfil
         if ($currentUser->getId() != $id) {
-            header($_SERVER['SERVER_PROTOCOL'].' 403 FORBIDDEN');
-            die('You are not allowed to edit this profile');
+            parent::sendError(403, 'You are not allowed to edit this profile');
         }
 
         $userDB = $this->userDAO->get($currentUser->getId());   // Obtenemos los datos actuales del usuario
@@ -109,14 +111,10 @@ class UserREST extends BaseREST {
                         $userUpdate->setPassword($data->new_password);
                 
                 } else {    // Si no coinciden las nuevas contraseñas, error
-                    http_response_code(400);
-                    header('Content-Type: application/json');
-                    die(json_encode(array('errors' => array('passwords_do_not_match' => i18n('passwords_do_not_match')))));
+                    parent::sendError(400, ['passwords_do_not_match' => i18n('passwords_do_not_match')]);
                 }
             } else {    // Si la contraseña actual no es correcta, error
-                http_response_code(400);
-                header('Content-Type: application/json');
-                die(json_encode(array('errors' => array('current_password_incorrect' => i18n('current_password_incorrect')))));
+                parent::sendError(400, ['current_password_incorrect' => i18n('current_password_incorrect')]);
             }
         } else {        // Si no se quiere actualizar la contraseña, se mantiene la actual
             $userUpdate->setPassword($userDB['passwd']);
@@ -127,13 +125,17 @@ class UserREST extends BaseREST {
             $this->userDAO->update($userUpdate->getId(), $userUpdate->getUsername(), 
                 $userUpdate->getEmail(), $userUpdate->getPassword());
             
-            header($_SERVER['SERVER_PROTOCOL'].' 200 OK');
-            
+            // Enviamos respuesta de éxito con los datos actualizados
+            parent::sendResponse(200, [
+                'user' => [
+                    'id' => $userUpdate->getId(),
+                    'username' => $userUpdate->getUsername(),
+                    'email' => $userUpdate->getEmail()
+                ]
+            ]);
         } catch(ValidationException $ve) {
             $errors =  $ve->getErrors();
-            http_response_code(400);
-            header('Content-Type: application/json');
-            die(json_encode(array('errors' => $errors)));
+            parent::sendError(400, $errors);
         }
     }
 

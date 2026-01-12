@@ -9,7 +9,44 @@
  * Authors: Miguel Ángel Seara Losada & David Simón Novóa
  */
 
+// --- Comentarios/mensaxes para task.php ---
 $i18n_messages = array(
+    'ctrl_enter_to_send' => 'Ctrl + Enter para enviar',
+    'no_comments_yet' => 'Aínda non hai comentarios. Sé o primeiro.',
+    'connection_error' => 'Erro de conexión.',
+    'leave_project' => 'Saír do Proxecto',
+    'leave_project_title' => 'Saír do Proxecto',
+    'leave_project_warning' => '¿Seguro que queres saír deste proxecto? Esta acción non se pode desfacer.',
+    'loading_comments' => 'Cargando comentarios...',
+    'no-comments' => 'No comments',
+    'comments_for' => 'Comentarios para',
+    'add_comment_placeholder' => 'Escribe un comentario...',
+    'add_comment' => 'Engadir Comentario',
+    'edit_comment' => 'Editar Comentario',
+    'edit_comment_placeholder' => 'Edita o teu comentario...',
+    'save' => 'Gardar',
+    'confirm_delete' => 'Confirmar eliminación',
+    'delete_comment_confirm' => '¿Seguro que queres eliminar este comentario? Esta acción non se pode desfacer.',
+    'delete' => 'Eliminar',
+    'comment_posted_success' => 'Comentario engadido correctamente',
+    'comment_deleted_success' => 'Comentario eliminado correctamente',
+    'comment_update_success' => 'Comentario actualizado correctamente',
+    'comment_cannot_be_empty' => 'O comentario non pode estar baleiro.',
+    'comment_too_long' => 'O comentario é demasiado longo (máx. 500).',
+    'error_editing_comment' => 'Erro ao editar o comentario.',
+    'error_deleting_comment' => 'Erro ao eliminar o comentario.',
+
+    // --- Categorías de proxecto e validación ---
+    'project_category_invalid' => 'A categoría seleccionada non é válida',
+    'error_category_required' => 'A categoría é obrigatoria',
+    'select_category' => 'Selecciona unha categoría',
+    'category_software' => 'Desenvolvemento',
+    'category_marketing' => 'Marketing',
+    'category_design' => 'Deseño',
+    'category_education' => 'Educación',
+    'category_research' => 'Investigación',
+    'category_documentation' => 'Documentación',
+    'category_other' => 'Outro',
     // Index / Login
     'welcome' => 'Benvido',
     'login_or_register' => 'Inicia sesión ou crea unha conta para comezar',
@@ -92,7 +129,7 @@ $i18n_messages = array(
     'alias_no_spaces' => 'Alias (sen espazos)',
     'repeat_new_password' => 'Repite o novo contrasinal',
     
-    // Modales de tareas
+    // Modales de tarefas
     'edit_task_title' => 'Editar Tarefa',
     'modify_task_fields' => 'Modifica os campos da tarefa',
     'create_new_task_title' => 'Crear Nova Tarefa',
@@ -124,19 +161,7 @@ $i18n_messages = array(
     'user_already_in_project' => 'O usuario xa está no proxecto',
     'user_email_not_found' => 'O email non está asociado a ningún usuario',
     
-    // Comentarios
-    'loading_comments' => 'Cargando comentarios...',
-    'add_comment_placeholder' => 'Escribe un comentario...',
-    'add_comment' => 'Engadir Comentario',
-    'edit_comment' => 'Editar Comentario',
-    'edit_comment_placeholder' => 'Edita o teu comentario...',
-    'save' => 'Gardar',
-    'confirm_delete' => 'Confirmar eliminación',
-    'delete_comment_confirm' => 'Estás seguro de que queres eliminar este comentario? Esta acción non se pode desfacer.',
-    'delete' => 'Eliminar',
-    'comment_posted_success' => 'Comentario engadido correctamente',
-    'comment_deleted_success' => 'Comentario eliminado correctamente',
-    'comment_update_success' => 'Comentario actualizado correctamente',
+
     
     // Roles
     'role' => 'Rol',
@@ -176,5 +201,6 @@ $i18n_messages = array(
     'task_priority_invalid' => 'Prioridade de tarefa inválida',
     'task_priority_invalid_range' => 'A prioridade debe ser 1 (baixa), 2 (media) ou 3 (alta).',
     'category_name_length_invalid' => 'A lonxitude do nome da categoría non é válida',
+    'filter_by_category' => 'Filtrar por categoría:',
 )
 ?>

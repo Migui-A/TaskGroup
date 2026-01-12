@@ -74,10 +74,10 @@ class MembershipREST extends BaseREST {
      * @param mixed $idUser Identificador del usuario
      * @return void
      */
-    public function getUserProjects($idUser) {
+    public function dashboard($idUser) {
         
         $currentUser = parent::authenticateUser();
-        if ($currentUser->getId() !== $idUser) {
+        if ($currentUser->getId() != $idUser) {  // Use loose comparison for string/int match
             parent::sendError(403, 'You are not allowed to access this resource');
         }
 
@@ -122,17 +122,16 @@ class MembershipREST extends BaseREST {
         $username = $this->userDAO->getUsername($idUser);
         $email = $this->userDAO->getEmail($idUser);
         $user = [
-            "name"=> $username,
-            "email"=> $email
+            "id" => $idUser,
+            "username" => $username,
+            "email" => $email
         ];
 
         // ------------------------- Envio de categorias ----------------------------------
 
         $categories = $this->categoryDAO->getAll();
 
-        
-        header('Content-Type: application/json');
-        echo json_encode([
+        parent::sendResponse(200, [
             'projects' => $projects,
             'user' => $user,
             'categories' => $categories
@@ -167,7 +166,16 @@ class MembershipREST extends BaseREST {
                 }
                 
                 $this->membershipDAO->create($userId, $idProject, $data->role);
-                header($_SERVER['SERVER_PROTOCOL'].' 201 Created');
+                
+                $userAdded = $this->userDAO->get($userId);
+                parent::sendResponse(201, [
+                    'member' => [
+                        'id' => $userId,
+                        'username' => $userAdded['username'],
+                        'email' => $data->email,
+                        'role' => $data->role
+                    ]
+                ]);
             
             } else {    // Si el usuario ya está en el proyecto o no existe
                 parent::sendError(400, 'The user is already in the project or does not exist');
@@ -219,7 +227,14 @@ class MembershipREST extends BaseREST {
                 if ($currentUserRole <= $roleUserChange && $currentUserRole <= $data->role) {
 
                     $this->membershipDAO->modifyUserRole($userId, $idProject, $data->role);
-                    header($_SERVER['SERVER_PROTOCOL'].' 200 OK');
+                    
+                    parent::sendResponse(200, [
+                        'member' => [
+                            'id' => $userId,
+                            'username' => $usernameUser,
+                            'role' => $data->role
+                        ]
+                    ]);
                 } else {    // En caso contrario, error de permisos
                     parent::sendError(403, 'You don\'t have permission to change this user\'s role');
                 }
@@ -247,7 +262,7 @@ class MembershipREST extends BaseREST {
         $this->membershipDAO->deleteMembership($_SESSION['currentuser'], $idProject);
         
         unset($_SESSION["currentproject"]);   // Limpiamos el proyecto actual de la sesión
-        header($_SERVER['SERVER_PROTOCOL'].' 200 OK');
+        parent::sendResponse(200, null, 'Successfully left the project');
     }
 
     /**
@@ -288,7 +303,10 @@ class MembershipREST extends BaseREST {
                     parent::sendError(400, 'The user '.$username.' is not in the project or does not exist');
                 }
             }
-            header($_SERVER['SERVER_PROTOCOL'].' 200 OK');
+            
+            parent::sendResponse(200, [
+                'removed_users' => $usersToDelete
+            ], 'Users successfully removed from project');
         }
     }
 
@@ -306,7 +324,7 @@ $membershipREST = new MembershipREST();         // Creamos instancia del endpoin
 //      pasarle parametros JSON de la petición HTTP (opcional)
 //  )
 URIDispatcher::getInstance()
-    ->map('GET', '/user/$1/dashboard', array($membershipREST, 'getUserProjects'))
+    ->map('GET', '/user/$1/dashboard', array($membershipREST, 'dashboard'))
     ->map('POST', '/project/$1/member', array($membershipREST, 'addUserInProject'), true)
     ->map('PUT', '/project/$1/member/$2', array($membershipREST, 'editUserRoleInProject'), true)
     ->map('DELETE', '/project/$1/members', array($membershipREST, 'removeUsersFromProject'), true)

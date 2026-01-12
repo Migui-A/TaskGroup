@@ -1,0 +1,39 @@
+<div class="container">
+  {{> header}}
+
+  <div class="card">
+    <h2>{{welcomeTitle}}</h2>
+    <p>{{loginOrRegisterText}}</p>
+
+    <div class="tabs">
+      <button class="tab" id="btn-login">{{loginTab}}</button>
+      <button class="tab active" id="btn-register">{{registerTab}}</button>
+    </div>
+
+    <!-- FORMULARIO REGISTRO -->
+    <form id="register-form" class="form active">
+      <label for="alias-reg">{{aliasLabel}}</label>
+      <input type="text" id="alias-reg" name="username" placeholder="{{registerAliasPlaceholder}}" required>
+      
+      <!-- Alias error (gestionado por JS) -->
+      <p id="error-register-username" class="errorRegister" style="display: none;"></p>
+
+      <label for="correo-reg">{{emailLabel}}</label>
+      <input type="text" id="correo-reg" name="email" placeholder="{{registerEmailPlaceholder}}" required>
+
+      <!-- Email error (gestionado por JS) -->
+      <p id="error-register-email" class="errorRegister" style="display: none;"></p>
+
+      <label for="password-reg">{{passwordLabel}}</label>
+      <input type="password" id="password-reg" name="password" placeholder="{{registerPasswordPlaceholder}}" required>
+
+      <!-- Contraseña error (gestionado por JS) -->
+      <p id="error-register-password" class="errorRegister" style="display: none;"></p>
+
+      <button type="submit" class="btn btn-primary">{{registerButton}}</button>
+    </form>
+
+  </div>
+
+  {{> footer}}
+</div>

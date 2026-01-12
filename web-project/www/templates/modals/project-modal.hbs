@@ -1,0 +1,33 @@
+<div id="modal-overlay" class="modal-overlay">
+    <div class="modal-content">
+        <button id="close-modal-btn" class="close-button" aria-label="Close">&times;</button>
+
+        <h2>{{new_project}}</h2>
+        <p>{{manage_projects_with_team}}</p>
+
+        <div id="project-alert" class="alert-message"></div>
+
+        <form id="project-form">
+            <label for="project-name">{{enter_project_name}}</label>
+            <input type="text" id="project-name" name="project_name" placeholder="{{project_placeholder}}" required>
+
+            <label for="project-description">{{enter_project_description}}</label>
+            <textarea id="project-description" name="project_description" placeholder="{{description_placeholder}}" rows="10"></textarea>
+
+            <label for="project-category">{{select_category}}</label>
+            <div class="form-group">
+                <select id="project-category" name="category_id">
+                    <option value="">{{select_category}}</option>
+                    {{#each categories}}
+                    <option value="{{this.id}}">{{this.name}}</option>
+                    {{/each}}
+                </select>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" id="cancel-btn" class="btn btn-secondary">{{cancel}}</button>
+                <button type="submit" class="btn btn-primary">{{new_project}}</button>
+            </div>
+        </form>
+    </div>
+</div>

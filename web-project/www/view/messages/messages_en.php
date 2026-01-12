@@ -9,7 +9,43 @@
  * Authors: Miguel Ángel Seara Losada & David Simón Novóa
  */
 
+// --- Comments/messages for task.php ---
 $i18n_messages = array(
+    'ctrl_enter_to_send' => 'Ctrl + Enter to send',
+    'no_comments_yet' => 'No comments yet. Be the first.',
+    'connection_error' => 'Connection error.',
+    'loading_comments' => 'Loading comments...',
+    'leave_project' => 'Leave Project',
+    'leave_project_title' => 'Leave Project',
+    'leave_project_warning' => 'Are you sure you want to leave this project? This action cannot be undone.',
+    'no-comments' => 'No comments',
+    'comments_for' => 'Comments for',
+    'add_comment_placeholder' => 'Write a comment...',
+    'add_comment' => 'Add Comment',
+    'edit_comment' => 'Edit Comment',
+    'edit_comment_placeholder' => 'Edit your comment...',
+    'save' => 'Save',
+    'confirm_delete' => 'Confirm deletion',
+    'delete_comment_confirm' => 'Are you sure you want to delete this comment? This action cannot be undone.',
+    'delete' => 'Delete',
+    'comment_posted_success' => 'Comment added successfully',
+    'comment_deleted_success' => 'Comment deleted successfully',
+    'comment_update_success' => 'Comment updated successfully',
+    'comment_cannot_be_empty' => 'Comment cannot be empty.',
+    'comment_too_long' => 'Comment is too long (max. 500).',
+    'error_editing_comment' => 'Error editing comment.',
+    'error_deleting_comment' => 'Error deleting comment.',
+
+    // --- Project categories and validation ---
+    'project_category_invalid' => 'The selected category is invalid',
+    'error_category_required' => 'Category is required',
+    'select_category' => 'Select a category',
+    'category_software' => 'Development',
+    'category_marketing' => 'Marketing',
+    'category_design' => 'Design',
+    'category_education' => 'Education',
+    'category_research' => 'Research',
+    'category_other' => 'Other',
     // Index / Login
     'welcome' => 'Welcome',
     'login_or_register' => 'Log in or create an account to get started',
@@ -124,19 +160,7 @@ $i18n_messages = array(
     'user_already_in_project' => 'The user is already in the project',
     'user_email_not_found' => 'The email is not associated with any user',
 
-    // Comments
-    'loading_comments' => 'Loading comments...',
-    'add_comment_placeholder' => 'Write a comment...',
-    'add_comment' => 'Add Comment',
-    'edit_comment' => 'Edit Comment',
-    'edit_comment_placeholder' => 'Edit your comment...',
-    'save' => 'Save',
-    'confirm_delete' => 'Confirm deletion',
-    'delete_comment_confirm' => 'Are you sure you want to delete this comment? This action cannot be undone.',
-    'delete' => 'Delete',
-    'comment_posted_success' => 'Comment added successfully',
-    'comment_deleted_success' => 'Comment deleted successfully',
-    'comment_update_success' => 'Comment updated successfully',
+
     
     // Roles
     'role' => 'Role',
@@ -177,5 +201,6 @@ $i18n_messages = array(
     'task_priority_invalid' => 'Invalid task priority',
     'task_priority_invalid_range' => 'Priority must be 1 (low), 2 (medium) or 3 (high).',
     'category_name_length_invalid' => 'Category name length is not valid',
+    'filter_by_category' => 'Filter by category:',
 )
 ?>
