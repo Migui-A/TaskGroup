@@ -1,3 +1,8 @@
+/* Quitar fondo verde en modo oscuro para user-info-card */
+:root[data-theme="dark"] .user-info-card {
+    background-color: transparent !important;
+    border: 1px solid var(--color-border);
+}
 /* Variables de color adaptadas a la paleta de la imagen */
 :root {
     /* Colores base TaskGroup */

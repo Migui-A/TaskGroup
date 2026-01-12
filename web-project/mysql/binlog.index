@@ -1,7 +1,3 @@
-./binlog.000011
-./binlog.000012
-./binlog.000013
-./binlog.000014
 ./binlog.000015
 ./binlog.000016
 ./binlog.000017
@@ -44,3 +40,4 @@
 ./binlog.000054
 ./binlog.000055
 ./binlog.000056
+./binlog.000057
